@@ -1,0 +1,78 @@
+// Building blocks shared by every page
+import Link from "next/link";
+import Icon from "./Icon";
+import { STATS, WHY_GA } from "@/lib/site";
+
+export function Section({ id, title, sub, center, tight, children }) {
+  return (
+    <section className={`sec${tight ? " tight" : ""}`} id={id} aria-labelledby={title ? `h-${id}` : undefined}>
+      <div className="wrap">
+        {title && <div className={`sec-head${center ? " c" : ""} rv`}><h2 id={`h-${id}`}>{title}</h2>{sub && <p>{sub}</p>}</div>}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+// items: { icon?, title, text?, href?, tags? }
+export function Cards({ items, cols = "" }) {
+  return (
+    <div className={`cards ${cols}`}>
+      {items.map(({ icon, title, text, href, tags }) => {
+        const inner = <><span className="shine" />{icon && <span className="ic"><Icon name={icon} /></span>}<h3>{title}</h3>{text && <p>{text}</p>}{href && <span className="more">Learn more</span>}</>;
+        return href
+          ? <Link key={title} className="card rv" data-tilt data-tags={tags} href={href}>{inner}</Link>
+          : <article key={title} className="card rv" data-tilt data-tags={tags}>{inner}</article>;
+      })}
+    </div>
+  );
+}
+
+export const Ticks = ({ items }) => <ul className="ticks">{items.map(i => <li key={i}>{i}</li>)}</ul>;
+export const Panel = ({ title, children }) => <div className="panel rv">{title && <h3>{title}</h3>}{children}</div>;
+export const Prose = ({ paras, children }) => <div className="prose rv">{paras.map(p => <p key={p}>{p}</p>)}{children}</div>;
+
+export function Steps({ items }) {
+  return (
+    <ol className="steps">
+      {items.map(([t, p, sub = []]) => (
+        <li key={t}><div className="body"><h3>{t}</h3><p>{p}</p>{sub.length > 0 && <div className="sub">{sub.map(x => <span key={x}>{x}</span>)}</div>}</div></li>
+      ))}
+    </ol>
+  );
+}
+
+export function Faq({ items }) {
+  if (!items?.length) return null;
+  return (
+    <div className="faq">
+      {items.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
+      <p style={{ marginTop: 8, color: "var(--muted)" }}>Can&apos;t find your answer? <Link className="more" href="/contact">Contact our team</Link></p>
+    </div>
+  );
+}
+
+export function Stats({ items = STATS, style }) {
+  return (
+    <ul className="stats" style={style}>
+      {items.map(([n, s, l]) => <li key={l} className="rv" data-tilt><b data-count={n === "2010" ? undefined : n} data-suf={s}>{n === "2010" ? n : Number(n).toLocaleString("en-IN") + s}</b><span>{l}</span></li>)}
+    </ul>
+  );
+}
+
+export const WhyGa = () => <Cards items={WHY_GA.map(([icon, title, text]) => ({ icon, title, text }))} />;
+
+export function Toc({ items }) {
+  return <nav className="toc" aria-label="On this page"><ul>{items.map(([id, t]) => <li key={id}><a href={`#${id}`}>{t}</a></li>)}</ul></nav>;
+}
+
+export function Cta() {
+  return (
+    <section className="cta rv" aria-labelledby="h-cta"><div className="ring-deco" aria-hidden="true" />
+      <span className="kicker">Begin your journey</span>
+      <h2 id="h-cta">Ready to Start Your Global Education Journey?</h2>
+      <p>Take the first step toward your dream university. Get a free profile assessment and a personalised roadmap from our expert counsellors.</p>
+      <div className="ctas"><Link className="btn btn-p" href="/free-assessment">Get Free Assessment</Link><Link className="btn btn-s" href="/contact">Speak to a Counselor</Link></div>
+    </section>
+  );
+}
