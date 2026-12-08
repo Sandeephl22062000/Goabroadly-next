@@ -1,0 +1,77 @@
+{
+  "slug": "pre-departure-checklist",
+  "title": "Your Pre-Departure Checklist for Studying Abroad",
+  "short": "Pre-departure checklist",
+  "cat": "Planning",
+  "stage": "Fly",
+  "date": "Dec 3, 2026",
+  "excerpt": "Documents for your hand luggage, money, health, packing and your first week: everything to sort out before you fly.",
+  "intro": [
+    "Your visa is approved and your flight is booked. The last few weeks before you leave go quickly, so a checklist helps you arrive organised rather than stressed.",
+    "Work through these in the month before you fly."
+  ],
+  "sections": [
+    {
+      "id": "documents",
+      "h": "Documents for your hand luggage",
+      "p": ["Keep these with you, not in your checked baggage, and save copies in secure cloud storage:"],
+      "list": [
+        "Your passport with your visa or entry approval",
+        "Your university offer and enrolment documents",
+        "Proof of funds and your accommodation details",
+        "Your health insurance details",
+        "Academic certificates and transcripts",
+        "A few passport-size photographs"
+      ]
+    },
+    {
+      "id": "money",
+      "h": "Sort out your money",
+      "p": ["Tell your bank you'll be abroad so your cards aren't blocked. Carry a small amount of local currency for your first day, and consider a prepaid forex card for the first few weeks. Keep a note of the emergency numbers for your cards."]
+    },
+    {
+      "id": "health",
+      "h": "Look after your health",
+      "p": ["Make sure your health insurance is active from the day you arrive. If you take regular medication, carry enough for the first few weeks, in its original packaging with a doctor's prescription, and check the rules on bringing medicines into your destination. Have any vaccinations your university or destination requires, and pack your records."]
+    },
+    {
+      "id": "arrival",
+      "h": "Plan your arrival",
+      "p": ["Confirm your accommodation address and check-in time, and plan how you'll get there from the airport. Many universities offer an airport pickup or welcome service at the start of term, so book it early if yours does. Share your travel plans with your family."]
+    },
+    {
+      "id": "packing",
+      "h": "Pack smart",
+      "p": ["Check your airline's baggage allowance, then pack for the climate and for student life:"],
+      "list": [
+        "Clothes for every season you'll be there, including one formal outfit",
+        "A universal travel adapter",
+        "Your laptop, chargers and any course equipment",
+        "A few familiar things from home: a favourite recipe, photos, snacks",
+        "Basic medicines and a small first-aid kit"
+      ],
+      "after": ["Bedding and kitchen items are often easier to buy after you arrive."]
+    },
+    {
+      "id": "first-week",
+      "h": "Your first week",
+      "p": ["Orientation week is busy. Use it to set up the essentials:"],
+      "list": [
+        "Complete your university registration and go to orientation",
+        "Get a local SIM card",
+        "Open a bank account",
+        "Register with a local doctor, if that's how healthcare works where you are",
+        "Complete any police or residence registration your visa requires"
+      ],
+      "ordered": true,
+      "after": ["Then take time to explore your new city. It's going to be home for a while."]
+    }
+  ],
+  "takeaways": [
+    "Keep key documents in your hand luggage, with copies in the cloud",
+    "Make sure your health insurance starts on your arrival date",
+    "Arrange your airport transfer and confirm your accommodation",
+    "Register with your university, and with the authorities if required, in week one"
+  ],
+  "related": [["/services#travel-assistance", "Travel assistance"], ["/services#accommodation-support", "Accommodation support"], ["/services#post-landing-services", "Post-landing services"]]
+}

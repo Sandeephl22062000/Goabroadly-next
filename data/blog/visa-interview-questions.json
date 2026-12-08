@@ -1,0 +1,53 @@
+{
+  "slug": "visa-interview-questions",
+  "title": "Common Student Visa Interview Questions and How to Answer Them",
+  "short": "Visa interview questions",
+  "cat": "Visa Guide",
+  "stage": "Visa",
+  "date": "Oct 22, 2026",
+  "excerpt": "The questions visa officers ask most often, what they're really checking, and how to answer clearly and honestly.",
+  "intro": [
+    "A visa interview can feel like the most nerve-racking part of the process, but it is a conversation, not a test with trick questions. The officer wants to confirm that you are a genuine student with a clear plan and the means to follow it.",
+    "Knowing what they're checking helps you answer with confidence."
+  ],
+  "sections": [
+    {
+      "id": "purpose",
+      "h": "Questions about your studies",
+      "p": ["Expect questions such as \"Why this course?\", \"Why this university?\" and \"Why study abroad rather than at home?\". Officers are checking that your choice makes sense for your background and goals. Mention specific modules, the university's strengths in your field and how the course builds on what you've already studied."]
+    },
+    {
+      "id": "funding",
+      "h": "Questions about funding",
+      "p": ["\"Who is paying for your studies?\" and \"What does your sponsor do?\" are common. Know your total costs, where the money comes from and how it matches your documents. If you have a loan or scholarship, be ready to explain it simply."]
+    },
+    {
+      "id": "plans",
+      "h": "Questions about your plans",
+      "p": ["You may be asked what you plan to do after graduating. Give a realistic answer that fits your course and your visa's rules. If your destination asks about your ties to home, talk honestly about your family, career plans and reasons to return."]
+    },
+    {
+      "id": "answer",
+      "h": "How to answer well",
+      "list": [
+        "Listen to the whole question before you answer",
+        "Keep answers short, clear and in your own words",
+        "Be honest: if you don't know something, say so",
+        "Make sure what you say matches your documents",
+        "Stay calm and polite, even if the interview is brief"
+      ]
+    },
+    {
+      "id": "practice",
+      "h": "Practise before the day",
+      "p": ["Do a mock interview with someone who will ask follow-up questions, and practise out loud rather than only in your head. Organise your documents so you can find any of them quickly if asked, and dress neatly, as you would for a job interview."]
+    }
+  ],
+  "takeaways": [
+    "Know exactly why you chose your course, university and country",
+    "Be clear about who is funding you and how",
+    "Keep answers short, honest and consistent with your documents",
+    "Practise with a mock interview before the real one"
+  ],
+  "related": [["/services#interview-preparation", "Interview preparation"], ["/services#visa-consultation", "Visa consultation"], ["/visa-types#student-visa", "Student visa guide"]]
+}

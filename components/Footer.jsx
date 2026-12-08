@@ -15,7 +15,7 @@ export default function Footer({ services }) {
           <span className="rating">★ 4.9 from 2,000+ Google reviews</span>
         </div>
         <div><h3>Quick links</h3><ul>{L([["/", "Home"], ["/about", "About Us"], ["/study-abroad", "Study Abroad Process"], ["/student-reviews", "Student Reviews"], ["/blog", "Blog"], ["/contact", "Contact Us"]])}</ul></div>
-        <div><h3>Destinations</h3><ul>{L([["usa", "USA"], ["canada", "Canada"], ["uk", "United Kingdom"], ["australia", "Australia"], ["germany", "Germany"], ["new-zealand", "New Zealand"], ["ireland", "Ireland"], ["singapore", "Singapore"]].map(([s, n]) => [`/countries/${s}`, n]))}</ul></div>
+        <div><h3>Destinations</h3><ul>{L([["usa", "USA"], ["canada", "Canada"], ["uk", "United Kingdom"], ["australia", "Australia"], ["germany", "Germany"], ["new-zealand", "New Zealand"], ["ireland", "Ireland"], ["singapore", "Singapore"]].map(([s, n]) => [`/countries#${s}`, n]))}</ul></div>
         <div><h3>Our services</h3><ul>{L(services.slice(0, 8).map(s => [`/services#${s.slug}`, s.name]))}</ul></div>
         <div><h3>Get in touch</h3><ul>
           <li><a href="tel:+916354394156">+91 63543 94156</a></li>

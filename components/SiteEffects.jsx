@@ -1,14 +1,11 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 // Page-wide motion: reveal on scroll, hero lean, card tilt, steps, "on this page" chips, counters.
 // Runs again after every client-side navigation and cleans up after itself.
 export default function SiteEffects() {
   const path = usePathname();
-  const [tick, setTick] = useState(0);
-  // Pages that swap their content in place (the services explorer) fire "ga:content" so everything below is wired up again
-  useEffect(() => { const f = () => setTick(t => t + 1); addEventListener("ga:content", f); return () => removeEventListener("ga:content", f); }, []);
   useEffect(() => {
     const $$ = s => [...document.querySelectorAll(s)];
     const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches, FINE = matchMedia("(hover:hover) and (pointer:fine)").matches;
@@ -38,7 +35,7 @@ export default function SiteEffects() {
       on(el, "pointerleave", () => { el.style.removeProperty("--try"); el.style.removeProperty("--trx"); });
     });
 
-    const steps = $$(".steps");
+    const steps = $$(".steps, .jr"); // .jr = the services page spine
     const paintSteps = () => steps.forEach(ol => {
       const r = ol.getBoundingClientRect(), mark = innerHeight * 0.62;
       ol.style.setProperty("--fill", clamp((mark - r.top - 28) / Math.max(1, r.height - 56)).toFixed(3));
@@ -53,8 +50,14 @@ export default function SiteEffects() {
     if (toc.length) {
       const targets = toc.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
       const mark = () => {
-        let cur = targets[0];
-        targets.forEach(t => { if (t.getBoundingClientRect().top < innerHeight * 0.35) cur = t; });
+        // the last target above the line; targets side by side in a grid row count as one, and the row's pick is the one
+        // in the URL hash (just jumped to from the rail) or else its first
+        let cur = targets[0], curTop = -Infinity;
+        targets.forEach(t => {
+          const top = t.getBoundingClientRect().top;
+          if (top >= innerHeight * 0.35) return;
+          if (top > curTop + 4) { cur = t; curTop = top; } else if (location.hash === "#" + t.id) cur = t;
+        });
         toc.forEach(a => { const hit = a.getAttribute("href") === "#" + cur?.id; a.classList.toggle("on", hit); if (hit && a.closest(".toc")) { const ul = a.closest("ul"); if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2; } });
       };
       on(window, "scroll", mark, { passive: true }); mark();
@@ -98,6 +101,6 @@ export default function SiteEffects() {
       }
     }
     return () => off.forEach(f => f());
-  }, [path, tick]);
+  }, [path]);
   return null;
 }

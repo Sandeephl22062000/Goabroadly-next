@@ -1,0 +1,59 @@
+{
+  "slug": "finding-student-accommodation",
+  "title": "Finding Student Accommodation Abroad Without the Stress",
+  "short": "Finding accommodation",
+  "cat": "Planning",
+  "stage": "Fly",
+  "date": "Dec 1, 2026",
+  "excerpt": "University halls or a private flat? How to compare your options, what to check before you pay, and how to avoid rental scams.",
+  "intro": [
+    "Where you live shapes your first year abroad: your budget, your commute and how quickly you make friends. Sorting it out early means one less thing to worry about when you land.",
+    "Start looking as soon as you accept your offer. Popular options in university cities fill up months before term starts."
+  ],
+  "sections": [
+    {
+      "id": "options",
+      "h": "Know your options",
+      "p": ["Most international students choose between three kinds of housing:"],
+      "list": [
+        "University halls of residence: close to campus, bills usually included, and an easy way to meet people",
+        "Private student residences: purpose-built buildings run by companies, often with extra facilities",
+        "Shared private flats or houses: often cheaper, with more independence, but you handle bills and contracts yourself"
+      ],
+      "after": ["Many students spend their first year in halls, then move into a shared flat with friends they've made."]
+    },
+    {
+      "id": "compare",
+      "h": "Compare the full cost",
+      "p": ["The weekly or monthly rent is only part of the cost. Check whether it includes utilities, internet and contents insurance, how large the deposit is and when it is returned, and how long the contract runs. A cheaper room further out can cost more once you add daily travel."]
+    },
+    {
+      "id": "check",
+      "h": "What to check before you pay",
+      "list": [
+        "Who the landlord or agent is, and whether the university lists or recommends them",
+        "What the contract says about the length of stay, notice periods and repairs",
+        "How and where your deposit will be protected",
+        "What is included: furniture, kitchen equipment, bedding",
+        "How far it is from campus, and the cost of getting there"
+      ]
+    },
+    {
+      "id": "scams",
+      "h": "Avoid rental scams",
+      "p": ["Scammers target students who are booking from overseas. Be wary of listings far cheaper than similar places nearby, landlords who can't show the property on a live video call, and requests to pay a deposit by wire transfer or gift card before you've signed anything. Book through your university's accommodation office or a well-known provider where you can, and never send money for a place you haven't verified."]
+    },
+    {
+      "id": "arrival",
+      "h": "Before you arrive",
+      "p": ["Get your contract and booking confirmation in writing, and keep them with your travel documents. Confirm your check-in date and time, and whether someone will be there to hand over the keys. If you arrive before your accommodation is ready, book a short stay nearby for the gap."]
+    }
+  ],
+  "takeaways": [
+    "Start your search as soon as you accept your offer",
+    "Compare the full cost, including bills, deposit and travel",
+    "Read the contract before you pay anything",
+    "Book through trusted providers and verify every listing"
+  ],
+  "related": [["/services#accommodation-support", "Accommodation support"], ["/services#travel-assistance", "Travel assistance"], ["/services#post-landing-services", "Post-landing services"]]
+}

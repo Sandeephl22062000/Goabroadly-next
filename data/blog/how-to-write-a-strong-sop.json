@@ -1,0 +1,68 @@
+{
+  "slug": "how-to-write-a-strong-sop",
+  "title": "How to Write a Statement of Purpose That Stands Out",
+  "short": "Writing your SOP",
+  "cat": "Applications",
+  "stage": "Apply",
+  "date": "Nov 12, 2026",
+  "excerpt": "What admissions teams look for in a statement of purpose, a structure that works, and the common mistakes to avoid.",
+  "intro": [
+    "Your statement of purpose (SOP) is the one part of your application written entirely in your own voice. Grades and test scores show what you have achieved; your SOP explains who you are, why you chose this course and where you want it to take you.",
+    "A strong SOP is specific, honest and clearly organised. Here is how to write one."
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "h": "What admissions teams look for",
+      "p": ["Admissions readers want to understand your motivation, how well prepared you are for the course and what you plan to do afterwards. They read a great many statements, so clear, specific writing stands out far more than impressive vocabulary."]
+    },
+    {
+      "id": "structure",
+      "h": "A structure that works",
+      "p": ["Most strong statements follow a similar shape:"],
+      "list": [
+        "An opening that shows what drew you to the subject",
+        "Your academic background and the most relevant modules or projects",
+        "Work experience, internships or independent projects, and what you learned from them",
+        "Why this course: specific modules, research areas or teaching methods",
+        "Why this university and this country",
+        "Your career goals and how the course connects to them",
+        "A short, confident close"
+      ],
+      "ordered": true
+    },
+    {
+      "id": "show",
+      "h": "Show, don't tell",
+      "p": ["\"I am passionate about data science\" tells the reader very little. Describing the project where you cleaned a messy dataset and found a pattern nobody expected shows the same passion, and proves it. Choose two or three experiences and explain what you did, what you learned and how it led you here."]
+    },
+    {
+      "id": "tailor",
+      "h": "Tailor every version",
+      "p": ["Each university should get its own statement. Mention the modules, labs or faculty work that genuinely interest you, and follow each university's word limit and prompts exactly. A generic statement is easy to spot."]
+    },
+    {
+      "id": "mistakes",
+      "h": "Common mistakes to avoid",
+      "list": [
+        "Copying templates or sample statements from the internet",
+        "Repeating marks that are already in your transcript",
+        "Generic praise of the university that could apply anywhere",
+        "Going over the word or character limit",
+        "Leaving gaps in your education or career unexplained"
+      ]
+    },
+    {
+      "id": "edit",
+      "h": "Edit in rounds",
+      "p": ["Write a first draft without worrying about length. Then cut anything that doesn't support your story, check that every claim is true, and read it aloud to catch awkward sentences. Ask a teacher or counsellor to review it, but keep the voice your own."]
+    }
+  ],
+  "takeaways": [
+    "Explain why this course, why this university and what comes next",
+    "Use specific experiences instead of general claims",
+    "Write a tailored version for every university",
+    "Stay within the word limit and keep your own voice"
+  ],
+  "related": [["/services#sop-writing", "SOP writing support"], ["/services#application-assistance", "Application assistance"], ["/services#university-admission", "University admission"]]
+}

@@ -1,0 +1,52 @@
+{
+  "slug": "part-time-jobs-while-studying",
+  "title": "Finding a Part-Time Job While You Study Abroad",
+  "short": "Part-time jobs abroad",
+  "cat": "Careers",
+  "stage": "Settle",
+  "date": "Oct 15, 2026",
+  "excerpt": "Your visa's work rules, where students find jobs, how to write a local-style CV and how to balance work with your studies.",
+  "intro": [
+    "A part-time job can help with living costs, build your confidence and give you local work experience for your CV. It works best when you find a role that fits around your studies and stays within your visa's rules.",
+    "Here's how to go about it."
+  ],
+  "sections": [
+    {
+      "id": "rules",
+      "h": "Know your visa's work rules first",
+      "p": ["Most student visas that allow work set a limit on hours during term time, and some have different rules for holidays or for particular kinds of work. The conditions are on your visa documents and the official immigration website. Breaking them can put your visa at risk, so check before you accept any job, and keep a record of your hours."]
+    },
+    {
+      "id": "where",
+      "h": "Where students find work",
+      "list": [
+        "On campus: libraries, cafés, student unions, research assistance and student ambassador roles",
+        "Retail and hospitality, especially around weekends and holidays",
+        "Tutoring, in a subject or in your own language",
+        "Your university's careers service and student job board"
+      ]
+    },
+    {
+      "id": "cv",
+      "h": "Write a CV for the local market",
+      "p": ["CV styles vary between countries. Many expect one or two pages, no photo, and achievements described with action verbs. Your university's careers service can review your CV and cover letter, often for free, and may run workshops on interviews too."]
+    },
+    {
+      "id": "setup",
+      "h": "Get set up to be paid",
+      "p": ["You'll usually need a local bank account and a tax or social security number before you can be paid. Find out how to apply for yours soon after you arrive, so you're ready when an offer comes."]
+    },
+    {
+      "id": "balance",
+      "h": "Balance work and study",
+      "p": ["Your studies come first. Choose shifts that leave time for classes, reading and assignments, and tell your employer early when deadlines or exams are coming. If your grades start to slip, cut back your hours."]
+    }
+  ],
+  "takeaways": [
+    "Check your visa's work conditions before accepting any job",
+    "Start with on-campus roles and your university's job board",
+    "Adapt your CV to the local style, with help from the careers service",
+    "Keep your work hours manageable alongside your studies"
+  ],
+  "related": [["/services#post-landing-services", "Post-landing services"], ["/visa-types#student-visa", "Student visa guide"], ["/countries", "Study destinations"]]
+}

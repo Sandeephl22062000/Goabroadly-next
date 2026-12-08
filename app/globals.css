@@ -386,9 +386,6 @@ a.card{cursor:pointer}
 .posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .post{display:flex;flex-direction:column;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);overflow:hidden;box-shadow:var(--lift)}
 :root[data-ga-theme="light"] .post{border-color:var(--edge)}
-.post .art{position:relative;height:190px;display:grid;place-items:center;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 70%,#0B1736),#0B1736);transform-style:preserve-3d}
-.post .art i{position:absolute;width:120px;height:120px;border-radius:28px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);transform:translateZ(var(--z)) rotate(var(--a))}
-.post .art svg{width:70px;height:70px;color:#fff;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:translateZ(60px)}
 .post .pb{display:flex;flex-direction:column;gap:8px;flex:1;padding:22px}
 .post small{color:var(--muted);font-size:13px}
 .post h3{font:600 19px/1.35 var(--head)}

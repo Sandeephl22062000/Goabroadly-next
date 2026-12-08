@@ -1,0 +1,52 @@
+{
+  "slug": "finding-scholarships",
+  "title": "How to Find and Win Scholarships for Studying Abroad",
+  "short": "Finding scholarships",
+  "cat": "Funding",
+  "stage": "Plan",
+  "date": "Nov 5, 2026",
+  "excerpt": "Where scholarships come from, how to build a shortlist you're eligible for, and how to write an application that stands out.",
+  "intro": [
+    "Scholarships can cover part or all of your tuition, and sometimes your living costs too. They take effort to find and apply for, but even a partial award makes a real difference to your budget.",
+    "The students who win them usually start early, apply widely and tailor every application."
+  ],
+  "sections": [
+    {
+      "id": "where",
+      "h": "Where scholarships come from",
+      "list": [
+        "Universities: merit awards and fee reductions for international students, often listed on the course or fees page",
+        "Governments: national scholarship programmes run by destination countries for international students",
+        "Foundations, trusts and companies: awards for particular subjects, backgrounds or career goals",
+        "Your home country: state and private schemes for students going abroad"
+      ]
+    },
+    {
+      "id": "shortlist",
+      "h": "Build a shortlist you're eligible for",
+      "p": ["Read the eligibility rules first: nationality, subject, level of study, academic results and sometimes financial need. Make a spreadsheet of every scholarship you qualify for, with its deadline, the documents it needs and whether it requires a separate application or is awarded automatically with your admission."]
+    },
+    {
+      "id": "timing",
+      "h": "Mind the deadlines",
+      "p": ["Many scholarship deadlines fall well before the course starts, and some come before the university's own application deadline. Some awards also require you to hold an offer first, so apply to your universities early to keep your options open."]
+    },
+    {
+      "id": "write",
+      "h": "Write an application that stands out",
+      "p": ["Answer the question each scholarship actually asks. Show how you meet its aims, whether that's academic excellence, leadership, community work or a commitment to a particular field, with specific examples. Keep each essay within the word limit and have someone you trust read it before you submit."]
+    },
+    {
+      "id": "references",
+      "h": "Line up your references",
+      "p": ["Many scholarships ask for one or two references. Ask your referees early, tell them which awards you're applying for and why, and give them your CV and deadlines so they can write something specific."]
+    }
+  ],
+  "takeaways": [
+    "Look beyond your university: governments and foundations offer awards too",
+    "Keep a spreadsheet of eligible scholarships and their deadlines",
+    "Apply to universities early, as some awards need an offer first",
+    "Tailor every essay to what that scholarship is looking for"
+  ],
+  "related": [["/services#scholarship-guidance", "Scholarship guidance"], ["/services#education-loan-assistance", "Education loan assistance"], ["/services#sop-writing", "SOP writing support"]]
+}

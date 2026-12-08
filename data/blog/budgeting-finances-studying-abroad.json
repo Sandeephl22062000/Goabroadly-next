@@ -1,1 +1,64 @@
-{"slug": "budgeting-finances-studying-abroad", "title": "How to Budget Your Finances While Studying Abroad", "cat": "Study Tips", "date": "Oct 9, 2026", "body": ["Living in a new country can be costly, but a good budget lets you live comfortably without financial stress.", "Track your daily expenses, cook at home instead of eating out and use student discounts. If your visa permits, look for on-campus part-time jobs."]}
+{
+  "slug": "budgeting-finances-studying-abroad",
+  "title": "How to Budget Your Finances While Studying Abroad",
+  "short": "Budgeting abroad",
+  "cat": "Study Tips",
+  "stage": "Plan",
+  "date": "Oct 9, 2026",
+  "excerpt": "Manage your money wisely: work out your real costs, build a budget you'll keep and save without missing out.",
+  "intro": [
+    "Living in a new country is exciting, and it can be expensive in ways you don't expect. A simple budget, set up before you fly and checked every month, lets you enjoy your time abroad without money worries.",
+    "You don't need to be good with spreadsheets. You need a clear picture of your costs and a few habits that stick."
+  ],
+  "sections": [
+    {
+      "id": "real-cost",
+      "h": "Work out your real monthly cost",
+      "p": ["Tuition is the number everyone knows. Living costs are the ones that catch students out. List what you will pay every month:"],
+      "list": [
+        "Rent and utilities, or university accommodation fees",
+        "Groceries and the occasional meal out",
+        "Local transport, such as a student travel pass",
+        "Phone and internet",
+        "Health insurance, if it isn't paid upfront",
+        "Books, printing and course materials"
+      ],
+      "after": ["Then add the one-off costs of your first month: deposits, bedding and kitchen basics, winter clothing and getting from the airport. Your university's website usually publishes an estimate of living costs for its city, which is a good starting point."]
+    },
+    {
+      "id": "budget",
+      "h": "Build a budget you'll actually keep",
+      "p": [
+        "Split your monthly money into three parts: needs (rent, food, transport), wants (eating out, trips, shopping) and savings. Pay rent and bills first, set your savings aside next, and spend what is left on wants.",
+        "Track your spending for the first two months with a budgeting app or a simple spreadsheet. You'll quickly see where the money goes, and small changes are easier to make than big ones."
+      ]
+    },
+    {
+      "id": "big-costs",
+      "h": "Cut the big costs first",
+      "p": ["Housing and food make up most student budgets, so savings there matter more than skipping the odd coffee. Shared flats usually cost less than studio apartments. Cooking at home in batches with flatmates saves both money and time. Look for student discounts on transport, software and entertainment, and always carry your student ID."]
+    },
+    {
+      "id": "banking",
+      "h": "Banking and sending money",
+      "p": ["Open a local bank account soon after you arrive; some banks offer accounts designed for international students. Compare the exchange rates and fees for transfers from home, because they vary widely between providers. A prepaid forex card can cover your first few weeks while your account is set up."]
+    },
+    {
+      "id": "earning",
+      "h": "Earning while you study",
+      "p": ["Many student visas allow part-time work, but with strict limits on hours during term time. Check the conditions on your visa before you accept a job, because breaking them can put your visa at risk. On-campus jobs, such as library or student-union roles, often fit around classes and are a good first step."]
+    },
+    {
+      "id": "emergency",
+      "h": "Keep an emergency fund",
+      "p": ["Set aside money that you only touch in a real emergency: a medical bill, an urgent flight home or a gap between jobs. Build it up gradually from your savings each month."]
+    }
+  ],
+  "takeaways": [
+    "Budget for living costs and first-month setup costs, not just tuition",
+    "Pay your needs and savings first, then spend on wants",
+    "Save on housing and food before anything else",
+    "Work only within the hours your visa allows"
+  ],
+  "related": [["/services#education-loan-assistance", "Education loan assistance"], ["/services#scholarship-guidance", "Scholarship guidance"], ["/services#accommodation-support", "Accommodation support"]]
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "choosing-the-right-study-destination",
+  "title": "How to Choose the Right Country for Your Studies",
+  "short": "Choosing a country",
+  "cat": "Planning",
+  "stage": "Plan",
+  "date": "Nov 26, 2026",
+  "excerpt": "Course, cost, career and lifestyle: a practical way to compare study destinations and build a shortlist that fits you.",
+  "intro": [
+    "With so many good options, choosing where to study can feel harder than choosing what to study. The best choice is rarely just the most popular country. It's the one where your course, your budget and your career plans line up.",
+    "Use these questions to compare destinations and narrow them down to a short list."
+  ],
+  "sections": [
+    {
+      "id": "course",
+      "h": "Start with your course and career",
+      "p": ["Begin with the subject and the job you want, not the country. Some countries are especially strong in particular fields, and some professions need a degree that is recognised where you plan to work. Shortlist courses first, then see where they are taught."]
+    },
+    {
+      "id": "cost",
+      "h": "Compare the total cost",
+      "p": ["Look beyond tuition. Living costs vary a lot between countries, and between cities in the same country. Course length matters too: a one-year master's in the UK means a year less of living costs than a two-year programme elsewhere. Public universities in countries such as Germany charge little or no tuition, though you still need to show funds for your living costs."]
+    },
+    {
+      "id": "work",
+      "h": "Look at post-study work options",
+      "p": ["Many students want international work experience after graduating. Post-study work routes differ: the UK's Graduate Route, Canada's Post-Graduation Work Permit and Australia's Temporary Graduate visa are well-known examples, each with its own eligibility rules. Check the current rules for your course level before you decide."]
+    },
+    {
+      "id": "life",
+      "h": "Think about language and lifestyle",
+      "p": ["Consider the language of teaching and of daily life, the climate, the size of the city and whether there is a community from home nearby. You will live there for years, so it should feel like a place you can enjoy, not just study."]
+    },
+    {
+      "id": "visa",
+      "h": "Check the visa process and timelines",
+      "p": ["Each country has its own requirements for funds, documents and interviews, and its own processing times. Some are quicker than others, which matters if your course starts soon."]
+    },
+    {
+      "id": "shortlist",
+      "h": "Build a shortlist and compare",
+      "p": ["Narrow your options to two or three countries and compare them side by side on:"],
+      "list": [
+        "How well the course fits, and the university's reputation in your field",
+        "Total cost: tuition, living costs and course length",
+        "Post-study work options",
+        "Visa requirements and processing time",
+        "Lifestyle, language and support networks"
+      ],
+      "after": ["Our destination pages set out the study visa, universities and careers for each country, which makes this comparison easier."]
+    }
+  ],
+  "takeaways": [
+    "Choose the course and career first, then the country",
+    "Compare the total cost, including course length and living costs",
+    "Check the post-study work rules for your course level",
+    "Compare two or three countries side by side"
+  ],
+  "related": [["/countries", "All study destinations"], ["/services#university-admission", "University admission"], ["/free-assessment", "Free profile assessment"]]
+}

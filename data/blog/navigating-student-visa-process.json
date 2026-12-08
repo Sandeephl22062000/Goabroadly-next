@@ -1,1 +1,76 @@
-{"slug":"navigating-student-visa-process","title":"Navigating the Student Visa Process with Ease","cat":"Visa Guide","date":"Oct 9, 2026","body":["Getting a student visa is one of the most important steps in studying abroad, and it takes careful planning and attention to detail.","Gather every necessary document: your passport, university acceptance letter, proof of finances and language proficiency scores. Apply early to avoid last-minute delays."]}
+{
+  "slug": "navigating-student-visa-process",
+  "title": "Navigating the Student Visa Process with Ease",
+  "short": "The student visa process",
+  "cat": "Visa Guide",
+  "stage": "Visa",
+  "date": "Oct 9, 2026",
+  "excerpt": "A calm, step-by-step way through your student visa: the documents to gather, how to show your funds and how to prepare for the interview.",
+  "intro": [
+    "Your student visa is the step that turns an offer letter into a plane ticket. It rewards careful planning far more than luck: most delays come from missing papers, unclear finances or applying too late, and all three are avoidable.",
+    "Rules differ by country and change from year to year, so always check the official immigration website for your destination. The approach below works everywhere."
+  ],
+  "sections": [
+    {
+      "id": "start-early",
+      "h": "Start as soon as your offer arrives",
+      "p": [
+        "Your university's confirmation document is the key to the whole application. Depending on the country it is called a CAS (UK), an I-20 (USA), a Confirmation of Enrolment (Australia) or a letter of acceptance (Canada). You usually cannot apply without it, so accept your offer and pay any required deposit promptly.",
+        "Then work backwards from your course start date. Note when the application window opens, how long processing typically takes, and when biometrics or interview slots are available in your city. Peak months fill up quickly."
+      ]
+    },
+    {
+      "id": "documents",
+      "h": "Build a complete document file",
+      "p": ["Create one folder, on paper and on your computer, and add each document as you get it. Typical requirements include:"],
+      "list": [
+        "A passport valid well beyond your intended stay",
+        "Your offer letter and the confirmation document from your university",
+        "Proof of funds for tuition and living costs",
+        "Academic transcripts, certificates and English test scores",
+        "Passport-size photographs in the required format",
+        "Health insurance, a medical exam or a tuberculosis test, where your destination requires them",
+        "Your statement of purpose or study plan, if one is requested"
+      ],
+      "after": ["Name every scanned file clearly and keep the originals together. A tidy file is quicker to check, both for you and for the visa officer."]
+    },
+    {
+      "id": "funds",
+      "h": "Show your funds the right way",
+      "p": [
+        "Financial evidence is where many applications go wrong. Officers want to see that the money is genuine, available and enough for your course and living costs.",
+        "Use the account and document formats your destination accepts, keep the balance steady for the period required, and be ready to explain any large recent deposit. If a family member is sponsoring you, include proof of your relationship and of their income. An education loan sanction letter from a recognised lender can also count, so ask your lender for the exact wording you need."
+      ]
+    },
+    {
+      "id": "biometrics",
+      "h": "Book biometrics and appointments early",
+      "p": ["Most countries collect your fingerprints and a photograph at a visa application centre. Book the first suitable slot, carry your appointment letter and passport, and check the centre's list of what you may bring inside."]
+    },
+    {
+      "id": "interview",
+      "h": "Prepare for the interview",
+      "p": ["Some destinations, such as the USA, interview most student applicants; others may call you for a credibility interview. Either way, the questions tend to follow a pattern:"],
+      "list": [
+        "Why this course, and how it builds on what you have studied",
+        "Why this university and this country, rather than options at home",
+        "How you will pay for your studies and living costs",
+        "What you plan to do after graduating"
+      ],
+      "ordered": true,
+      "after": ["Answer in your own words, briefly and honestly. Practise out loud, but don't memorise a script: a natural answer is more convincing than a rehearsed one."]
+    },
+    {
+      "id": "after",
+      "h": "After you apply",
+      "p": ["Track your application online and reply quickly if you are asked for more documents. Avoid booking non-refundable flights until your visa is granted. When it arrives, check every detail (your name, the dates and the conditions) and report any mistake straight away."]
+    }
+  ],
+  "takeaways": [
+    "Start the moment your offer and confirmation document arrive",
+    "Keep one complete, clearly labelled document file",
+    "Make your financial evidence consistent and easy to follow",
+    "Practise your interview answers, but keep them in your own words"
+  ],
+  "related": [["/visa-types#student-visa", "Student visa guide"], ["/services#visa-filing", "Visa filing support"], ["/services#interview-preparation", "Interview preparation"]]
+}

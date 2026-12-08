@@ -1,1 +1,47 @@
-{"slug": "top-5-tips-adapting-education-system", "title": "Top 5 Tips for Adapting to a New Education System", "cat": "Study Tips", "date": "Oct 9, 2026", "body": ["Studying abroad is exciting, but adjusting to a new education system can be overwhelming. The key is to be proactive and open-minded."], "list": ["Take an active part in classes.", "Ask questions when you're unsure.", "Learn how the grading system works early on.", "Join study groups with local students.", "Use office hours and university resources."]}
+{
+  "slug": "top-5-tips-adapting-education-system",
+  "title": "Top 5 Tips for Adapting to a New Education System",
+  "short": "A new education system",
+  "cat": "Study Tips",
+  "stage": "Settle",
+  "date": "Oct 9, 2026",
+  "excerpt": "Moving to a foreign university can be challenging. Five practical habits to help you settle into new ways of teaching, learning and grading.",
+  "intro": [
+    "Studying abroad is exciting, but a new education system can feel unfamiliar at first. Classes may be built around discussion, assessment may run through the whole term, and independent study is often expected from day one.",
+    "Being proactive and open-minded makes the change much easier. These five habits help most students settle in quickly."
+  ],
+  "sections": [
+    {
+      "id": "participate",
+      "h": "1. Take an active part in classes",
+      "p": ["In many countries, taking part is how you learn, and sometimes part of how you are graded. Do the reading before each class, prepare one or two points to contribute, and don't wait for a perfect answer before you speak. Seminars are a place to try out ideas."]
+    },
+    {
+      "id": "ask",
+      "h": "2. Ask questions when you're unsure",
+      "p": ["Lecturers and tutors expect questions and generally welcome them. If something isn't clear, such as an assignment brief, a referencing style or a deadline, ask early, in class or by email. A short question now saves hours of guessing later."]
+    },
+    {
+      "id": "grading",
+      "h": "3. Learn how grading works early on",
+      "p": ["Grading scales, pass marks and the weight of each assignment differ between countries. Read your course handbook in the first week. Find out how coursework, exams and participation add up, and learn the rules on academic integrity: plagiarism and referencing are taken very seriously."]
+    },
+    {
+      "id": "groups",
+      "h": "4. Join study groups with local and international students",
+      "p": ["Study groups help you understand material from new angles and make friends at the same time. Mixing with local students also helps you pick up academic and everyday language faster."]
+    },
+    {
+      "id": "support",
+      "h": "5. Use office hours and university resources",
+      "p": ["Office hours are time your lecturers set aside for students to drop in. Universities also run writing centres, study-skills workshops, careers services and wellbeing support. They are part of what your fees pay for, so use them from your first term."]
+    }
+  ],
+  "takeaways": [
+    "Prepare for class so you can take part with confidence",
+    "Ask early about anything that's unclear",
+    "Read your course handbook in the first week",
+    "Use the support services you're already paying for"
+  ],
+  "related": [["/services#post-landing-services", "Post-landing support"], ["/services#accommodation-support", "Accommodation support"]]
+}

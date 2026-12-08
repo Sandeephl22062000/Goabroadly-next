@@ -89,15 +89,15 @@ export default function Header({ services, visas, countries, regions }) {
           <ul>
             {link("/", "Home", "home")}
             {drop("services", "Services", "wide",
-              services.map(s => <Link key={s.slug} href={path === "/" ? `/#service-${s.slug}` : `/services#${s.slug}`} onClick={e => path === "/" && homeHash(e, `#service-${s.slug}`)}><Icon name={s.icon} /><span><b>{s.name}</b></span></Link>),
+              services.map(s => <Link key={s.slug} href={path === "/" ? `/#service-${s.slug}` : `/services#${s.slug}`} onClick={e => { if (path === "/") homeHash(e, `#service-${s.slug}`); else { document.body.style.overflow = ""; setOpen(null); setMenu(false); } }}><Icon name={s.icon} /><span><b>{s.name}</b></span></Link>),
               path === "/" ? "/#services" : "/services", "All 12 services", svcClick)}
             {drop("visa", "Visa Types", "wide",
               Object.entries(visas).map(([g, list]) => (
-                <div className="col" key={g}><h4>{g}</h4>{list.map(v => <Link key={v.slug} href={`/visa-types/${v.slug}`}><span><b>{v.name}</b></span></Link>)}</div>
+                <div className="col" key={g}><h4>{g}</h4>{list.map(v => <Link key={v.slug} href={`/visa-types#${v.slug}`} onClick={() => { document.body.style.overflow = ""; setOpen(null); setMenu(false); }}><span><b>{v.name}</b></span></Link>)}</div>
               )), "/visa-types", "All visa types")}
             {drop("countries", "Countries", "wide",
               countries.map(c => (
-                <Link key={c.slug} href={`/countries/${c.slug}`}>
+                <Link key={c.slug} href={`/countries#${c.slug}`} onClick={() => { document.body.style.overflow = ""; setOpen(null); setMenu(false); }}>
                   <span className="code" style={{ color: c.ink }}>{c.code}</span><span><b>{c.name}</b><small>{regions[c.region]}</small></span>
                 </Link>
               )), "/countries", "All destinations")}

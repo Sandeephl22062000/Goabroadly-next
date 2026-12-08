@@ -1,15 +1,25 @@
 import Link from "next/link";
-import Icon from "./Icon";
-import { POST_META } from "@/lib/site";
+import Icon, { Plane } from "./Icon";
+import { POST_META, catKey } from "@/lib/site";
 
-export default function PostCard({ slug, post }) {
+// A guide as a card: a notebook page with the topic's stamp, and a paper plane that takes off on hover (app/blog/blog.css).
+// `feature` makes it the large card; `anchor` gives it the slug as its id, for /blog#slug links.
+export default function PostCard({ slug, post, feature = false, anchor = false }) {
   const m = POST_META[slug];
   return (
-    <article className="post rv" data-tilt data-tags={post.cat.toLowerCase().replace(" ", "-")} style={{ "--c": m.color }}>
-      <div className="art" aria-hidden="true"><i style={{ "--z": "8px", "--a": "-18deg" }} /><i style={{ "--z": "40px", "--a": "9deg" }} /><Icon name={m.icon} /></div>
+    <article className={`post rv${feature ? " feat" : ""}`} id={anchor ? slug : undefined} data-tilt data-tags={catKey(post.cat)} style={{ "--c": m.color }}>
+      <div className="art" aria-hidden="true">
+        <span className="sheet"><span /><span /><span /><span /><span /></span>
+        <svg className="trail" viewBox="0 0 320 160" preserveAspectRatio="none"><path d="M-10 136C70 44 170 150 330 30" /></svg>
+        <span className="badge"><Icon name={m.icon} /></span>
+        <span className="tag">{post.cat}</span>
+        <span className="fly"><Plane /></span>
+      </div>
       <div className="pb">
-        <small>{post.cat} · {post.date}</small><h3>{post.title}</h3><p>{m.excerpt}</p>
-        <Link className="more" href={`/blog/${slug}`}>Read more<span className="sr"> about {post.title}</span></Link>
+        <small>{post.date} · {post.mins} min read</small>
+        <h3>{post.title}</h3>
+        <p>{post.excerpt}</p>
+        <Link className="more" href={`/blog/${slug}`}>Read the guide<span className="sr">: {post.title}</span></Link>
       </div>
     </article>
   );

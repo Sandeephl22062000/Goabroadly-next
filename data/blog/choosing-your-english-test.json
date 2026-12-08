@@ -1,0 +1,59 @@
+{
+  "slug": "choosing-your-english-test",
+  "title": "IELTS, PTE or TOEFL: Choosing Your English Test",
+  "short": "Choosing your English test",
+  "cat": "Applications",
+  "stage": "Apply",
+  "date": "Nov 19, 2026",
+  "excerpt": "Which English test your universities and visa accept, how the main tests differ, and a simple plan to prepare for yours.",
+  "intro": [
+    "Most universities in English-speaking countries ask international students for an English test score, and so do many visa applications. The good news: you only need one test, as long as it's the right one.",
+    "The right test is the one your universities and your visa both accept, in a format that suits you."
+  ],
+  "sections": [
+    {
+      "id": "accepted",
+      "h": "Start with what's accepted",
+      "p": ["Before you compare tests, check the entry requirements on each university's course page and the English language rules for your visa. Note the test names they accept, the minimum overall score and any minimum score for each section. Some visas accept only particular versions of a test, so check that detail too."]
+    },
+    {
+      "id": "differences",
+      "h": "How the main tests differ",
+      "list": [
+        "IELTS Academic: widely accepted; the speaking test is a face-to-face conversation with an examiner",
+        "PTE Academic: taken on a computer, with speaking recorded and scoring done automatically",
+        "TOEFL iBT: taken on a computer and widely accepted, particularly by universities in the USA"
+      ],
+      "after": ["Each tests the same four skills: listening, reading, writing and speaking. Results usually arrive within days, though exact times vary by test."]
+    },
+    {
+      "id": "choose",
+      "h": "Pick the format that suits you",
+      "p": ["If you're more comfortable talking to a person, a face-to-face speaking test may feel natural. If you type faster than you write and prefer a computer screen, a computer-based test may suit you better. Try a free sample test of each before you decide."]
+    },
+    {
+      "id": "plan",
+      "h": "A simple preparation plan",
+      "list": [
+        "Take a full practice test to find your starting point",
+        "Learn the format of every section, including timings and question types",
+        "Practise your weakest skill most, in short daily sessions",
+        "Take timed practice tests in the last two weeks",
+        "Book your test date early enough to allow a retake before your deadlines"
+      ],
+      "ordered": true
+    },
+    {
+      "id": "day",
+      "h": "On test day",
+      "p": ["Carry the exact ID you registered with, usually your passport. Arrive early, read every instruction, and keep an eye on the clock in each section. If one part goes badly, put it behind you and focus on the next."]
+    }
+  ],
+  "takeaways": [
+    "Check which tests your universities and visa accept before you book",
+    "Choose the format you're most comfortable with",
+    "Practise with timed tests, focusing on your weakest skill",
+    "Leave time for a retake before your application deadlines"
+  ],
+  "related": [["/services#application-assistance", "Application assistance"], ["/services#university-admission", "University admission"], ["/free-assessment", "Free profile assessment"]]
+}

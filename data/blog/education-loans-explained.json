@@ -1,0 +1,59 @@
+{
+  "slug": "education-loans-explained",
+  "title": "Education Loans for Studying Abroad, Explained Simply",
+  "short": "Education loans explained",
+  "cat": "Funding",
+  "stage": "Plan",
+  "date": "Oct 29, 2026",
+  "excerpt": "Secured and unsecured loans, co-applicants, what lenders look at and the documents you'll need, in plain language.",
+  "intro": [
+    "For many families, an education loan is what makes studying abroad possible. Understanding how these loans work before you apply helps you choose well and avoid surprises later.",
+    "Terms vary between lenders and change over time, so treat this as a starting point and compare current offers carefully."
+  ],
+  "sections": [
+    {
+      "id": "types",
+      "h": "Secured and unsecured loans",
+      "p": ["A secured loan is backed by collateral, such as property or fixed deposits. An unsecured loan isn't, so the lender relies more on your academic profile, your university and your co-applicant's income. Secured loans often allow larger amounts at lower interest rates; unsecured loans can be quicker to arrange."]
+    },
+    {
+      "id": "lenders",
+      "h": "What lenders look at",
+      "list": [
+        "Your university, course and admission status",
+        "Your academic record and test scores",
+        "Your co-applicant's income and credit history",
+        "The total cost of the course, including living expenses",
+        "Collateral, for a secured loan"
+      ]
+    },
+    {
+      "id": "compare",
+      "h": "Compare more than the interest rate",
+      "p": ["Look at the whole cost of the loan: the interest rate and whether it is fixed or floating, processing fees, insurance requirements, and the moratorium period (the time after your course before full repayments start). Ask whether interest builds up during your studies and whether you can pay some of it early to reduce the total."]
+    },
+    {
+      "id": "documents",
+      "h": "Documents you'll usually need",
+      "list": [
+        "Your admission letter and a breakdown of course costs",
+        "Academic records and test scores",
+        "Identity and address proof for you and your co-applicant",
+        "Your co-applicant's income proof and bank statements",
+        "Property or deposit papers, for a secured loan"
+      ]
+    },
+    {
+      "id": "visa",
+      "h": "Loans and your visa",
+      "p": ["A loan sanction letter is often accepted as proof of funds for a student visa, but the format matters. Check your destination's rules and ask your lender for a letter that meets them, with the amount, your name and the course clearly stated. Apply early: sanction and disbursement can take several weeks."]
+    }
+  ],
+  "takeaways": [
+    "Understand the difference between secured and unsecured loans",
+    "Compare fees, moratorium and interest terms, not just the rate",
+    "Prepare your and your co-applicant's documents early",
+    "Make sure your sanction letter meets your visa's proof-of-funds rules"
+  ],
+  "related": [["/services#education-loan-assistance", "Education loan assistance"], ["/services#scholarship-guidance", "Scholarship guidance"], ["/services#visa-filing", "Visa filing support"]]
+}
