@@ -1,17 +1,17 @@
 import Hero from "@/components/Hero";
 import { Cards, Section } from "@/components/Blocks";
-import { LEGAL } from "@/lib/site";
-import { getLegal } from "@/lib/data";
+import { getLegal } from "@/lib/content-json";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => LEGAL.map(legal => ({ legal }));
-export async function generateMetadata({ params }) {
-  const d = getLegal((await params).legal);
+// One legal page (privacy policy, terms, refund policy, ...) from its JSON file in /data/legal. Each has its own
+// static route (app/<slug>/page.jsx), so unknown addresses fall through to the site's ordinary 404 page.
+export function legalMetadata(slug) {
+  const d = getLegal(slug);
   return { title: d.title, description: d.intro };
 }
 
-export default async function Legal({ params }) {
-  const d = getLegal((await params).legal);
+/** @param {{ slug: string }} props */
+export default function LegalPage({ slug }) {
+  const d = getLegal(slug);
   const nav = [...(d.table ? [["schedule", "Refund schedule"]] : []), ...d.sec.map(([t], i) => [`s${i + 1}`, t])];
   const [head, ...rows] = d.table || [[]];
   return (

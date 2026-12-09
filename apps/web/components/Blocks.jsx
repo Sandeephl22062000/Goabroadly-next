@@ -3,6 +3,7 @@ import Link from "next/link";
 import Icon from "./Icon";
 import { STATS, WHY_GA } from "@/lib/site";
 
+/** @param {{ id: string, title?: string, sub?: string, center?: boolean, tight?: boolean, children?: import("react").ReactNode }} props */
 export function Section({ id, title, sub, center, tight, children }) {
   return (
     <section className={`sec${tight ? " tight" : ""}`} id={id} aria-labelledby={title ? `h-${id}` : undefined}>
@@ -15,6 +16,7 @@ export function Section({ id, title, sub, center, tight, children }) {
 }
 
 // items: { icon?, title, text?, href?, tags? }
+/** @param {{ items: { icon?: string, title: string, text?: string, href?: string, tags?: string }[], cols?: string }} props */
 export function Cards({ items, cols = "" }) {
   return (
     <div className={`cards ${cols}`}>
@@ -28,10 +30,14 @@ export function Cards({ items, cols = "" }) {
   );
 }
 
+/** @type {(props: { items: string[] }) => import("react").JSX.Element} */
 export const Ticks = ({ items }) => <ul className="ticks">{items.map(i => <li key={i}>{i}</li>)}</ul>;
+/** @type {(props: { title?: string, children?: import("react").ReactNode }) => import("react").JSX.Element} */
 export const Panel = ({ title, children }) => <div className="panel rv">{title && <h3>{title}</h3>}{children}</div>;
+/** @type {(props: { paras: string[], children?: import("react").ReactNode }) => import("react").JSX.Element} */
 export const Prose = ({ paras, children }) => <div className="prose rv">{paras.map(p => <p key={p}>{p}</p>)}{children}</div>;
 
+/** @param {{ items: [string, string, string[]?][] }} props */
 export function Steps({ items }) {
   return (
     <ol className="steps">
@@ -42,6 +48,7 @@ export function Steps({ items }) {
   );
 }
 
+/** @param {{ items: [string, string][] }} props */
 export function Faq({ items }) {
   if (!items?.length) return null;
   return (
@@ -52,6 +59,7 @@ export function Faq({ items }) {
   );
 }
 
+/** @param {{ items?: (string | undefined)[][], style?: import("react").CSSProperties }} props */
 export function Stats({ items = STATS, style }) {
   return (
     <ul className="stats" style={style}>
@@ -62,6 +70,7 @@ export function Stats({ items = STATS, style }) {
 
 export const WhyGa = () => <Cards items={WHY_GA.map(([icon, title, text]) => ({ icon, title, text }))} />;
 
+/** @param {{ items: [string, string][] }} props */
 export function Toc({ items }) {
   return <nav className="toc" aria-label="On this page"><ul>{items.map(([id, t]) => <li key={id}><a href={`#${id}`}>{t}</a></li>)}</ul></nav>;
 }

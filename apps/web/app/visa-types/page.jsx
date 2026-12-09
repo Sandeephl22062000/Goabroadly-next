@@ -3,7 +3,7 @@ import VisaDesk from "@/components/VisaDesk";
 import VisaJourney from "@/components/VisaJourney";
 import { Cta, Section, Stats, WhyGa } from "@/components/Blocks";
 import { VISAS, VISA_ICONS } from "@/lib/site";
-import { getVisa } from "@/lib/data";
+import { getVisa } from "@/lib/content-json";
 
 export const metadata = { title: "Visa Types", description: "Study, work and immigration visa guidance from GoAbroadly: who qualifies, the documents you need and how we file them with you." };
 

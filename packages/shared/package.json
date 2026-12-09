@@ -3,7 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./icons": "./src/icons.ts",
+    "./constants": "./src/constants.ts",
+    "./forms": "./src/forms.ts",
+    "./richtext": "./src/richtext.ts"
+  },
   "sideEffects": false,
   "scripts": {
     "lint": "eslint .",

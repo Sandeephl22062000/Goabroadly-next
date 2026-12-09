@@ -94,11 +94,8 @@ model Service {
   sortOrder      Int           @default(0)
   // order inside its stage on /services (the journey order can differ from the menu order)
   stageOrder     Int           @default(0)
+  // services have no page of their own (they are sections of /services), so no SEO fields
   status         PublishStatus @default(DRAFT)
-  seoTitle       String?
-  seoDescription String?
-  ogImageId      String?
-  ogImage        Media?        @relation("ServiceOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
   faqs           Faq[]
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
@@ -292,7 +289,6 @@ model Media {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  services Service[]    @relation("ServiceOgImage")
   countries Country[]   @relation("CountryOgImage")
   guides   StudyGuide[] @relation("GuideOgImage")
   posts    BlogPost[]   @relation("PostOgImage")

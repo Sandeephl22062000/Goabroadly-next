@@ -1,5 +1,6 @@
 import { ICON } from "@/lib/site";
 
+/** @param {{ name: string, className?: string }} props */
 export default function Icon({ name, className }) {
   return <svg viewBox="0 0 24 24" className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICON[name] }} />;
 }

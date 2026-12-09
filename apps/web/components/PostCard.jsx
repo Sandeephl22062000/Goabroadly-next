@@ -1,11 +1,11 @@
 import Link from "next/link";
 import Icon, { Plane } from "./Icon";
-import { POST_META, catKey } from "@/lib/site";
+import { catKey } from "@/lib/site";
 
 // A guide as a card: a notebook page with the topic's stamp, and a paper plane that takes off on hover (app/blog/blog.css).
 // `feature` makes it the large card; `anchor` gives it the slug as its id, for /blog#slug links.
 export default function PostCard({ slug, post, feature = false, anchor = false }) {
-  const m = POST_META[slug];
+  const m = { color: post.color, icon: post.icon };   // each post carries its own colour and icon
   return (
     <article className={`post rv${feature ? " feat" : ""}`} id={anchor ? slug : undefined} data-tilt data-tags={catKey(post.cat)} style={{ "--c": m.color }}>
       <div className="art" aria-hidden="true">

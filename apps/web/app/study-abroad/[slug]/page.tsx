@@ -1,19 +1,29 @@
+import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import Hero from "@/components/Hero";
 import { PostcardStage } from "@/components/Stages";
 import { Cards, Cta, Faq, Panel, Prose, Section, Ticks, Toc } from "@/components/Blocks";
-import { COUNTRY, GUIDES } from "@/lib/site";
-import { getGuide } from "@/lib/data";
+import { getGuide, getGuides } from "@/lib/data/guides";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => GUIDES.map(slug => ({ slug }));
-export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  return { title: `Study in ${COUNTRY[slug].name}`, description: getGuide(slug).summary };
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateStaticParams() {
+  return (await getGuides()).map(g => ({ slug: g.slug }));
 }
 
-export default async function Guide({ params }) {
-  const { slug } = await params, c = COUNTRY[slug], d = getGuide(slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const d = await getGuide((await params).slug);
+  if (!d) return {};
+  const title = d.seoTitle || `Study in ${d.country.name}`, description = d.seoDescription || d.summary;
+  return { title, description, openGraph: { title, description, images: d.ogImage ? [{ url: d.ogImage.url, alt: d.ogImage.alt }] : undefined } };
+}
+
+export default async function Guide({ params }: Props) {
+  const { slug } = await params, d = await getGuide(slug);
+  if (!d) notFound();
+  const c = d.country;
   return (
     <>
       <Hero crumbs={[["/study-abroad", "Study Abroad"], [null, c.name]]} kicker="Country guide" title={`Study in ${c.name}`} lead={d.summary} tint={c.ink}
@@ -25,7 +35,7 @@ export default async function Guide({ params }) {
         </Prose>
       </Section>
       <Section id="universities" title="Top universities">
-        <ul className="unis simple" style={{ "--ink": c.ink }}>{d.unis.map(u => <li key={u} className="rv"><b>{u}</b></li>)}</ul>
+        <ul className="unis simple" style={{ "--ink": c.ink } as CSSProperties}>{d.unis.map(u => <li key={u} className="rv"><b>{u}</b></li>)}</ul>
       </Section>
       <Section id="costs" title="Tuition fees and living costs"><Panel><Ticks items={d.fees} /></Panel></Section>
       <Section id="scholarships" title="Scholarships"><Cards items={d.schol.map(title => ({ icon: "award", title }))} /></Section>

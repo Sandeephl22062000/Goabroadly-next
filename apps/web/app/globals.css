@@ -355,6 +355,9 @@ a.card{cursor:pointer}
 .form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--glow);outline-offset:1px}
 .form .btn{width:100%}
 .form-note{grid-column:1/-1;color:var(--muted);font-size:13.5px;text-align:center}
+/* a failed send (the same colours as the home page's booking note) */
+.form-note.error{color:#FFB4A8}
+:root[data-ga-theme="light"] .form-note.error{color:#B42318}
 .form-done{display:none;padding:28px;border-radius:var(--r-lg);border:1px solid rgba(31,157,97,.5);background:rgba(31,157,97,.1)}
 .form-done.on{display:block}
 .form-done h3{font:600 22px var(--head);margin-bottom:8px}

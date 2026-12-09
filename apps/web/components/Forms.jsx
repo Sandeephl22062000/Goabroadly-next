@@ -1,15 +1,28 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Plane } from "./Icon";
+import { CONSULTATION_TIMES, CONTACT_COUNTRY_OPTIONS, HONEYPOT_FIELD, SERVICE_OPTIONS } from "@ga/shared/constants";
 
-// Both forms are previews: they check the fields but send nothing.
-// To go live, replace the body of `send` with a call to your booking API or email service.
-async function send(/* data */) { return { preview: true }; }
+// Both forms post to the site's API (app/api/contact, app/api/consultation), which checks the fields again, saves the
+// request for the admin inbox and answers { ok } or { error }.
+async function send(url, data) {
+  let res;
+  try {
+    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+  } catch {
+    throw new Error("Network error. Please try again.");
+  }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof out.error === "string" ? out.error : "Something went wrong. Please try again.");
+}
 
-const COUNTRY_OPTS = ["United Kingdom", "United States", "Canada", "Australia", "Germany", "Ireland", "New Zealand", "Netherlands"];
-export const SERVICE_OPTS = ["Study Abroad Counseling", "University Application", "Visa Assistance", "Scholarship Guidance", "Test Preparation", "Work & Immigration"];
-export const TIMES = ["09:00 AM", "10:00 AM", "11:00 AM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"];
+const COUNTRY_OPTS = CONTACT_COUNTRY_OPTIONS;
+export const SERVICE_OPTS = SERVICE_OPTIONS;
+export const TIMES = CONSULTATION_TIMES;
 const Star = () => <span className="req-star">*</span>;
+// a field people never see: bots fill it in, and the server then drops the request
+const Trap = () => <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" defaultValue=""
+  style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />;
 
 function useDone() {
   const [done, setDone] = useState(false);
@@ -18,31 +31,51 @@ function useDone() {
   return [done, setDone, ref];
 }
 
+// the line under the button: what happens next, then "sending…", or what went wrong
+function useNote(idle) {
+  const [note, setNote] = useState({ text: idle, error: false, busy: false });
+  return [note, {
+    busy: text => setNote({ text, error: false, busy: true }),
+    fail: text => setNote({ text, error: true, busy: false }),
+    reset: () => setNote({ text: idle, error: false, busy: false }),
+  }];
+}
+const Note = ({ note }) => <p className={`form-note${note.error ? " error" : ""}`} role="status">{note.text}</p>;
+
 export function ContactForm() {
   const [done, setDone, ref] = useDone();
+  const [note, to] = useNote("We reply to every inquiry within 24 hours.");
   const submit = async e => {
     e.preventDefault();
-    if (!e.currentTarget.reportValidity()) return;
-    await send(Object.fromEntries(new FormData(e.currentTarget))); setDone(true);
+    const form = e.currentTarget;
+    if (note.busy || !form.reportValidity()) return;
+    to.busy("Sending your inquiry…");
+    try {
+      await send("/api/contact", Object.fromEntries(new FormData(form)));
+      to.reset(); setDone(true);
+    } catch (err) {
+      to.fail(err.message);
+    }
   };
   if (done) return (
     <div className="form-done on" role="status" tabIndex={-1} ref={ref}>
       <div className="env3" aria-hidden="true"><i className="b" /><i className="l" /><i className="f" /><i className="s">GA</i><span className="p"><Plane /></span></div>
-      <h3>Inquiry ready</h3>
-      <p style={{ color: "var(--muted)" }}>This preview doesn&apos;t send messages. To reach our team now, call <a href="tel:+917096177568">+91 70961 77568</a> or email <a href="mailto:info@goabroadly.in">info@goabroadly.in</a>.</p>
-      <div className="ctas" style={{ marginTop: 16 }}><button className="btn btn-s" type="button" onClick={() => setDone(false)}>Edit my inquiry</button></div>
+      <h3>Inquiry sent</h3>
+      <p style={{ color: "var(--muted)" }}>Thank you! We reply to every inquiry within 24 hours. To reach our team now, call <a href="tel:+917096177568">+91 70961 77568</a> or email <a href="mailto:info@goabroadly.in">info@goabroadly.in</a>.</p>
+      <div className="ctas" style={{ marginTop: 16 }}><button className="btn btn-s" type="button" onClick={() => setDone(false)}>Send another inquiry</button></div>
     </div>
   );
   return (
     <form className="form panel rv" onSubmit={submit} noValidate>
+      <Trap />
       <label>Full name <Star /><input name="name" required autoComplete="name" /></label>
       <label>Email <Star /><input name="email" type="email" required autoComplete="email" /></label>
       <label>Phone number <Star /><input name="phone" type="tel" required autoComplete="tel" pattern="[0-9+ ]{10,15}" /></label>
       <label>Interested country <Star /><select name="country" required defaultValue=""><option value="">Choose a country</option>{COUNTRY_OPTS.map(o => <option key={o}>{o}</option>)}</select></label>
       <label className="full">Service type <Star /><select name="service" required defaultValue=""><option value="">Choose a service</option>{SERVICE_OPTS.map(o => <option key={o}>{o}</option>)}</select></label>
       <label className="full">Message <Star /><textarea name="message" required /></label>
-      <div className="full"><button className="btn btn-p send" type="submit">Send Inquiry<span className="fly" aria-hidden="true"><Plane /></span></button></div>
-      <p className="form-note">Preview version: your details are not sent anywhere.</p>
+      <div className="full"><button className="btn btn-p send" type="submit" disabled={note.busy}>Send Inquiry<span className="fly" aria-hidden="true"><Plane /></span></button></div>
+      <Note note={note} />
     </form>
   );
 }
@@ -50,34 +83,48 @@ export function ContactForm() {
 export function AssessmentForm() {
   const [done, setDone, ref] = useDone();
   const [v, setV] = useState({ name: "", date: "", time: "" });
+  const [sent, setSent] = useState({ name: "", phone: "" });
   const [min, setMin] = useState("");
+  const [note, to] = useNote("A senior study abroad advisor will connect with you.");
   useEffect(() => { const t = new Date(); t.setDate(t.getDate() + 1); setMin(t.toISOString().slice(0, 10)); }, []);
   const on = k => e => setV(s => ({ ...s, [k]: e.target.value }));
   const date = v.date ? new Date(v.date + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
   const submit = async e => {
     e.preventDefault();
-    if (!e.currentTarget.reportValidity()) return;
-    await send(Object.fromEntries(new FormData(e.currentTarget))); setDone(true);
+    const form = e.currentTarget;
+    if (note.busy || !form.reportValidity()) return;
+    // the field names the check-in desk scene listens to (name, date, time) are mapped to the booking API's names
+    const f = Object.fromEntries(new FormData(form));
+    to.busy("Booking your consultation…");
+    try {
+      await send("/api/consultation", { fullName: f.name, email: f.email, phone: f.phone, preferredDate: f.date, preferredTime: f.time, notes: f.notes, [HONEYPOT_FIELD]: f[HONEYPOT_FIELD] });
+      setSent({ name: String(f.name).trim(), phone: String(f.phone).trim() });
+      to.reset(); setDone(true);
+    } catch (err) {
+      to.fail(err.message);
+    }
   };
+  const again = () => { setV({ name: "", date: "", time: "" }); setDone(false); };
   return (
     <div className="two">
       <div>
         {done ? (
           <div className="form-done on" role="status" tabIndex={-1} ref={ref}>
-            <h3>Your consultation pass is ready</h3>
-            <p style={{ color: "var(--muted)" }}>This preview isn&apos;t connected to the booking system, so nothing has been booked. Call <a href="tel:+917096177568">+91 70961 77568</a> to confirm a slot.</p>
-            <div className="ctas" style={{ marginTop: 16 }}><button className="btn btn-s" type="button" onClick={() => setDone(false)}>Edit details</button></div>
+            <h3>Consultation Booked!</h3>
+            <p style={{ color: "var(--muted)" }}>Thank you, {sent.name}! Your free 1-on-1 counseling slot has been confirmed. Our senior study abroad counselor will call you at {sent.phone} on your selected date.</p>
+            <div className="ctas" style={{ marginTop: 16 }}><button className="btn btn-s" type="button" onClick={again}>Book another</button></div>
           </div>
         ) : (
           <form className="form panel rv" onSubmit={submit} noValidate>
+            <Trap />
             <label className="full">Full name <Star /><input name="name" required autoComplete="name" value={v.name} onChange={on("name")} /></label>
             <label>Email <Star /><input name="email" type="email" required autoComplete="email" /></label>
             <label>Phone <Star /><input name="phone" type="tel" required autoComplete="tel" pattern="[0-9+ ]{10,15}" /></label>
             <label id="pick-date">Preferred date <Star /><input name="date" type="date" required min={min} value={v.date} onChange={on("date")} /></label>
             <label id="pick-time">Preferred time <Star /><select name="time" required value={v.time} onChange={on("time")}><option value="">Choose a slot</option>{TIMES.map(t => <option key={t}>{t}</option>)}</select></label>
             <label className="full">Notes (optional)<textarea name="notes" placeholder="Your target course, preferred countries or any questions" /></label>
-            <div className="full"><button className="btn btn-p send" type="submit">Book Free Consultation<span className="fly" aria-hidden="true"><Plane /></span></button></div>
-            <p className="form-note">Preview version: your details are not sent anywhere.</p>
+            <div className="full"><button className="btn btn-p send" type="submit" disabled={note.busy}>Book Free Consultation<span className="fly" aria-hidden="true"><Plane /></span></button></div>
+            <Note note={note} />
           </form>
         )}
       </div>

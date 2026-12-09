@@ -3204,7 +3204,7 @@ async function bootHero() {
   tilt();
 
   /* ── consultation booking ── */
-  const LIVE = /(^|\.)goabroadly\.in$/.test(location.hostname);   // the booking system only answers on their own domain
+  const LIVE = true;   // bookings go to this site's own /api/consultation (saved for the admin inbox)
   const sectionC = $("#consult"), form = $("#bookForm"), done = $("#bookDone"), pass = $("#cpass"), note = $("#bookNote"), send = $("button", form);
   const pad = n => String(n).padStart(2, "0");
   const next = new Date(); next.setDate(next.getDate() + 1);

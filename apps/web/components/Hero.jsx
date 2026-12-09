@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Fragment } from "react";
 
+/**
+ * @param {{ crumbs?: [string | null, string][], kicker: string, title: string, lead: string, stage?: import("react").ReactNode,
+ *   ctas?: boolean | import("react").ReactNode, facts?: [string, string][], tint?: string, solo?: boolean }} props
+ */
 export default function Hero({ crumbs = [], kicker, title, lead, stage, ctas = true, facts, tint = "#2F6BFF", solo = false }) {
   const buttons = ctas === true
     ? <div className="ctas"><Link className="btn btn-p" href="/free-assessment">Book Free Consultation</Link><Link className="btn btn-s" href="/contact">Talk to a counsellor</Link></div>

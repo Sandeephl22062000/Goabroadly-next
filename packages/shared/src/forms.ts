@@ -1,9 +1,6 @@
 // What the public forms may send. Checked in the browser (to show messages) and again by the API route handlers.
 import { z } from "zod";
-import { CONSULTATION_TIMES, CONTACT_COUNTRY_OPTIONS, SERVICE_OPTIONS } from "./constants";
-
-// Bots fill every field; people never see this one. Any value means the post is dropped (quietly, with a 200).
-export const HONEYPOT_FIELD = "company";
+import { CONSULTATION_TIMES, CONTACT_COUNTRY_OPTIONS, HONEYPOT_FIELD, SERVICE_OPTIONS } from "./constants";
 
 const name = z
   .string()

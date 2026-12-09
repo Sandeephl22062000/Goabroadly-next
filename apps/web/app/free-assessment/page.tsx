@@ -1,18 +1,19 @@
 import "../journey.css";
 import "./assessment.css";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Hero from "@/components/Hero";
 import CheckInDesk from "@/components/CheckInDesk";
 import { Section } from "@/components/Blocks";
 import { AssessmentForm } from "@/components/Forms";
-import { CITY, COUNTRIES } from "@/lib/site";
+import { getCountries } from "@/lib/data/countries";
 
-export const metadata = { title: "Free Assessment", description: "Book a free study abroad consultation with GoAbroadly." };
+export const metadata: Metadata = { title: "Free Assessment", description: "Book a free study abroad consultation with GoAbroadly." };
 
 // /free-assessment: the check-in desk hero (its board flips through our destinations; its pass, calendar and clock follow
 // the form below), then the booking form beside the live consultation pass.
-export default function Assessment() {
-  const dests = COUNTRIES.map(c => ({ code: c.code, city: CITY[c.slug], country: c.name }));
+export default async function Assessment() {
+  const dests = (await getCountries()).map(c => ({ code: c.code, city: c.city, country: c.name }));
   return (
     <div className="svc fa">
       <div className="svc-bar" aria-hidden="true" />

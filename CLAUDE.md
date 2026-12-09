@@ -4,13 +4,17 @@
   panel, `packages/db` the Prisma schema, migrations and seed, `packages/shared` Zod schemas, icons and helpers.
   PostgreSQL 16 runs as a local Windows service; credentials are in `.secrets/` (git-ignored). See DECISIONS.md.
 - Next.js 15 App Router, React 19, plain JavaScript (`.jsx`), path alias `@/` = project root.
-- Page text lives in `data/*/*.json`; pages read it at build time through `lib/data.js` (server only).
+- Services, countries, study guides, blog posts and FAQs come from PostgreSQL through the typed data layer
+  `lib/data/*.ts` (cached under tags, refreshed by the admin via `/api/revalidate`); components never import Prisma.
+  Visa types and legal pages are still JSON in `data/` (read by `lib/content-json.js`). Each legal page has its own
+  static route (`app/<slug>/page.jsx` + `components/LegalPage.jsx`); don't bring back a `[legal]` catch-all (see DECISIONS.md).
 - Client components: Header, Checklist, FilterBar, DestCard, Forms, Live (OpenNow, ReadBar), LandmarkCanvas, SiteEffects, HeroScene (ServiceGlobe, VisaDesk),
   WorldHero, CountryDioramas.
   `SiteEffects` adds scroll reveals (`.rv`), hero tilt (`.p3-in`), card tilt (`[data-tilt]`), step progress (`.steps`, `.jr`),
   "on this page" chips (`.toc`) and counters (`[data-count]`) after each navigation.
 - Light theme: `data-ga-theme="light"` on <html>, saved in localStorage key `ga-theme` (shared with the home page).
-- The home page is still `public/landing.html` (rewritten to `/`). Porting it to React is the main open task:
+- The home page is still the hand-built `templates/landing.html`, served at /landing.html by `app/landing.html/route.ts`
+  (which fills in the FAQ list from the database) and shown full screen by `components/HomeFrame.jsx`. Porting it to React is the main open task:
   it uses Three.js and GSAP from CDNs. Three.js is already an npm dependency (the /services globe and /visa-types desk heroes in
   `components/three/`, loaded on demand); install GSAP from npm when porting. `scripts/land-mask.mjs` rebuilds the globe's land dots.
 - /services and /visa-types are each one long page: service panels (`components/Journey.jsx`) and visa passports
@@ -21,20 +25,21 @@
   `three/dioramaScene.js`), styles in `app/countries/countries.css`. Both 3D parts share the low-poly landmarks in
   `three/landmarks3d.js` (one builder per country slug). The full guides stay on `/countries/[slug]`; cards also answer `/countries#slug`.
 - /blog: a WebGL travel-journal hero (`components/BlogBook.jsx` + `three/blogBookScene.js`, pages drawn from the post data), a
-  reading path by journey stage, and the guides grid with topic filters; styles in `app/blog/blog.css`. Each post is
-  `data/blog/<slug>.json` (title, short, cat, stage, date, excerpt, intro, sections, takeaways, related); register a new one in
-  `POSTS` + `POST_META` (lib/site.js). Reading time is computed in `getPost`. The posts are general guidance written to fill
+  reading path by journey stage, and the guides grid with topic filters; styles in `app/blog/blog.css`. Posts, their
+  categories and reading-path stages are in the database (sections are rich-text documents, rendered by
+  `components/RichText.tsx`). Reading time is computed in `lib/data/blog.ts`. The posts are general guidance written to fill
   the blog: have a counsellor review them before launch.
 - /contact: a WebGL post-box hero (`components/ContactPost.jsx` + `three/contactPostScene.js`): letters fold into paper planes
   and fly into the box, a reply envelope comes back, and the contact tiles orbit (the hours tile is a live Ahmedabad clock, via
   `officeNow()` in lib/site.js, shared with `OpenNow`). Styles in `app/contact/contact.css`; tile clicks jump to `#call`,
   `#email`, `#office`, `#hours` (the cards) or `#form`.
 - /free-assessment: a WebGL check-in desk hero (`components/CheckInDesk.jsx` + `three/checkInScene.js`): a split-flap
-  departures board (COUNTRIES + `CITY` in lib/site.js), the consultation pass being stamped FREE, a desk calendar and an alarm
+  departures board (the countries from the database), the consultation pass being stamped FREE, a desk calendar and an alarm
   clock. The scene listens to the booking form (#book: name, date, time) and updates the pass, calendar and clock live;
   clicks jump to `#book`, `#pick-date`, `#pick-time`. Styles in `app/free-assessment/assessment.css`. The CSS pass beside the
   form shows its stamp and torn stub through data attributes (`data-ok`, `data-done`), not classes, so React re-renders
   don't drop the reveal's `shown` class.
 - Keep: no invented numbers or testimonials, reduced-motion support, keyboard focus, AA contrast in both themes.
-- Open tasks: port the home page; connect the forms (`send()` in components/Forms.jsx); optionally convert to TypeScript;
-  add a sitemap, robots and Open Graph images.
+- Forms post to `/api/contact` and `/api/consultation` (saved as `Inquiry` rows for the admin inbox).
+- `scripts/parity.mjs` compares two running builds page by page (HTML, meta, screenshots in both themes).
+- Open tasks: port the home page; optionally convert the remaining JSX components to TypeScript.

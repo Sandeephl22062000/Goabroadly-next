@@ -75,8 +75,7 @@ export const serviceSchema = z
     stage: serviceStageSchema,
     status: publishStatusSchema,
     faqs: z.array(faqItemSchema),
-  })
-  .extend(seoSchema.shape);
+  });
 export type ServiceInput = z.input<typeof serviceSchema>;
 export type ServiceData = z.output<typeof serviceSchema>;
 

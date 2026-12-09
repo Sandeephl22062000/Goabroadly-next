@@ -2,6 +2,7 @@
 import Icon, { Plane } from "./Icon";
 import LandmarkCanvas from "./LandmarkCanvas";
 
+/** @param {{ country: { name: string, code: string, lm: number, ink: string }, title?: string, sub?: string, foot?: string }} props */
 export function PostcardStage({ country, title, sub = "Greetings from", foot = "Your next chapter" }) {
   const { name, code, lm, ink } = country;
   return (
@@ -43,6 +44,7 @@ export function TileStage({ icon, chips }) {
   );
 }
 
+/** @param {{ pins?: [string, import("react").CSSProperties][] }} props */
 export function GlobeStage({ pins = [] }) {
   const rings = [0, 30, 60, 90, 120, 150].map(a => <i key={"y" + a} style={{ transform: `rotateY(${a}deg)` }} />)
     .concat([[0, 1], [-60, 0.94], [60, 0.94], [-110, 0.78], [110, 0.78]].map(([z, s]) => <i key={"x" + z} style={{ transform: `rotateX(90deg) translateZ(${z}px) scale(${s})` }} />));

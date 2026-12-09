@@ -68,12 +68,11 @@ async function seedServices() {
       steps: j.steps.map(([title, text, chips = []]) => ({ title, text, chips })),
       why: j.why.map(([title, text]) => ({ title, text })),
       icon: SVC_ICON[i], tint: TINTS[i % TINTS.length], stage: place.stage, status: "PUBLISHED",
-      faqs: j.faq.map(([question, answer]) => ({ question, answer })), ...noSeo,
+      faqs: j.faq.map(([question, answer]) => ({ question, answer })),
     });
     const data = {
       name: d.name, intro: d.intro, overview: json(d.overview), benefits: json(d.benefits), steps: json(d.steps), why: json(d.why),
       icon: d.icon, tint: d.tint, stage: d.stage, sortOrder: i, stageOrder: place.i, status: d.status,
-      seoTitle: d.seoTitle, seoDescription: d.seoDescription,
     };
     const row = await prisma.service.upsert({ where: { slug }, create: { slug, ...data }, update: data });
     await prisma.faq.deleteMany({ where: { serviceId: row.id } });

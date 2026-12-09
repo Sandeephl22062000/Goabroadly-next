@@ -25,6 +25,8 @@ export const FAQ_SCOPE_LABEL = { HOME: "Home page", SERVICE: "Service", COUNTRY:
 // ── the public forms' choices (the contact form, and the consultation forms on / and /free-assessment) ──
 export const CONTACT_COUNTRY_OPTIONS = ["United Kingdom", "United States", "Canada", "Australia", "Germany", "Ireland", "New Zealand", "Netherlands"] as const;
 export const SERVICE_OPTIONS = ["Study Abroad Counseling", "University Application", "Visa Assistance", "Scholarship Guidance", "Test Preparation", "Work & Immigration"] as const;
+// Bots fill every field; people never see this one. Any value means the post is dropped (quietly, with a 201).
+export const HONEYPOT_FIELD = "company";
 export const CONSULTATION_TIMES = ["09:00 AM", "10:00 AM", "11:00 AM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"] as const;
 
 // ── cache tags: the web app caches reads under these, and the admin asks it to refresh them after each change ──

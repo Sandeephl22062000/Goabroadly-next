@@ -24,6 +24,7 @@ Newest at the bottom of each section.
 - **Prisma 6** (not 7): Prisma 7 needs Node 20.19 or newer and this machine runs Node 20.17.
   Prisma 6 warns that `package.json#prisma` (the seed command) moves to `prisma.config.ts` in Prisma 7; that is the
   upgrade step when Node is upgraded.
+- **nodemailer 7** (not 6): versions before 7.0.7 have a published security advisory, and Auth.js expects 7.0.7+.
 - **Vitest 3, ESLint 9, TypeScript 5.9** for the same reason: the newest majors need Node 22, or are not yet
   supported by Next.js 15's tooling.
 - **PostgreSQL 16 runs natively** (Windows service `postgresql-x64-16`), not in Docker, as asked. The app connects with
@@ -67,3 +68,60 @@ Newest at the bottom of each section.
   - an unused variable in `three/contactPostScene.js`, renamed to `_lampAt` rather than removed because computing it
     calls `localToWorld`;
   - empty `catch {}` blocks around `localStorage`, which are deliberate and are allowed for those files.
+
+## Public site (phase 2)
+
+- **Same output, new source.** The data layer (`apps/web/lib/data/*`) returns the exact shapes the pages used before
+  (e.g. benefits as `[title, text]` pairs), so the page components barely changed. `scripts/parity.mjs` compares the
+  original build (commit `4c3767e`) with the new one page by page in both themes: rendered HTML, title and
+  description, and full-page screenshots.
+- **Caching.** Every read is cached under its collection's tag (`services`, `countries`, `guides`, `blog`, `faqs`).
+  The admin calls `/api/revalidate` with the tags it touched, so a change shows on the next page view. Tags are per
+  collection, not per item: there are a few dozen pages, so refreshing a whole collection is cheap and can't miss a
+  page that lists the item (menus, cards, "keep reading"). Each cached read also expires after an hour, as a safety
+  net if a revalidation call ever fails.
+- **Legal pages have one static route each** (`app/privacy-policy/page.jsx`, ...), sharing `components/LegalPage.jsx`,
+  instead of the `[legal]` catch-all with `dynamicParams = false`. Next.js 15.5 answers 404 for a `dynamicParams =
+  false` page when it is regenerated after `revalidateTag`, which the parity check caught: every admin edit (which
+  refreshes the menus on every page) would have taken the legal pages down. Static routes also send unknown
+  top-level addresses to the ordinary static 404 page, exactly as before.
+- **Unknown blog, country and guide addresses.** These routes must render new slugs on demand (so items added in the
+  admin appear without a rebuild), so an unknown slug calls `notFound()` while rendering. Next.js 15.5 then sends a
+  bare error document with status 404 and draws the 404 page in the browser. It looks the same, except that the
+  saved light theme wasn't applied (the layout's head script isn't in that document); `components/ThemeSync.jsx`
+  in the 404 page re-applies it.
+  One visible difference remains on those 404s: the header highlights the section the address is in (e.g. Blog
+  for /blog/no-such-post), because the page is now drawn at its real address; the original served its static 404
+  page, rendered for /_not-found, so no section was highlighted.
+- **Parity result** (both themes, after revalidating every cache tag): 96 of 106 page renders identical in HTML, meta
+  and pixels. The rest are the intended differences: the forms' note line and honeypot on /contact and
+  /free-assessment (one 13-pixel line), and the 404s above. The home page frame (`landing.html`) is byte-identical to
+  the original apart from its `LIVE` line.
+- **No `loading.tsx`.** Pages are prerendered and served from the cache, so there is nothing to wait for; a loading
+  boundary would only add a flash on navigation and turn real 404s into "soft" 200s. `app/error.tsx` uses the site's
+  own hero and banner if a page fails (e.g. the database is down).
+- **Images.** The site's only in-page images are the two logo files, rendered with explicit sizes; they stay `<img>`
+  because `next/image` would change the markup. Uploaded images are used for Open Graph tags only, for now.
+- **Services have no SEO fields** (dropped in migration `drop_service_seo`): services are sections of /services, not
+  pages of their own.
+
+## Forms (phase 2)
+
+- **Both forms now really send.** `/api/contact` and `/api/consultation` check the fields with the shared Zod schemas,
+  save the request for the admin inbox, and email the team if SMTP is set up. The home page's booking form already
+  posted to `/api/consultation` with `{ fullName, email, phone, preferredDate, preferredTime, notes }` (but only on
+  goabroadly.in); that contract was kept and its domain check (`LIVE`) now always allows it. The /free-assessment
+  form's fields keep their names (the 3D check-in desk listens to them) and are mapped to the same contract.
+- **The only copy changes on the public site**, because the preview wording would no longer be true:
+  - the note under each form's button said "Preview version: your details are not sent anywhere." It now says
+    "We reply to every inquiry within 24 hours." (contact; from the page's own lead) or "A senior study abroad
+    advisor will connect with you." (booking; from the page's own lead), then "Sending…", or what went wrong (in the
+    home page's error colours). The note keeps its one line, so the layout doesn't move;
+  - the contact form's success panel says "Inquiry sent" with the 24-hour promise, and its button "Send another
+    inquiry"; the booking form's success panel uses the home page's existing "Consultation Booked!" wording.
+- **Spam protection:** a hidden honeypot field (`company`; a filled-in post is answered 201 and dropped), a
+  same-origin check, JSON-only bodies of at most 16 KB, and a rate limit of 5 posts per visitor per 10 minutes, kept
+  in Postgres. Visitors are told apart by a salted hash of their IP, taken from `X-Forwarded-For`, so in
+  production the app must run behind a reverse proxy that sets that header (and overwrites any value sent by the
+  visitor). A captcha can be added in `lib/server/inquiries.ts` if spam gets through.
+- **The eligibility checker on the home page** still stores nothing, as its own text promises.
