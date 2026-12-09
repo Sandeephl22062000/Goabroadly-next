@@ -253,7 +253,9 @@ export default function WorldHero({ items, stats }) {
             <h2 tabIndex={-1} ref={ref("landTitle")} />
             <p ref={ref("landText")} />
             <div>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- routed by onClick (route), href changes at run time */}
               <a className="btn btn-p" href="/free-assessment" onClick={route}>Book Free Consultation</a>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- routed by onClick (route), href changes at run time */}
               <a className="btn btn-s" href="/countries" ref={ref("explore")} onClick={route}>Explore</a>
             </div>
             <button type="button" className="wh-again" ref={ref("again")}>Keep exploring</button>

@@ -1,5 +1,8 @@
 # Notes for Claude Code
 
+- Monorepo (pnpm + Turborepo): `apps/web` is the public site (all paths below are inside it), `apps/admin` the admin
+  panel, `packages/db` the Prisma schema, migrations and seed, `packages/shared` Zod schemas, icons and helpers.
+  PostgreSQL 16 runs as a local Windows service; credentials are in `.secrets/` (git-ignored). See DECISIONS.md.
 - Next.js 15 App Router, React 19, plain JavaScript (`.jsx`), path alias `@/` = project root.
 - Page text lives in `data/*/*.json`; pages read it at build time through `lib/data.js` (server only).
 - Client components: Header, Checklist, FilterBar, DestCard, Forms, Live (OpenNow, ReadBar), LandmarkCanvas, SiteEffects, HeroScene (ServiceGlobe, VisaDesk),

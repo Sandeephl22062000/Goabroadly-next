@@ -1,0 +1,328 @@
+// GoAbroadly content database.
+// Lists inside a row (overview paragraphs, benefits, steps, universities, ...) are Json columns. Each one is
+// validated by a Zod schema in @ga/shared (src/content.ts) whenever it is written (admin) and read (web).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  EDITOR
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum Region {
+  EUROPE
+  AMERICAS
+  APAC
+  MIDEAST
+}
+
+// where a service sits on the student journey (the stages on /services)
+enum ServiceStage {
+  PLAN
+  APPLY
+  VISA
+  LAND
+}
+
+// what a FAQ belongs to: the home page list, or one service / country / study guide
+enum FaqScope {
+  HOME
+  SERVICE
+  COUNTRY
+  GUIDE
+}
+
+enum InquiryType {
+  CONTACT
+  CONSULTATION
+}
+
+enum InquiryStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+// ───────────── admin users ─────────────
+
+model User {
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  name               String
+  passwordHash       String
+  role               Role      @default(EDITOR)
+  isActive           Boolean   @default(true)
+  // bumped on password reset, role change or deactivation: older sessions stop working
+  tokenVersion       Int       @default(0)
+  mustChangePassword Boolean   @default(false)
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  auditLogs AuditLog[]
+  media     Media[]
+  posts     BlogPost[]
+}
+
+// ───────────── services ─────────────
+
+model Service {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  name           String
+  intro          String
+  overview       Json // string[]
+  benefits       Json // { title, text }[]
+  steps          Json // { title, text, chips: string[] }[]
+  why            Json // { title, text }[]
+  icon           String
+  tint           String
+  stage          ServiceStage
+  // order in the header menu and the footer
+  sortOrder      Int           @default(0)
+  // order inside its stage on /services (the journey order can differ from the menu order)
+  stageOrder     Int           @default(0)
+  status         PublishStatus @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?
+  ogImageId      String?
+  ogImage        Media?        @relation("ServiceOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  faqs           Faq[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+// ───────────── countries and study guides ─────────────
+
+model Country {
+  id                 String        @id @default(cuid())
+  slug               String        @unique
+  name               String
+  shortName          String
+  city               String
+  airportCode        String
+  region             Region
+  ink                String
+  // which of the hand-drawn landmark sketches to use (-1: none)
+  landmarkIndex      Int           @default(-1)
+  tag                String
+  overview           Json // string[]
+  helps              Json // string[]
+  visaName           String
+  visaRequirements   Json // string[]
+  visaProcessingTime String?
+  visaHelps          Json // string[]
+  why                Json // string[]
+  universities       Json // { name, description }[]
+  careers            Json // string[]
+  sortOrder          Int           @default(0)
+  status             PublishStatus @default(DRAFT)
+  seoTitle           String?
+  seoDescription     String?
+  ogImageId          String?
+  ogImage            Media?        @relation("CountryOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  guide              StudyGuide?
+  faqs               Faq[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+model StudyGuide {
+  id             String        @id @default(cuid())
+  countryId      String        @unique
+  country        Country       @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  summary        String
+  intro          Json // string[]
+  universities   Json // string[]
+  fees           Json // string[]
+  scholarships   Json // string[]
+  life           Json // string[]
+  visa           Json // string[]
+  // order on /study-abroad
+  sortOrder      Int           @default(0)
+  status         PublishStatus @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?
+  ogImageId      String?
+  ogImage        Media?        @relation("GuideOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  faqs           Faq[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+// ───────────── blog ─────────────
+
+model BlogCategory {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  slug      String     @unique
+  sortOrder Int        @default(0)
+  posts     BlogPost[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+// the reading path on /blog follows these stages of the student journey
+model BlogStage {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String
+  sortOrder   Int        @default(0)
+  posts       BlogPost[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model BlogPost {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  title          String
+  shortTitle     String
+  excerpt        String
+  categoryId     String
+  category       BlogCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  stageId        String
+  stage          BlogStage     @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  // the date shown on the post (a calendar day, stored at 00:00 UTC)
+  publishedAt    DateTime
+  intro          Json // string[]
+  sections       Json // { anchor, heading, body: RichTextDoc }[]
+  takeaways      Json // string[]
+  related        Json // { href, label }[]
+  color          String
+  icon           String
+  status         PublishStatus @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?
+  ogImageId      String?
+  ogImage        Media?        @relation("PostOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  authorId       String?
+  author         User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([stageId])
+}
+
+// ───────────── FAQs ─────────────
+
+model Faq {
+  id        String        @id @default(cuid())
+  scope     FaqScope
+  question  String
+  answer    String
+  sortOrder Int           @default(0)
+  status    PublishStatus @default(PUBLISHED)
+  serviceId String?
+  service   Service?      @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  countryId String?
+  country   Country?      @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  guideId   String?
+  guide     StudyGuide?   @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([scope, status, sortOrder])
+  @@index([serviceId])
+  @@index([countryId])
+  @@index([guideId])
+}
+
+// ───────────── form submissions ─────────────
+
+model Inquiry {
+  id            String        @id @default(cuid())
+  type          InquiryType
+  status        InquiryStatus @default(NEW)
+  name          String
+  email         String
+  phone         String
+  country       String?
+  service       String?
+  message       String?
+  preferredDate DateTime?     @db.Date
+  preferredTime String?
+  notes         String?
+  // the page the form was sent from
+  sourcePage    String
+  ipHash        String?
+  userAgent     String?
+  readAt        DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([type, createdAt])
+}
+
+// ───────────── media library ─────────────
+
+model Media {
+  id           String   @id @default(cuid())
+  // file path relative to UPLOAD_DIR, e.g. 2026/12/ckx....webp (served at /uploads/<path>)
+  path         String   @unique
+  originalName String
+  mimeType     String
+  size         Int
+  width        Int?
+  height       Int?
+  alt          String   @default("")
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  services Service[]    @relation("ServiceOgImage")
+  countries Country[]   @relation("CountryOgImage")
+  guides   StudyGuide[] @relation("GuideOgImage")
+  posts    BlogPost[]   @relation("PostOgImage")
+
+  @@index([createdAt])
+}
+
+// ───────────── audit and rate limiting ─────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  // e.g. create, update, delete, publish, unpublish, reorder, login, upload
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  diff       Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// fixed-window counters for login attempts and public form posts (shared by every app process)
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}

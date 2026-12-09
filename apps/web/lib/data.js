@@ -3,7 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 const dir = path.join(process.cwd(), "data");
-const read = (folder, slug) => JSON.parse(fs.readFileSync(path.join(dir, folder, slug + ".json"), "utf8"));
+// services, countries, guides and blog moved to the database seed; until the pages read the database (phase 2) they read the seed files
+const seeded = path.join(process.cwd(), "..", "..", "packages", "db", "seed-data");
+const MOVED = ["services", "countries", "guides", "blog"];
+const read = (folder, slug) => JSON.parse(fs.readFileSync(path.join(MOVED.includes(folder) ? seeded : dir, folder, slug + ".json"), "utf8"));
 
 export const getService = slug => read("services", slug);
 export const getVisa = slug => read("visas", slug);

@@ -173,7 +173,7 @@ export async function createContactPost(canvas, { items, topics, reduced = false
   box.updateMatrixWorld(true);
   const doorN = new THREE.Vector3(Math.sin(TURN), 0, Math.cos(TURN)), upY = new THREE.Vector3(0, 1, 0);
   const doorAt = box.localToWorld(new THREE.Vector3(0, BH * .75, BL / 2));
-  const lampAt = box.localToWorld(new THREE.Vector3(0, BH + BR + .08, 0));
+  const _lampAt = box.localToWorld(new THREE.Vector3(0, BH + BR + .08, 0));
   const tipAt = new THREE.Vector3(0, BH + BR + .2, 0);
 
   /* ── the floor: a pool of light, ripples from the post, and dust ── */

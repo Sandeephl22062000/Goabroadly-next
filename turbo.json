@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalEnv": ["NODE_ENV"],
+  "globalPassThroughEnv": ["DATABASE_URL", "UPLOAD_DIR", "REVALIDATE_SECRET", "SITE_URL", "WEB_URL", "AUTH_SECRET", "AUTH_URL", "AUTH_TRUST_HOST", "IP_HASH_SALT", "SMTP_*", "MAIL_FROM", "NOTIFY_EMAIL_TO", "UPLOAD_MAX_BYTES"],
+  "tasks": {
+    "generate": { "cache": false },
+    "build": { "dependsOn": ["^build", "^generate"], "outputs": [".next/**", "!.next/cache/**", "dist/**"] },
+    "dev": { "dependsOn": ["^generate"], "cache": false, "persistent": true },
+    "start": { "dependsOn": ["build"], "cache": false, "persistent": true },
+    "lint": { "dependsOn": ["^generate"] },
+    "typecheck": { "dependsOn": ["^generate"] },
+    "test": { "dependsOn": ["^generate"], "cache": false }
+  }
+}
