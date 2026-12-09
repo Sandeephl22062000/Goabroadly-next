@@ -1,15 +1,9 @@
 import { prisma } from "@/lib/db";
 import { currentUser } from "@/lib/session";
+import { csvCell as cell } from "@/lib/csv";
 import { inboxQuery, inboxWhere } from "@/lib/inbox";
 
-// The inbox as a CSV file, with the filters currently applied. Cells that a spreadsheet would run as a formula
-// (starting with = + - @) are prefixed with an apostrophe.
-const cell = (v: unknown) => {
-  let s = v instanceof Date ? v.toISOString() : v == null ? "" : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
-
+// The inbox as a CSV file, with the filters currently applied (cells escaped by lib/csv.ts).
 export async function GET(req: Request) {
   const user = await currentUser();
   if (!user || user.mustChangePassword) return new Response("Not signed in", { status: 401 });

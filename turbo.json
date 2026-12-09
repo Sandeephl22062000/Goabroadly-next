@@ -19,7 +19,8 @@
     "UPLOAD_MAX_BYTES",
     "NEXT_DIST_DIR",
     "E2E_WEB_URL",
-    "E2E_ADMIN_URL"
+    "E2E_ADMIN_URL",
+    "TEST_DATABASE_URL"
   ],
   "tasks": {
     "generate": {
@@ -62,7 +63,8 @@
     },
     "test": {
       "dependsOn": [
-        "^generate"
+        "^generate",
+        "^test"
       ],
       "cache": false
     }

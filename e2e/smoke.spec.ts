@@ -87,3 +87,54 @@ test("repeated wrong passwords lock the sign-in for a while", async ({ browser }
   }
   await ctx.close();
 });
+
+test("the home page shows its FAQs from the database and its booking form reaches the inbox", async ({ page }) => {
+  test.skip(!ADMIN_EMAIL || !ADMIN_PASSWORD, "no admin login configured");
+  await page.goto(`${WEB}/`);
+  const home = page.frameLocator("iframe.home-frame");
+  await expect(home.locator('#faq details[name="faq"]')).toHaveCount(6);
+  await expect(home.locator("#faq summary").first()).toHaveText("How long does the study abroad process take?");
+
+  // book through the home page's own form (it posts to /api/consultation)
+  const name = `Home Visitor ${Date.now()}`.replace(/\d/g, d => "abcdefghij"[Number(d)] ?? "x"); // the form takes letters only
+  const day = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+  await home.locator("#b-name").fill(name);
+  await home.locator("#b-email").fill("home@example.com");
+  await home.locator("#b-phone").fill("9876543210");
+  await home.locator("#b-date").fill(day);
+  await home.locator("#b-time").selectOption("11:00 AM");
+  await home.locator("#bookForm button[type=submit]").click();
+  await expect(home.getByRole("heading", { name: "Consultation Booked!" })).toBeVisible();
+
+  await signIn(page);
+  await page.goto(`${ADMIN}/inbox`);
+  await page.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { name: "Consultation booking" })).toBeVisible();
+  await expect(page.getByText("11:00 AM")).toBeVisible();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page).toHaveURL(/\/inbox$/);
+});
+
+test("the free assessment form reaches the inbox", async ({ page }) => {
+  test.skip(!ADMIN_EMAIL || !ADMIN_PASSWORD, "no admin login configured");
+  const name = `Assessment Visitor ${Date.now()}`;
+  await page.goto(`${WEB}/free-assessment`);
+  const form = page.locator("#book form");
+  await form.getByLabel("Full name").fill(name);
+  await form.getByLabel("Email").fill("assess@example.com");
+  await form.getByLabel("Phone").fill("9876543210");
+  await form.getByLabel("Preferred date").fill(new Date(Date.now() + 4 * 864e5).toISOString().slice(0, 10));
+  await form.getByLabel("Preferred time").selectOption("02:00 PM");
+  await form.getByRole("button", { name: /Book Free Consultation/ }).click();
+  await expect(page.getByRole("heading", { name: "Consultation Booked!" })).toBeVisible();
+
+  await signIn(page);
+  await page.goto(`${ADMIN}/inbox?type=CONSULTATION`);
+  await page.getByRole("link", { name }).click();
+  await expect(page.getByText("02:00 PM")).toBeVisible();
+  await expect(page.getByText("/free-assessment")).toBeVisible();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page).toHaveURL(/\/inbox/);
+});

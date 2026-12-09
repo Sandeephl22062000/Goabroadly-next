@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["src", "prisma", "seed-data"]
+  "include": ["src", "prisma", "seed-data", "scripts", "test", "vitest.config.ts"]
 }

@@ -1,5 +1,21 @@
+// Security headers for every response. Scripts are not restricted by the CSP: the hand-built home page
+// (templates/landing.html) loads GSAP and Three.js from public CDNs and uses inline scripts.
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+  // only this site may frame its pages (the home page is shown in a same-origin frame)
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   // NEXT_DIST_DIR lets a production build run next to a dev server (which keeps using .next)
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // the workspace packages ship TypeScript source

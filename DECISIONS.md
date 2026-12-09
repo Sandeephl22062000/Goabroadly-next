@@ -164,3 +164,30 @@ Newest at the bottom of each section.
   `pnpm --filter @ga/db generate:force` always regenerates.
 - **`NEXT_DIST_DIR`** (optional) builds into another folder, so a production build can run while `pnpm dev` uses
   `.next`: `NEXT_DIST_DIR=.next-build pnpm build`.
+
+## Hardening and tests (phase 4)
+
+- **Security headers** (`next.config.mjs` of each app): nosniff, referrer policy, permissions policy, HSTS (browsers
+  apply it once the site is served over HTTPS). The admin has a strict CSP (its own files only, no framing at all,
+  `noindex`). The public site's CSP covers framing (`frame-ancestors 'self'`: the home page frame is same-origin),
+  `<base>`, form targets and plugins, but not scripts: the hand-built home page loads GSAP and Three.js from CDNs
+  and uses inline scripts. Tightening `script-src` is part of porting the home page.
+- **Cookies and CSRF.** Auth.js keeps the session in an httpOnly, SameSite=Lax cookie and switches to `__Secure-`
+  cookies with the Secure flag when `AUTH_URL` is https. Next.js rejects server actions whose Origin doesn't match
+  the host; the public form APIs check the Origin themselves and only take JSON.
+- **No secrets in the browser.** Database, auth and revalidation secrets are only read in `server-only` modules; a
+  scan of every built client file of both apps found none of their values.
+- **Unit tests (Vitest, `pnpm test`):** shared schemas and helpers, the rich-text renderer (including that stored text
+  can't become HTML), the home page FAQ injection (the seeded FAQs reproduce the original page byte for byte),
+  upload sniffing and path checks, the rate limiter, the admin's action helpers, password rules, inbox filters and
+  CSV escaping, and the data layer against a seeded test database.
+- **The test database** is `goabroadly_test` (or `TEST_DATABASE_URL`). Every test run resets it with the migrations
+  and the seed, so tests never touch real content. Turbo runs `@ga/db`'s tests before the web app's so they never
+  reset it at the same time.
+- **End-to-end tests (Playwright, `pnpm test:e2e`, against running apps):** the admin is closed to signed-out
+  visitors; an admin edit shows on the site within seconds; all three public forms (contact, home page booking,
+  free assessment) reach the inbox; every admin screen loads; failed sign-ins lock for a while; a blog post written
+  in the editor renders as the site's markup; a home FAQ appears on the home page; an uploaded image becomes a
+  page's share image (and a disguised file is refused); reordering services changes the footer; a new editor must
+  set a password and can't manage users. Every test removes what it created.
+- **Vitest configs of the two apps are `.mts`:** Vite 7 is ESM-only and the apps' packages are CommonJS.
