@@ -1,0 +1,52 @@
+/* ═══ /contact: the post-box hero is WebGL (components/three/contactPostScene.js); below it the inquiry form and the
+   ways to reach us, in 3D. Final states are the defaults; the moving parts only run when motion is allowed. ═══ */
+
+/* the hero chip: the office's live status as a dot */
+.sx3-route .st::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;background:#FFB020;vertical-align:1px}
+.sx3-route .st.on::after{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+
+/* ── the ways to reach us: cards that tilt, each with its icon raised off the card on a tile of its own colour ── */
+.cx .cinfo li{position:relative;align-items:center;transform-style:preserve-3d;perspective:700px;perspective-origin:42px 50%;scroll-margin-top:140px;
+  transition:border-color .3s,box-shadow .5s,transform .4s var(--ease)}
+.cx .cinfo li:hover{border-color:color-mix(in srgb,var(--c) 60%,var(--line));box-shadow:0 26px 44px -28px color-mix(in srgb,var(--c) 90%,transparent)}
+.cx .cinfo .ci{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 14px 22px -12px var(--c);transform:translateZ(26px);transition:transform .7s var(--ease)}
+.cx .cinfo .ci svg{margin:0;color:#fff}
+.cx .cinfo li:hover .ci{transform:translateZ(40px) rotateY(360deg)}
+.cx .cinfo li::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 0 3px var(--accent)}
+.cx .cinfo li.hit::after{animation:cx-hit 2.4s var(--ease) .4s both}             /* the card a hero tile jumped to */
+@keyframes cx-hit{0%,60%{opacity:1}100%{opacity:0}}
+
+/* ── sent: a 3D envelope seals itself and a paper plane leaves it ── */
+.env3{position:relative;width:96px;height:64px;margin:4px 0 22px;perspective:420px;transform-style:preserve-3d}
+.env3 i{position:absolute;font-style:normal}
+.env3 .b{inset:0;border-radius:8px;background:#FBF7EE;box-shadow:0 18px 30px -16px rgba(0,0,0,.6)}
+.env3 .l{inset:0;border-radius:8px;background:linear-gradient(to top right,#EDE5D1 50%,transparent 50.5%) left/50% 100% no-repeat,
+  linear-gradient(to top left,#EDE5D1 50%,transparent 50.5%) right/50% 100% no-repeat}
+.env3 .f{left:0;right:0;top:0;height:62%;background:#E3D8BE;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;backface-visibility:visible}
+.env3 .s{left:50%;top:62%;display:grid;place-items:center;width:22px;height:22px;margin:-13px 0 0 -11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFB27A,#E2631B 60%,#A8420C);color:#fff;font:700 8.5px var(--head);box-shadow:0 3px 6px rgba(0,0,0,.3);transform:translateZ(2px)}
+.env3 .p{position:absolute;right:-34px;top:-24px;width:24px;height:24px;color:var(--accent);rotate:60deg}
+.env3 .p svg{width:100%;height:100%}
+:root[data-ga-theme="light"] .env3 .p{color:#D9631A}
+
+@media(prefers-reduced-motion:no-preference){
+  /* the cards flip up one by one instead of rising as a block */
+  .cx .cinfo.rv.shown{animation:none}
+  .cx .cinfo.shown li{animation:cx-flip 1s var(--ease) calc(var(--i) * .12s + .1s) backwards}
+  @keyframes cx-flip{from{opacity:0;transform:perspective(900px) rotateX(-72deg) translateY(28px)}}
+  .cx .open.yes i{animation:cx-live 2s ease-out infinite}
+  @keyframes cx-live{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}80%,100%{box-shadow:0 0 0 9px rgba(34,197,94,0)}}
+
+  .cx .form-done.on{animation:cx-done .8s var(--ease)}
+  @keyframes cx-done{from{opacity:0;transform:perspective(1000px) rotateY(-24deg) translateX(-24px)}}
+  .env3{animation:env-in .6s var(--ease) backwards}
+  .env3 .f{animation:env-close .7s var(--ease) .35s backwards}
+  .env3 .s{animation:env-seal .45s var(--ease) 1s backwards}
+  .env3 .p{animation:env-fly 1.3s var(--ease) 1.25s backwards}
+  @keyframes env-in{from{opacity:0;transform:rotateY(-50deg) scale(.6)}}
+  @keyframes env-close{from{transform:rotateX(178deg)}}
+  @keyframes env-seal{from{transform:translateZ(30px) scale(2.2);opacity:0}}
+  @keyframes env-fly{from{translate:-80px 46px;opacity:0;scale:.5}}
+}

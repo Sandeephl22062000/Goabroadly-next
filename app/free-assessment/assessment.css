@@ -1,0 +1,36 @@
+/* ═══ /free-assessment: the check-in desk hero is WebGL (components/three/checkInScene.js); below it the booking form and
+   the live consultation pass, in 3D. Final states are the defaults; the moving parts only run when motion is allowed. ═══ */
+
+/* the date and time fields the hero's calendar and clock jump to */
+.fa #pick-date,.fa #pick-time{position:relative;scroll-margin-top:180px}
+.fa #pick-date::after,.fa #pick-time::after{content:"";position:absolute;inset:-8px;border-radius:14px;pointer-events:none;opacity:0;box-shadow:0 0 0 3px var(--accent)}
+.fa #pick-date.hit::after,.fa #pick-time.hit::after{animation:fa-hit 2.4s var(--ease) .4s both}
+@keyframes fa-hit{0%,60%{opacity:1}100%{opacity:0}}
+
+/* ── the consultation pass: it straightens up when you point at it, a FREE stamp lands once your name, date and time
+   are in, and the stub tears off at the perforation when you book ── */
+.fa .bpass{overflow:visible;background:none;box-shadow:none;filter:drop-shadow(0 34px 28px rgba(0,0,0,.45))}
+:root[data-ga-theme="light"] .fa .bpass{filter:drop-shadow(0 26px 24px rgba(20,45,115,.3))}
+.fa .bpass .m{position:relative;overflow:hidden;border-radius:22px 0 0 22px;background:#FBF8F1}
+.fa .bpass .m::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg)}
+.fa .bpass .stub{border-radius:0 22px 22px 0;transform-origin:0 100%;transition:transform .9s var(--ease),opacity .9s}
+.fa .bpass:hover{--by:-3deg;--bx:2deg}
+.fa .bpass[data-done] .stub{transform:translate(14px,34px) rotate(16deg);opacity:.9}
+.pstamp{position:absolute;right:112px;bottom:8px;display:grid;place-items:center;width:78px;height:78px;border-radius:50%;
+  border:4px double rgba(214,58,28,.85);color:rgba(214,58,28,.9);font:700 18px/1 var(--head);text-align:center;
+  opacity:0;scale:1.9;rotate:-16deg;pointer-events:none;transition:opacity .25s,scale .35s cubic-bezier(.3,1.6,.5,1)}
+.pstamp small{display:block;margin-top:3px;color:inherit;font:700 7.5px var(--body);letter-spacing:.08em;text-transform:uppercase}
+.bpass[data-ok] .pstamp{opacity:1;scale:1}
+@media(max-width:640px){.pstamp{right:68px;width:64px;height:64px;font-size:15px}}
+
+@media(prefers-reduced-motion:no-preference){
+  .fa .bpass .route i::after{animation:fa-route 3.2s var(--ease) infinite}
+  @keyframes fa-route{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 14px);opacity:0}}
+  .fa .bpass[data-ok] .m::after{animation:fa-shine 1.1s var(--ease) .15s}
+  @keyframes fa-shine{to{left:130%}}
+  .fa .bpass[data-done] .stub{animation:fa-tear 1s var(--ease)}
+  @keyframes fa-tear{0%{transform:none}25%{transform:translate(2px,-4px) rotate(-3deg)}}
+  .fa .form-done.on{animation:fa-done .8s var(--ease)}
+  @keyframes fa-done{from{opacity:0;transform:perspective(1000px) rotateY(-24deg) translateX(-24px)}}
+}

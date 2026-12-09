@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 // shows is also a link further down the page, which is where a click on it scrolls to.
 //   load: () => Promise<create(canvas, options) => Promise<{ dispose }>>
 //   caption: data the scene reports (via onCaption) → JSX for the chip at the top of the stage
-export default function HeroScene({ load, items, fallback, caption, base = "" }) {
+//   flash: ring the picked element too (its `.hit` style), as HashFlash does for links
+export default function HeroScene({ load, items, fallback, caption, base = "", flash = false }) {
   const canvas = useRef(null), tip = useRef(null);
   const [mode, setMode] = useState("loading");                       // loading → ready, or flat
   const [cap, setCap] = useState(null);
@@ -32,6 +33,7 @@ export default function HeroScene({ load, items, fallback, caption, base = "" })
           if (!el) return;
           history.pushState(null, "", `${base}#${slug}`);
           el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+          if (flash) { el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); }
         },
         onLost: () => { if (!alive) return; scene?.dispose(); scene = null; setMode("flat"); },
       }))

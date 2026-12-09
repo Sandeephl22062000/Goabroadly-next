@@ -22,6 +22,16 @@
   `data/blog/<slug>.json` (title, short, cat, stage, date, excerpt, intro, sections, takeaways, related); register a new one in
   `POSTS` + `POST_META` (lib/site.js). Reading time is computed in `getPost`. The posts are general guidance written to fill
   the blog: have a counsellor review them before launch.
+- /contact: a WebGL post-box hero (`components/ContactPost.jsx` + `three/contactPostScene.js`): letters fold into paper planes
+  and fly into the box, a reply envelope comes back, and the contact tiles orbit (the hours tile is a live Ahmedabad clock, via
+  `officeNow()` in lib/site.js, shared with `OpenNow`). Styles in `app/contact/contact.css`; tile clicks jump to `#call`,
+  `#email`, `#office`, `#hours` (the cards) or `#form`.
+- /free-assessment: a WebGL check-in desk hero (`components/CheckInDesk.jsx` + `three/checkInScene.js`): a split-flap
+  departures board (COUNTRIES + `CITY` in lib/site.js), the consultation pass being stamped FREE, a desk calendar and an alarm
+  clock. The scene listens to the booking form (#book: name, date, time) and updates the pass, calendar and clock live;
+  clicks jump to `#book`, `#pick-date`, `#pick-time`. Styles in `app/free-assessment/assessment.css`. The CSS pass beside the
+  form shows its stamp and torn stub through data attributes (`data-ok`, `data-done`), not classes, so React re-renders
+  don't drop the reveal's `shown` class.
 - Keep: no invented numbers or testimonials, reduced-motion support, keyboard focus, AA contrast in both themes.
 - Open tasks: port the home page; connect the forms (`send()` in components/Forms.jsx); optionally convert to TypeScript;
   add a sitemap, robots and Open Graph images.

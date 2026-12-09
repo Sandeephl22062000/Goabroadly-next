@@ -3,14 +3,11 @@ import "./countries.css";
 import WorldHero from "@/components/WorldHero";
 import CountryAtlas from "@/components/CountryAtlas";
 import { Cta, Section, WhyGa } from "@/components/Blocks";
-import { COUNTRIES, GUIDES, REGION, STATS } from "@/lib/site";
+import { CITY, COUNTRIES, GUIDES, REGION, STATS } from "@/lib/site";
 import { getCountry } from "@/lib/data";
 
 export const metadata = { title: "Study Destinations", description: "Twelve study abroad destinations with GoAbroadly: spin the world, pick a country and see its study visa, universities and careers." };
 
-// the city each destination's flight lands in (hero banner and card eyebrow)
-const CITY = { uk: "London", germany: "Berlin", france: "Paris", ireland: "Dublin", netherlands: "Amsterdam", sweden: "Stockholm", canada: "Toronto",
-  usa: "New York", australia: "Sydney", "new-zealand": "Auckland", singapore: "Singapore", dubai: "Dubai" };
 const SHORT = { uk: "UK", usa: "USA" };
 
 // /countries is one page, like /services and /visa-types: the spinning-world hero, then every destination as a card.

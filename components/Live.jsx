@@ -1,13 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
+import { officeNow } from "@/lib/site";
 
 // Is the Ahmedabad office open? Monday to Saturday, 9:30 AM to 6:30 PM IST
 export function OpenNow() {
   const [yes, setYes] = useState(null);
-  useEffect(() => {
-    const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
-    const m = +p.hour * 60 + +p.minute; setYes(p.weekday !== "Sun" && m >= 570 && m < 1110);
-  }, []);
+  useEffect(() => { setYes(officeNow().open); }, []);
   return <p className={`open${yes ? " yes" : ""}`}><i /><span>{yes === null ? "Checking hours…" : yes ? "Office open now" : "Office closed now, we reply within 24 hours"}</span></p>;
 }
 
