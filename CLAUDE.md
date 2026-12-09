@@ -1,9 +1,18 @@
 # Notes for Claude Code
 
-- Monorepo (pnpm + Turborepo): `apps/web` is the public site (all paths below are inside it), `apps/admin` the admin
-  panel, `packages/db` the Prisma schema, migrations and seed, `packages/shared` Zod schemas, icons and helpers.
-  PostgreSQL 16 runs as a local Windows service; credentials are in `.secrets/` (git-ignored). See DECISIONS.md.
-- Next.js 15 App Router, React 19, plain JavaScript (`.jsx`), path alias `@/` = project root.
+- Monorepo (pnpm + Turborepo): `apps/web` is the public site (the notes below about pages and components are inside
+  it), `apps/admin` the admin panel, `packages/db` the Prisma schema, migrations, seed, storage and rate limiting,
+  `packages/shared` Zod schemas, the rich-text format, icons and helpers. README.md has setup and commands;
+  DECISIONS.md explains the choices. PostgreSQL 16 runs as a local Windows service; local credentials are in
+  `.secrets/` (git-ignored).
+- Admin (`apps/admin`): each screen is `app/(panel)/<name>/` with its page, client form and `actions.ts`. Every
+  mutation must go through `mutate()` (lib/actions.ts: auth + role, Zod, transaction + AuditLog, site revalidation);
+  pages call `requireUser()`, route handlers `assertUser()`/`currentUser()`. Form defaults go in `lib/defaults.ts`
+  (never export values from a `"use client"` file to server code).
+- Checks: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; `pnpm test:e2e` against running apps. While
+  `pnpm dev` runs on Windows, build with `NEXT_DIST_DIR=.next-build` (the dev server locks `.next`).
+- Next.js 15 App Router, React 19. The original components are plain JavaScript (`.jsx`, typed with JSDoc where the
+  TypeScript pages use them); new code is strict TypeScript. Path alias `@/` = the app's root.
 - Services, countries, study guides, blog posts and FAQs come from PostgreSQL through the typed data layer
   `lib/data/*.ts` (cached under tags, refreshed by the admin via `/api/revalidate`); components never import Prisma.
   Visa types and legal pages are still JSON in `data/` (read by `lib/content-json.js`). Each legal page has its own
