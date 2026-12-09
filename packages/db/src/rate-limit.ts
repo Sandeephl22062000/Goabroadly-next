@@ -35,3 +35,10 @@ export async function resetRateLimit(key: string): Promise<void> {
 export async function pruneRateLimits(): Promise<void> {
   await prisma.rateLimit.deleteMany({ where: { resetAt: { lt: new Date() } } });
 }
+
+/** True when a key has used up its limit in the current window (without counting this check as a hit). */
+export async function isRateLimited(key: string, limit: number): Promise<boolean> {
+  const rows = await prisma.$queryRaw<{ count: number }[]>`
+    SELECT "count" FROM "RateLimit" WHERE "key" = ${key} AND "resetAt" > (now() AT TIME ZONE 'utc')`;
+  return Number(rows[0]?.count ?? 0) >= limit;
+}

@@ -9,14 +9,15 @@
     "./rate-limit": "./src/rate-limit.ts"
   },
   "scripts": {
-    "generate": "prisma generate",
+    "generate": "node scripts/generate.mjs",
     "migrate": "prisma migrate dev",
     "deploy": "prisma migrate deploy",
     "seed": "prisma db seed",
     "reset": "prisma migrate reset",
     "studio": "prisma studio",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate:force": "prisma generate"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

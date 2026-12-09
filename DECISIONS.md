@@ -125,3 +125,42 @@ Newest at the bottom of each section.
   production the app must run behind a reverse proxy that sets that header (and overwrites any value sent by the
   visitor). A captcha can be added in `lib/server/inquiries.ts` if spam gets through.
 - **The eligibility checker on the home page** still stores nothing, as its own text promises.
+
+## Admin panel (phase 3)
+
+- **One path for every change.** Each server action calls `mutate()` (`apps/admin/lib/actions.ts`): it checks the
+  session against the database (and the role), validates with the same Zod schema the form used, writes inside a
+  transaction together with an `AuditLog` row (with a before/after diff), then calls the site's `/api/revalidate`
+  with the affected cache tags. If the site can't be reached the change is still saved and the toast says so.
+- **Middleware is only the first gate.** It sends signed-out visitors to /login (and answers `/api/*` with a 401
+  instead of a redirect); every page, server action and route handler checks the user again in the database, so a
+  deactivated user or an old session (password reset, role change) is refused straight away.
+- **Sign-in limits count failed attempts only:** 5 per account per connection and 30 per connection every 15 minutes.
+  Counting successful sign-ins too (the first version) would let colleagues sharing an office connection lock each
+  other out; the end-to-end tests found this.
+- **Temporary passwords.** A user created or reset by a super admin must choose their own password before anything
+  else (every page and action refuses until then). Changing your own password signs you out everywhere.
+- **Users can be deleted** by a super admin (not themselves, and never the last active super admin); their posts and
+  activity stay, without the author's name. Deactivating keeps the account for later.
+- **Service order** is edited in two places: "Menu order" (header and footer) and one "… order" per journey stage
+  (the panels on /services).
+- **Home FAQ order matters** to the home page's chat bot, which answers its topic buttons by position; the FAQ screen
+  says so above the list.
+- **Previews** link to the live page, so they only exist for published items; drafts are never visible on the site.
+- **Inbox:** opening a new request marks it read (not written to the activity log, since it happens on every first
+  view); bulk mark read/unread/archive; super admins can delete a request for good (e.g. a data-removal request);
+  CSV export uses the current filters, adds a UTF-8 byte-order mark for Excel and neutralises cells that a
+  spreadsheet would run as formulas.
+- **Admin images use plain `<img>`:** previews come from the admin's own `/uploads` route, which needs the session
+  cookie, and Next's image optimizer fetches without it.
+- **Tailwind 4.3.3** (not 4.3.5): from 4.3.4 it needs a Node version that can `require()` ES modules (20.19+).
+- **Form defaults live in `lib/defaults.ts`**, not next to the client forms: values exported from a `"use client"`
+  file become client references on the server, which broke /blog/new (the end-to-end test caught it).
+
+## Tooling
+
+- **`prisma generate` only runs when the schema changed** (`packages/db/scripts/generate.mjs`). On Windows a running
+  app locks the query engine, so an unneeded regenerate failed lint/typecheck/build with EPERM.
+  `pnpm --filter @ga/db generate:force` always regenerates.
+- **`NEXT_DIST_DIR`** (optional) builds into another folder, so a production build can run while `pnpm dev` uses
+  `.next`: `NEXT_DIST_DIR=.next-build pnpm build`.

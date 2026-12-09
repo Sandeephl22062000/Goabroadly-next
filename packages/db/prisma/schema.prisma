@@ -79,26 +79,26 @@ model User {
 // ───────────── services ─────────────
 
 model Service {
-  id             String        @id @default(cuid())
-  slug           String        @unique
-  name           String
-  intro          String
-  overview       Json // string[]
-  benefits       Json // { title, text }[]
-  steps          Json // { title, text, chips: string[] }[]
-  why            Json // { title, text }[]
-  icon           String
-  tint           String
-  stage          ServiceStage
+  id         String        @id @default(cuid())
+  slug       String        @unique
+  name       String
+  intro      String
+  overview   Json // string[]
+  benefits   Json // { title, text }[]
+  steps      Json // { title, text, chips: string[] }[]
+  why        Json // { title, text }[]
+  icon       String
+  tint       String
+  stage      ServiceStage
   // order in the header menu and the footer
-  sortOrder      Int           @default(0)
+  sortOrder  Int           @default(0)
   // order inside its stage on /services (the journey order can differ from the menu order)
-  stageOrder     Int           @default(0)
+  stageOrder Int           @default(0)
   // services have no page of their own (they are sections of /services), so no SEO fields
-  status         PublishStatus @default(DRAFT)
-  faqs           Faq[]
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  status     PublishStatus @default(DRAFT)
+  faqs       Faq[]
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
 
   @@index([status, sortOrder])
 }
@@ -289,9 +289,9 @@ model Media {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  countries Country[]   @relation("CountryOgImage")
-  guides   StudyGuide[] @relation("GuideOgImage")
-  posts    BlogPost[]   @relation("PostOgImage")
+  countries Country[]    @relation("CountryOgImage")
+  guides    StudyGuide[] @relation("GuideOgImage")
+  posts     BlogPost[]   @relation("PostOgImage")
 
   @@index([createdAt])
 }

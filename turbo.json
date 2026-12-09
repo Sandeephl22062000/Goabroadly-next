@@ -1,14 +1,70 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalEnv": ["NODE_ENV"],
-  "globalPassThroughEnv": ["DATABASE_URL", "UPLOAD_DIR", "REVALIDATE_SECRET", "SITE_URL", "WEB_URL", "AUTH_SECRET", "AUTH_URL", "AUTH_TRUST_HOST", "IP_HASH_SALT", "SMTP_*", "MAIL_FROM", "NOTIFY_EMAIL_TO", "UPLOAD_MAX_BYTES"],
+  "globalEnv": [
+    "NODE_ENV"
+  ],
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "UPLOAD_DIR",
+    "REVALIDATE_SECRET",
+    "SITE_URL",
+    "WEB_URL",
+    "AUTH_SECRET",
+    "AUTH_URL",
+    "AUTH_TRUST_HOST",
+    "IP_HASH_SALT",
+    "SMTP_*",
+    "MAIL_FROM",
+    "NOTIFY_EMAIL_TO",
+    "UPLOAD_MAX_BYTES",
+    "NEXT_DIST_DIR",
+    "E2E_WEB_URL",
+    "E2E_ADMIN_URL"
+  ],
   "tasks": {
-    "generate": { "cache": false },
-    "build": { "dependsOn": ["^build", "^generate"], "outputs": [".next/**", "!.next/cache/**", "dist/**"] },
-    "dev": { "dependsOn": ["^generate"], "cache": false, "persistent": true },
-    "start": { "dependsOn": ["build"], "cache": false, "persistent": true },
-    "lint": { "dependsOn": ["^generate"] },
-    "typecheck": { "dependsOn": ["^generate"] },
-    "test": { "dependsOn": ["^generate"], "cache": false }
+    "generate": {
+      "cache": false
+    },
+    "build": {
+      "dependsOn": [
+        "^build",
+        "^generate"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ]
+    },
+    "dev": {
+      "dependsOn": [
+        "^generate"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "start": {
+      "dependsOn": [
+        "build"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": [
+        "^generate"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^generate"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^generate"
+      ],
+      "cache": false
+    }
   }
 }
