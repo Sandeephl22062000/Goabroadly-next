@@ -7,7 +7,7 @@ export function DiffDetails({ diff }: { diff: unknown }) {
   if (entries.length === 0) return <span className="text-muted-foreground">No changes</span>;
   return (
     <details className="max-w-md text-xs">
-      <summary className="cursor-pointer text-brand">{entries.length} field{entries.length === 1 ? "" : "s"}: {entries.map(([k]) => k).join(", ").slice(0, 80)}</summary>
+      <summary className="cursor-pointer text-brand-ink">{entries.length} field{entries.length === 1 ? "" : "s"}: {entries.map(([k]) => k).join(", ").slice(0, 80)}</summary>
       <dl className="mt-2 grid gap-2">
         {entries.map(([k, v]) => {
           const pair = Array.isArray(v) && v.length === 2 ? (v as [unknown, unknown]) : null;
@@ -15,8 +15,8 @@ export function DiffDetails({ diff }: { diff: unknown }) {
             <div key={k}>
               <dt className="font-medium">{k}</dt>
               {pair ? <>
-                <dd className="line-clamp-4 whitespace-pre-wrap break-words text-red-700 line-through">{show(pair[0])}</dd>
-                <dd className="line-clamp-4 whitespace-pre-wrap break-words text-emerald-700">{show(pair[1])}</dd>
+                <dd className="line-clamp-4 whitespace-pre-wrap break-words text-destructive line-through">{show(pair[0])}</dd>
+                <dd className="line-clamp-4 whitespace-pre-wrap break-words text-ok">{show(pair[1])}</dd>
               </> : <dd className="line-clamp-4 whitespace-pre-wrap break-words">{show(v)}</dd>}
             </div>
           );

@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Plane } from "./Icon";
-import { CONSULTATION_TIMES, CONTACT_COUNTRY_OPTIONS, HONEYPOT_FIELD, SERVICE_OPTIONS } from "@ga/shared/constants";
+import { HONEYPOT_FIELD } from "@ga/shared/constants";
+import { mailHref, telHref } from "@ga/shared/contact";
 
 // Both forms post to the site's API (app/api/contact, app/api/consultation), which checks the fields again, saves the
-// request for the admin inbox and answers { ok } or { error }.
+// request for the admin (Enquiries, Consultation bookings) and answers { ok } or { error }. Their choices come from the
+// database through the page (lib/data/forms.ts getFormChoices): the published countries and services, and the time
+// slots set in the admin. The API accepts only those same lists.
 async function send(url, data) {
   let res;
   try {
@@ -16,9 +19,6 @@ async function send(url, data) {
   if (!res.ok) throw new Error(typeof out.error === "string" ? out.error : "Something went wrong. Please try again.");
 }
 
-const COUNTRY_OPTS = CONTACT_COUNTRY_OPTIONS;
-export const SERVICE_OPTS = SERVICE_OPTIONS;
-export const TIMES = CONSULTATION_TIMES;
 const Star = () => <span className="req-star">*</span>;
 // a field people never see: bots fill it in, and the server then drops the request
 const Trap = () => <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" defaultValue=""
@@ -42,7 +42,8 @@ function useNote(idle) {
 }
 const Note = ({ note }) => <p className={`form-note${note.error ? " error" : ""}`} role="status">{note.text}</p>;
 
-export function ContactForm() {
+/** @param {{ countries: readonly string[], services: readonly string[], contact: { phone: string, email: string } }} props */
+export function ContactForm({ countries, services, contact }) {
   const [done, setDone, ref] = useDone();
   const [note, to] = useNote("We reply to every inquiry within 24 hours.");
   const submit = async e => {
@@ -61,7 +62,7 @@ export function ContactForm() {
     <div className="form-done on" role="status" tabIndex={-1} ref={ref}>
       <div className="env3" aria-hidden="true"><i className="b" /><i className="l" /><i className="f" /><i className="s">GA</i><span className="p"><Plane /></span></div>
       <h3>Inquiry sent</h3>
-      <p style={{ color: "var(--muted)" }}>Thank you! We reply to every inquiry within 24 hours. To reach our team now, call <a href="tel:+917096177568">+91 70961 77568</a> or email <a href="mailto:info@goabroadly.in">info@goabroadly.in</a>.</p>
+      <p style={{ color: "var(--muted)" }}>Thank you! We reply to every inquiry within 24 hours. To reach our team now, call <a href={telHref(contact.phone)}>{contact.phone}</a> or email <a href={mailHref(contact.email)}>{contact.email}</a>.</p>
       <div className="ctas" style={{ marginTop: 16 }}><button className="btn btn-s" type="button" onClick={() => setDone(false)}>Send another inquiry</button></div>
     </div>
   );
@@ -71,8 +72,8 @@ export function ContactForm() {
       <label>Full name <Star /><input name="name" required autoComplete="name" /></label>
       <label>Email <Star /><input name="email" type="email" required autoComplete="email" /></label>
       <label>Phone number <Star /><input name="phone" type="tel" required autoComplete="tel" pattern="[0-9+ ]{10,15}" /></label>
-      <label>Interested country <Star /><select name="country" required defaultValue=""><option value="">Choose a country</option>{COUNTRY_OPTS.map(o => <option key={o}>{o}</option>)}</select></label>
-      <label className="full">Service type <Star /><select name="service" required defaultValue=""><option value="">Choose a service</option>{SERVICE_OPTS.map(o => <option key={o}>{o}</option>)}</select></label>
+      <label>Interested country <Star /><select name="country" required defaultValue=""><option value="">Choose a country</option>{countries.map(o => <option key={o}>{o}</option>)}</select></label>
+      <label className="full">Service type <Star /><select name="service" required defaultValue=""><option value="">Choose a service</option>{services.map(o => <option key={o}>{o}</option>)}</select></label>
       <label className="full">Message <Star /><textarea name="message" required /></label>
       <div className="full"><button className="btn btn-p send" type="submit" disabled={note.busy}>Send Inquiry<span className="fly" aria-hidden="true"><Plane /></span></button></div>
       <Note note={note} />
@@ -80,7 +81,8 @@ export function ContactForm() {
   );
 }
 
-export function AssessmentForm() {
+/** @param {{ times: readonly string[] }} props */
+export function AssessmentForm({ times }) {
   const [done, setDone, ref] = useDone();
   const [v, setV] = useState({ name: "", date: "", time: "" });
   const [sent, setSent] = useState({ name: "", phone: "" });
@@ -121,7 +123,7 @@ export function AssessmentForm() {
             <label>Email <Star /><input name="email" type="email" required autoComplete="email" /></label>
             <label>Phone <Star /><input name="phone" type="tel" required autoComplete="tel" pattern="[0-9+ ]{10,15}" /></label>
             <label id="pick-date">Preferred date <Star /><input name="date" type="date" required min={min} value={v.date} onChange={on("date")} /></label>
-            <label id="pick-time">Preferred time <Star /><select name="time" required value={v.time} onChange={on("time")}><option value="">Choose a slot</option>{TIMES.map(t => <option key={t}>{t}</option>)}</select></label>
+            <label id="pick-time">Preferred time <Star /><select name="time" required value={v.time} onChange={on("time")}><option value="">Choose a slot</option>{times.map(t => <option key={t}>{t}</option>)}</select></label>
             <label className="full">Notes (optional)<textarea name="notes" placeholder="Your target course, preferred countries or any questions" /></label>
             <div className="full"><button className="btn btn-p send" type="submit" disabled={note.busy}>Book Free Consultation<span className="fly" aria-hidden="true"><Plane /></span></button></div>
             <Note note={note} />

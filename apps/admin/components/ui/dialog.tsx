@@ -5,8 +5,8 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "./button";
 
-const overlay = "fixed inset-0 z-50 bg-black/40";
-const panel = "fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg";
+const overlay = "fixed inset-0 z-50 bg-[#020617]/70 backdrop-blur-sm";
+const panel = "fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border bg-card p-6 shadow-2xl";
 
 export const Dialog = D.Root;
 export const DialogTrigger = D.Trigger;
@@ -17,7 +17,7 @@ export function DialogContent({ className, children, ...props }: ComponentPropsW
       <D.Overlay className={overlay} />
       <D.Content className={cn(panel, "max-w-lg max-h-[90vh] overflow-y-auto", className)} {...props}>
         {children}
-        <D.Close className="absolute right-4 top-4 rounded-sm opacity-70 hover:opacity-100" aria-label="Close"><X className="size-4" /></D.Close>
+        <D.Close className="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Close"><X className="size-4" /></D.Close>
       </D.Content>
     </D.Portal>
   );

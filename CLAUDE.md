@@ -8,7 +8,9 @@
 - Admin (`apps/admin`): each screen is `app/(panel)/<name>/` with its page, client form and `actions.ts`. Every
   mutation must go through `mutate()` (lib/actions.ts: auth + role, Zod, transaction + AuditLog, site revalidation);
   pages call `requireUser()`, route handlers `assertUser()`/`currentUser()`. Form defaults go in `lib/defaults.ts`
-  (never export values from a `"use client"` file to server code).
+  (never export values from a `"use client"` file to server code). The admin wears the website's theme: colour tokens
+  in `app/globals.css` (dark by default, `data-ga-theme="light"` and the `ga-theme` key as on the site, toggle in
+  `components/admin/theme.tsx`); use the tokens (`bg-card`, `text-brand-ink`, `bg-ok-bg`…), not raw Tailwind colours.
 - Checks: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; `pnpm test:e2e` against running apps. While
   `pnpm dev` runs on Windows, build with `NEXT_DIST_DIR=.next-build` (the dev server locks `.next`).
 - Next.js 15 App Router, React 19. The original components are plain JavaScript (`.jsx`, typed with JSDoc where the
@@ -21,6 +23,10 @@
   WorldHero, CountryDioramas.
   `SiteEffects` adds scroll reveals (`.rv`), hero tilt (`.p3-in`), card tilt (`[data-tilt]`), step progress (`.steps`, `.jr`),
   "on this page" chips (`.toc`) and counters (`[data-count]`) after each navigation.
+- Loader: `components/Loader.tsx` + `app/loader.css`, a globe and paper plane in pure CSS 3D (no script needed). Full
+  screen on the home page until its frame loads (`HomeFrame`); between pages as an overlay (`RouteLoader`: a link click
+  puts "ga-nav" on <html>, CSS shows it after .3 s). Don't add an `app/loading.tsx`: it makes missing blog posts and
+  countries answer 200 instead of 404.
 - Light theme: `data-ga-theme="light"` on <html>, saved in localStorage key `ga-theme` (shared with the home page).
 - The home page is still the hand-built `templates/landing.html`, served at /landing.html by `app/landing.html/route.ts`
   (which fills in the FAQ list from the database) and shown full screen by `components/HomeFrame.jsx`. Porting it to React is the main open task:
@@ -49,6 +55,20 @@
   form shows its stamp and torn stub through data attributes (`data-ok`, `data-done`), not classes, so React re-renders
   don't drop the reveal's `shown` class.
 - Keep: no invented numbers or testimonials, reduced-motion support, keyboard focus, AA contrast in both themes.
-- Forms post to `/api/contact` and `/api/consultation` (saved as `Inquiry` rows for the admin inbox).
+- Forms post to `/api/contact` and `/api/consultation` (saved as `Inquiry` rows, shown in the admin's Enquiries and
+  Consultation bookings modules, with Excel/PDF/CSV reports). Their choices come from the database
+  (`lib/data/forms.ts` `getFormChoices`: published countries and services, time slots from the admin's Website forms
+  screen), and the API accepts only those; don't hard-code form options again.
+- Analytics: `components/Analytics.tsx` (in the site layout) posts each page view to `/api/track`, which stores a
+  `PageView` (path, device, browser, OS, source on the first page, a visitor hash that changes daily; no cookies, no IP;
+  bots and Do Not Track skipped; parsing in `@ga/shared/analytics`). The admin's `/analytics` screen reads it through
+  `lib/analytics.ts` (India-time ranges). Its charts: `components/admin/charts.tsx` (client) and `chart-parts.tsx`
+  (server-safe); colours are the `--viz-*` tokens in the admin's globals.css (validated for colour-blind contrast).
+- The home page's WhatsApp button (bottom right of `templates/landing.html`, no chat bot) is set in the admin's
+  WhatsApp button screen: settings in `@ga/shared/whatsapp`, read by `lib/data/whatsapp.ts`, written into the link by
+  `app/landing.html/route.ts` (`withWhatsApp` in lib/landing.ts). Don't hard-code the number or message in the template.
+- The phone number and email shown on the site are one setting (admin → Contact details, `@ga/shared/contact`), read by
+  `lib/data/contact.ts` (cache tag "contact"): the Footer (via the root layout), the Contact page, the enquiry form's
+  thank-you message, the home page footer (`withContact`) and the PDF reports' footer. Don't hard-code them again.
 - `scripts/parity.mjs` compares two running builds page by page (HTML, meta, screenshots in both themes).
 - Open tasks: port the home page; optionally convert the remaining JSX components to TypeScript.

@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { Check, Copy, ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { uploadImage } from "@/components/form/upload";
@@ -25,11 +26,11 @@ export function MediaLibrary({ initial }: { initial: MediaItem[] }) {
   };
   return (
     <div className="grid gap-4">
-      <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand/90">
+      <label className={cn(buttonVariants({ variant: "brand" }), "w-fit focus-within:outline-2 focus-within:outline-ring")}>
         {busy ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}{busy ? "Uploading…" : "Upload images"}
         <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={busy} onChange={e => { void onFiles(e.target.files); e.target.value = ""; }} />
       </label>
-      {items.length === 0 ? <p className="rounded-lg border border-dashed bg-background p-10 text-center text-sm text-muted-foreground">No images yet.</p> : (
+      {items.length === 0 ? <p className="rounded-2xl border border-dashed border-input bg-card/60 p-10 text-center text-sm text-muted-foreground">No images yet.</p> : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(m => <Tile key={m.id} item={m} onDeleted={() => setItems(list => list.filter(x => x.id !== m.id))} />)}
         </ul>
@@ -46,7 +47,7 @@ function Tile({ item, onDeleted }: { item: MediaItem; onDeleted: () => void }) {
     try { await navigator.clipboard.writeText(item.publicUrl); toast.success("Address copied"); } catch { toast.error("Could not copy. The address is " + item.publicUrl); }
   };
   return (
-    <li className="overflow-hidden rounded-lg border bg-background">
+    <li className="overflow-hidden rounded-2xl border bg-card shadow-lift">
       <img src={item.url} alt={item.alt} className="aspect-video w-full bg-muted object-cover" />
       <div className="grid gap-2 p-3">
         <p className="truncate text-sm font-medium" title={item.originalName}>{item.originalName}</p>

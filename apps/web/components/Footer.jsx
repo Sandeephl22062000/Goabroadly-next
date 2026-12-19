@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { mailHref, telHref } from "@ga/shared/contact";
 
 const L = items => items.map(([href, t]) => <li key={href}><Link href={href}>{t}</Link></li>);
 
-export default function Footer({ services }) {
+/** @param {{ services: { slug: string, name: string }[], contact: { phone: string, email: string } }} props */
+export default function Footer({ services, contact }) {
   return (
     <footer className="foot">
       <div className="foot-grid">
@@ -18,8 +20,9 @@ export default function Footer({ services }) {
         <div><h3>Destinations</h3><ul>{L([["usa", "USA"], ["canada", "Canada"], ["uk", "United Kingdom"], ["australia", "Australia"], ["germany", "Germany"], ["new-zealand", "New Zealand"], ["ireland", "Ireland"], ["singapore", "Singapore"]].map(([s, n]) => [`/countries#${s}`, n]))}</ul></div>
         <div><h3>Our services</h3><ul>{L(services.slice(0, 8).map(s => [`/services#${s.slug}`, s.name]))}</ul></div>
         <div><h3>Get in touch</h3><ul>
-          <li><a href="tel:+916354394156">+91 63543 94156</a></li>
-          <li><a href="mailto:saurabh@goabroadly.in">saurabh@goabroadly.in</a></li>
+          {/* the phone and email set in the admin (Contact details) */}
+          <li><a href={telHref(contact.phone)}>{contact.phone}</a></li>
+          <li><a href={mailHref(contact.email)}>{contact.email}</a></li>
           <li>304, Shilp Epitome, Sindhubhavan Road, Bodakdev, Ahmedabad - 380059</li>
         </ul></div>
       </div>

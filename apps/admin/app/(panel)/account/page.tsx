@@ -11,7 +11,7 @@ export default async function Account() {
     <>
       <PageHeader title="My account" description={`${me.name} · ${me.email} · ${me.role === "SUPER_ADMIN" ? "Super admin" : "Editor"}`} />
       {me.mustChangePassword && (
-        <p className="mb-5 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+        <p className="mb-5 rounded-xl border border-warn/40 bg-warn-bg p-3.5 text-sm text-warn" role="alert">
           Your password was set by an administrator. Please choose your own password to continue.
         </p>
       )}

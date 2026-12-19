@@ -1,14 +1,16 @@
 import { dayToDate } from "@ga/shared/constants";
-import { consultationSchema } from "@ga/shared/forms";
+import { consultationSchemaFor } from "@ga/shared/forms";
+import { getFormChoices } from "@/lib/data/forms";
 import { prisma } from "@/lib/server/db";
 import { handleFormPost } from "@/lib/server/inquiries";
 import { notifyTeam } from "@/lib/server/mail";
 import { sourcePage } from "@/lib/server/request";
 
 // Free consultation bookings: the home page's booking form and the /free-assessment form both post here
-// ({ fullName, email, phone, preferredDate, preferredTime, notes }). Saved for the admin inbox; the team is emailed if SMTP is set up.
+// ({ fullName, email, phone, preferredDate, preferredTime, notes }). The time must be one of the slots set in the admin.
+// Saved for the admin's Consultation bookings list; the team is emailed if SMTP is set up.
 export async function POST(req: Request) {
-  return handleFormPost(req, consultationSchema, async (d, ipHash) => {
+  return handleFormPost(req, consultationSchemaFor(await getFormChoices()), async (d, ipHash) => {
     await prisma.inquiry.create({
       data: {
         type: "CONSULTATION", name: d.fullName, email: d.email, phone: d.phone,

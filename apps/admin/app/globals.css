@@ -1,24 +1,85 @@
 @import "tailwindcss";
 
-/* shadcn/ui neutral theme tokens */
+/* The website's look (apps/web/app/globals.css): deep navy, GoAbroadly blue, the orange call-to-action and the cyan
+   glow, Sora headings and Inter text. Dark by default; data-ga-theme="light" on <html> switches to the light theme,
+   saved under the same localStorage key as the website ("ga-theme"). Every pair below meets AA contrast. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.48 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --accent: oklch(0.97 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --brand: #2f6bff;
+  --page: #050B1F;
+  --sidebar: #071129;
+  --background: #0B1736;       /* surfaces: cards, inputs, menus */
+  --card: #0B1736;
+  --foreground: #F5F7FF;
+  --muted: #12224A;            /* quiet fills: table heads, empty states */
+  --muted-foreground: #9AA6C7;
+  --primary: #2F6BFF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #152957;
+  --secondary-foreground: #F5F7FF;
+  --accent: rgba(127, 150, 220, .13); /* hover and selected rows */
+  --destructive: #FF6B6B;
+  --destructive-foreground: #1A0505;
+  --danger-bg: rgba(255, 107, 107, .14);
+  --border: rgba(160, 180, 230, .15);
+  --input: rgba(160, 180, 230, .28);
+  --ring: #6EE7F9;
+  --brand: #FF8A3D;            /* the orange call-to-action, as a fill */
+  --brand-foreground: #1D0B00;
+  --brand-ink: #FF9F5E;        /* orange as text */
+  --glow: #6EE7F9;
+  --ok: #4ADE9B;
+  --ok-bg: rgba(74, 222, 155, .14);
+  --warn: #FBBF5A;
+  --warn-bg: rgba(251, 191, 90, .13);
+  --info: #8DB2FF;
+  --info-bg: rgba(47, 107, 255, .2);
+  --lift: 0 24px 48px -24px rgba(0, 0, 0, .7);
+  /* charts (Analytics): devices in a fixed order, checked for colour-blind separation and contrast on each theme's
+     cards; viz-1 is also the single-series colour. Grid and track are one step off the card. */
+  --viz-1: #4D82FF;
+  --viz-2: #E76624;
+  --viz-3: #00A888;
+  --viz-grid: rgba(160, 180, 230, .14);
+  --viz-track: rgba(77, 130, 255, .16);
+  color-scheme: dark;
+}
+
+:root[data-ga-theme="light"] {
+  --page: #E6EDFB;
+  --sidebar: #FFFFFF;
+  --background: #FFFFFF;
+  --card: #FFFFFF;
+  --foreground: #0B1736;
+  --muted: #EEF3FD;
+  --muted-foreground: #3A4568;
+  --secondary: #E3EAFA;
+  --secondary-foreground: #0B1736;
+  --accent: rgba(47, 107, 255, .08);
+  --destructive: #C62828;
+  --destructive-foreground: #FFFFFF;
+  --danger-bg: #FDE7E7;
+  --border: #D3DDF3;
+  --input: #A9BBE6;
+  --ring: #2F6BFF;
+  --brand-ink: #B4500F;
+  --glow: #05596C;
+  --ok: #0B7A4B;
+  --ok-bg: #DDF5EA;
+  --warn: #8A5A00;
+  --warn-bg: #FDF1D6;
+  --info: #1F4FD1;
+  --info-bg: #E2EAFE;
+  --lift: 0 20px 40px -24px rgba(20, 45, 115, .35), 0 2px 6px rgba(20, 45, 115, .08);
+  --viz-1: #2F6BFF;
+  --viz-2: #F47230;
+  --viz-3: #00A888;
+  --viz-grid: #E3E9F6;
+  --viz-track: #DCE6FF;
+  color-scheme: light;
 }
 
 @theme inline {
+  --color-page: var(--page);
+  --color-sidebar: var(--sidebar);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -30,21 +91,66 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-danger-bg: var(--danger-bg);
   --color-border: var(--border);
+  --color-input: var(--input);
   --color-ring: var(--ring);
   --color-brand: var(--brand);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-ink: var(--brand-ink);
+  --color-glow: var(--glow);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --shadow-lift: var(--lift);
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-heading: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   * { border-color: var(--border); }
-  body { background: var(--muted); color: var(--foreground); }
-  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  html { background: var(--page); }
+  body {
+    background:
+      radial-gradient(60% 50% at 100% 0%, rgba(47, 107, 255, .14), transparent 70%),
+      radial-gradient(45% 40% at 0% 100%, rgba(255, 138, 61, .07), transparent 70%),
+      var(--page);
+    background-attachment: fixed;
+    color: var(--foreground);
+    font-size: 15px;
+  }
+  /* the website's starfield, dark theme only */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-size: 397px 353px;
+    background-image:
+      radial-gradient(1.2px 1.2px at 40px 60px, rgba(245, 247, 255, .4), transparent),
+      radial-gradient(1px 1px at 190px 140px, rgba(245, 247, 255, .28), transparent),
+      radial-gradient(1.4px 1.4px at 300px 40px, rgba(110, 231, 249, .32), transparent),
+      radial-gradient(1px 1px at 120px 270px, rgba(245, 247, 255, .28), transparent),
+      radial-gradient(1.2px 1.2px at 350px 300px, rgba(255, 138, 61, .28), transparent);
+  }
+  :root[data-ga-theme="light"] body::before { display: none; }
+  h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -.01em; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  ::selection { background: rgba(47, 107, 255, .35); }
 }
+
+/* the logo has a version for each theme, as on the website */
+.lg-l { display: none; }
+:root[data-ga-theme="light"] .lg-d { display: none; }
+:root[data-ga-theme="light"] .lg-l { display: block; }
 
 /* the blog editor's text area */
 .tiptap { min-height: 8rem; outline: none; }
 .tiptap p { margin: 0.4rem 0; }
 .tiptap ul { list-style: disc; padding-left: 1.4rem; }
 .tiptap ol { list-style: decimal; padding-left: 1.4rem; }
-.tiptap a { color: var(--brand); text-decoration: underline; }
+.tiptap a { color: var(--brand-ink); text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

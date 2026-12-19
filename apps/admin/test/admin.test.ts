@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { diffOf, fieldErrorsOf } from "@/lib/action-helpers";
 import { csvCell } from "@/lib/csv";
-import { inboxQuery, inboxWhere } from "@/lib/inbox";
+import { filterQs, requestQuery, requestWhere } from "@/lib/requests";
 import { changePasswordSchema, passwordSchema } from "@/lib/passwords";
 
 describe("diffOf", () => {
@@ -32,16 +32,29 @@ describe("passwords", () => {
   });
 });
 
-describe("inbox filters", () => {
-  it("defaults to everything not archived, page 1, and ignores nonsense", () => {
-    const q = inboxQuery.parse({ type: "SPAM", status: "whatever", page: "-3" });
-    expect(q).toEqual({ type: undefined, status: "open", q: undefined, page: 1 });
-    expect(inboxWhere(q)).toEqual({ status: { not: "ARCHIVED" } });
+describe("request filters", () => {
+  it("default to everything not archived, page 1, and ignore nonsense", () => {
+    const q = requestQuery.parse({ status: "whatever", page: "-3", from: "yesterday", to: "2026-13-45" });
+    expect(q).toEqual({ status: "open", q: undefined, from: undefined, to: undefined, page: 1 });
+    expect(requestWhere("enquiries", q)).toEqual({ type: "CONTACT", status: { not: "ARCHIVED" } });
+    expect(requestWhere("bookings", q)).toEqual({ type: "CONSULTATION", status: { not: "ARCHIVED" } });
+    expect(filterQs(q)).toBe("");
   });
-  it("searches name, email and phone", () => {
-    const w = inboxWhere(inboxQuery.parse({ type: "CONTACT", status: "NEW", q: "asha" }));
+  it("search name, email and phone", () => {
+    const w = requestWhere("enquiries", requestQuery.parse({ status: "NEW", q: "asha" }));
     expect(w).toMatchObject({ type: "CONTACT", status: "NEW" });
     expect(w.OR).toHaveLength(3);
+    // a report's reference also finds the request
+    expect(requestWhere("enquiries", requestQuery.parse({ q: "NCU3LXX3" })).OR).toContainEqual({ id: { endsWith: "ncu3lxx3" } });
+  });
+  it("take whole days in India time, both included, in either order", () => {
+    const f = requestQuery.parse({ from: "2026-12-19", to: "2026-12-01", status: "all" });
+    expect(f).toMatchObject({ from: "2026-12-01", to: "2026-12-19" });
+    expect(requestWhere("bookings", f)).toEqual({
+      type: "CONSULTATION",
+      createdAt: { gte: new Date("2026-11-30T18:30:00.000Z"), lt: new Date("2026-12-19T18:30:00.000Z") },
+    });
+    expect(filterQs(f)).toBe("status=all&from=2026-12-01&to=2026-12-19");
   });
 });
 

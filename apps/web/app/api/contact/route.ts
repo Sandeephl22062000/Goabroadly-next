@@ -1,12 +1,14 @@
-import { contactSchema } from "@ga/shared/forms";
+import { contactSchemaFor } from "@ga/shared/forms";
+import { getFormChoices } from "@/lib/data/forms";
 import { prisma } from "@/lib/server/db";
 import { handleFormPost } from "@/lib/server/inquiries";
 import { notifyTeam } from "@/lib/server/mail";
 import { sourcePage } from "@/lib/server/request";
 
-// The /contact inquiry form. Saves the inquiry for the admin inbox, then emails the team if SMTP is set up.
+// The /contact enquiry form. Accepts only the countries and services the form offers (published in the admin), saves
+// the enquiry for the admin's Enquiries list, then emails the team if SMTP is set up.
 export async function POST(req: Request) {
-  return handleFormPost(req, contactSchema, async (d, ipHash) => {
+  return handleFormPost(req, contactSchemaFor(await getFormChoices()), async (d, ipHash) => {
     await prisma.inquiry.create({
       data: {
         type: "CONTACT", name: d.name, email: d.email, phone: d.phone, country: d.country, service: d.service, message: d.message,

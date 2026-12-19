@@ -1,0 +1,89 @@
+/* ═══ The loader (components/Loader.tsx): a globe and a paper plane, built in CSS 3D ═══
+   The globe is six meridian rings turned around its axis and five latitude rings laid flat, all in one 3D space, with
+   cities as dots on its surface; the orbit is a tilted plane the paper plane flies around, leaving a fading trail.
+   Everything is transforms and opacity, so it runs on the graphics card and stays smooth while the page loads. */
+
+.gl{--s:150px;--ring:rgba(110,231,249,.55);--ring-soft:rgba(110,231,249,.22);--eq:rgba(47,107,255,.9);--plane:#FF8A3D;
+  display:grid;justify-items:center;align-content:center;gap:22px;min-height:min(70vh,640px);padding:48px 16px;color:var(--text);
+  animation:gl-in .35s .25s both}
+.gl-full{position:fixed;inset:0;z-index:70;min-height:0;--s:clamp(150px,22vmin,210px);animation:none;
+  background:radial-gradient(60% 55% at 50% 45%,rgba(47,107,255,.22),transparent 70%),var(--bg-deep);
+  transition:opacity .55s var(--ease),visibility .55s}
+/* a few stars behind the globe */
+.gl-full::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.8;background-size:397px 353px;
+  background-image:radial-gradient(1.2px 1.2px at 40px 60px,rgba(245,247,255,.6),transparent 100%),radial-gradient(1px 1px at 190px 140px,rgba(245,247,255,.4),transparent 100%),radial-gradient(1.4px 1.4px at 300px 40px,rgba(110,231,249,.5),transparent 100%),radial-gradient(1px 1px at 120px 270px,rgba(245,247,255,.35),transparent 100%)}
+/* while the next page loads (components/RouteLoader.tsx puts "ga-nav" on <html>): over the page, under the header
+   (which stays usable), appearing only if the page takes longer than .3 s; hidden, and still, the rest of the time */
+.gl-overlay{position:fixed;inset:0;z-index:55;min-height:0;padding-top:72px;display:none;background:color-mix(in srgb,var(--bg-deep) 94%,transparent);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ga-nav .gl-overlay{display:grid;animation:gl-in .3s .3s both}
+.gl.is-done{opacity:0;visibility:hidden;pointer-events:none}
+
+.gl-stage{position:relative;width:calc(var(--s)*1.9);height:calc(var(--s)*1.55);display:grid;place-items:center;perspective:900px}
+.gl-world{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:rotateX(-14deg) rotateZ(-9deg)}
+.gl-world *{transform-style:preserve-3d}
+
+/* the globe: a soft glowing core inside the wireframe */
+.gl-core{position:absolute;inset:6%;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,rgba(110,231,249,.38),rgba(47,107,255,.28) 42%,rgba(11,23,54,.0) 72%);
+  box-shadow:0 0 60px -6px rgba(47,107,255,.55)}
+.gl-globe{position:absolute;inset:0;animation:gl-turn 9s linear infinite}
+.gl-m{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--ring);transform:rotateY(var(--a))}
+.gl-p{position:absolute;left:50%;top:50%;width:calc(var(--s)*var(--w));height:calc(var(--s)*var(--w));border-radius:50%;border:1.5px solid var(--ring-soft);
+  transform:translate(-50%,-50%) translateY(calc(var(--s)*var(--y))) rotateX(90deg)}
+.gl-eq{border:2px solid var(--eq);box-shadow:0 0 14px rgba(47,107,255,.7)}
+/* cities: dots standing on the globe's surface, turning with it */
+.gl-c{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--plane);
+  box-shadow:0 0 10px 2px rgba(255,138,61,.8);transform:rotateY(var(--lon)) rotateX(var(--lat)) translateZ(calc(var(--s)/2))}
+.gl-c::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid rgba(255,138,61,.7);animation:gl-ping 2.4s ease-out infinite}
+.gl-c:nth-child(odd)::after{animation-delay:1.2s}
+
+/* the orbit: a tilted plane around the globe; the plane rides its edge */
+.gl-orbit{position:absolute;inset:-34%;transform:rotateX(74deg) rotateY(-16deg)}
+.gl-ring{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(255,138,61,.45)}
+.gl-spin{position:absolute;inset:0;animation:gl-orbit 3.4s linear infinite}
+/* the trail: a bright arc fading out behind the plane */
+.gl-tail{position:absolute;inset:-1px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0deg,transparent 18deg,rgba(255,138,61,0) 18deg,rgba(255,170,110,.9) 86deg,transparent 90deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+/* the paper plane: two wings folded along the middle and a keel, nose in the direction of flight */
+.gl-plane{position:absolute;left:100%;top:50%;width:34px;height:40px;margin:-20px 0 0 -17px;transform:rotateX(-8deg)}
+.gl-wing{position:absolute;top:0;width:17px;height:40px;background:linear-gradient(180deg,#FFD2AE,var(--plane) 70%)}
+.gl-l{left:0;clip-path:polygon(100% 100%,100% 0,0 0);transform-origin:100% 50%;transform:rotateY(-28deg);filter:brightness(.92)}
+.gl-r{right:0;clip-path:polygon(0 100%,0 0,100% 0);transform-origin:0 50%;transform:rotateY(28deg)}
+.gl-keel{position:absolute;left:50%;top:0;width:9px;height:40px;background:#C95F1F;clip-path:polygon(0 0,0 100%,100% 0);transform-origin:0 50%;transform:rotateY(90deg)}
+
+.gl-shadow{position:absolute;left:50%;bottom:2%;width:calc(var(--s)*.9);height:calc(var(--s)*.14);translate:-50% 0;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(47,107,255,.45),transparent);filter:blur(6px);animation:gl-breathe 3.4s ease-in-out infinite}
+
+.gl-logo{margin-top:-6px}
+.gl-logo img{display:block;width:clamp(150px,18vw,190px);height:auto}
+.gl-lg-l{display:none!important}
+.gl-text{margin:0;color:var(--muted);font:500 15px var(--body);letter-spacing:.01em}
+.gl-dots i{display:inline-block;font-style:normal;animation:gl-dot 1.2s ease-in-out infinite}
+.gl-dots i:nth-child(2){animation-delay:.15s}.gl-dots i:nth-child(3){animation-delay:.3s}
+
+@keyframes gl-in{from{opacity:0}}
+@keyframes gl-turn{to{transform:rotateY(360deg)}}
+@keyframes gl-orbit{to{transform:rotateZ(360deg)}}
+@keyframes gl-ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2.2);opacity:0}}
+@keyframes gl-breathe{50%{transform:scaleX(.82);opacity:.7}}
+@keyframes gl-dot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+
+/* light theme: the same scene in deeper blues on the light background */
+:root[data-ga-theme="light"] .gl{--ring:rgba(31,79,209,.6);--ring-soft:rgba(31,79,209,.28);--eq:#2F6BFF}
+:root[data-ga-theme="light"] .gl-full{background:radial-gradient(60% 55% at 50% 45%,rgba(47,107,255,.16),transparent 70%),var(--bg-deep)}
+:root[data-ga-theme="light"] .gl-full::before{display:none}
+:root[data-ga-theme="light"] .gl-core{background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.9),rgba(47,107,255,.2) 45%,transparent 72%);box-shadow:0 0 50px -8px rgba(47,107,255,.45)}
+:root[data-ga-theme="light"] .gl-lg-d{display:none!important}
+:root[data-ga-theme="light"] .gl-lg-l{display:block!important}
+
+/* reduced motion: the scene holds still, the plane parked on its orbit; only the words remain */
+@media (prefers-reduced-motion:reduce){
+  .gl,.gl *,.gl *::after{animation:none!important}
+  .gl-globe{transform:rotateY(24deg)}
+  .gl-spin{transform:rotateZ(-38deg)}
+  .gl-full{transition:opacity .2s}
+  /* still wait a moment before covering the page, so quick page changes don't flash it */
+  .ga-nav .gl-overlay{animation:gl-in 1ms .3s both!important}
+}

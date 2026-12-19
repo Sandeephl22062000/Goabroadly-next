@@ -52,7 +52,7 @@ function Editable({ a, b, bLabel, posts, onSave, onDelete }: { a: string; b: str
   const [va, setA] = useState(a), [vb, setB] = useState(b);
   const { pending, run } = useActionRunner();
   if (!edit) return (
-    <div className="flex items-center gap-3 rounded-md border p-2.5">
+    <div className="flex items-center gap-3 rounded-xl border p-2.5">
       <div className="min-w-0 flex-1"><p className="text-sm font-medium">{a}</p><p className="truncate text-xs text-muted-foreground">{b} · {posts} post{posts === 1 ? "" : "s"}</p></div>
       <Button size="icon" variant="ghost" aria-label={`Edit ${a}`} onClick={() => setEdit(true)}><Pencil /></Button>
       <ConfirmButton size="icon" variant="ghost" ariaLabel={`Delete ${a}`} title={`Delete “${a}”?`} description={posts ? `${posts} post${posts === 1 ? " uses" : "s use"} it, so it can't be deleted until they're moved.` : "This can't be undone."}
@@ -60,7 +60,7 @@ function Editable({ a, b, bLabel, posts, onSave, onDelete }: { a: string; b: str
     </div>
   );
   return (
-    <div className="grid gap-2 rounded-md border p-2.5">
+    <div className="grid gap-2 rounded-xl border p-2.5">
       <Input value={va} onChange={e => setA(e.target.value)} aria-label="Name" />
       <Input value={vb} onChange={e => setB(e.target.value)} aria-label={bLabel} placeholder={bLabel} />
       <div className="flex gap-2">
@@ -78,7 +78,7 @@ function Adder({ label, bLabel, deriveB, onSave }: { label: string; bLabel: stri
   const { pending, run } = useActionRunner();
   if (!open) return <div><Button size="sm" variant="outline" onClick={() => setOpen(true)}><Plus />{label}</Button></div>;
   return (
-    <div className="grid gap-2 rounded-md border border-dashed p-2.5">
+    <div className="grid gap-2 rounded-xl border border-dashed p-2.5">
       <Input value={va} onChange={e => setA(e.target.value)} onBlur={() => { if (deriveB && !vb) setB(deriveB(va)); }} placeholder="Name" aria-label="Name" />
       <Input value={vb} onChange={e => setB(e.target.value)} placeholder={bLabel} aria-label={bLabel} />
       <div className="flex gap-2">

@@ -18,10 +18,10 @@ export function Field({ label, htmlFor, hint, error, className, children }: {
 /** A titled group of fields inside a form. */
 export function Section({ title, description, children, className }: { title: string; description?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-lg border bg-background p-5", className)}>
+    <section className={cn("rounded-2xl border bg-card p-6 shadow-lift", className)}>
       <h2 className="text-base font-semibold">{title}</h2>
       {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
-      <div className="mt-4 grid gap-4">{children}</div>
+      <div className="mt-5 grid gap-5">{children}</div>
     </section>
   );
 }

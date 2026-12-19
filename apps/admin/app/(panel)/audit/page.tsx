@@ -33,7 +33,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Re
     <>
       <PageHeader title="Activity log" description="Every change made in this admin: who, what and when." />
       <AuditFilters types={types.map(t => t.entityType)} users={users} type={f.type} user={f.user} />
-      <div className="mt-3 rounded-lg border bg-background">
+      <div className="mt-3 rounded-2xl border bg-card shadow-lift">
         <Table>
           <THead><tr><Th>When</Th><Th>Who</Th><Th>What</Th><Th>Changes</Th></tr></THead>
           <TBody>

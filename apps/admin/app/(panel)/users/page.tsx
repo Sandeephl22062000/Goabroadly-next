@@ -14,7 +14,7 @@ export default async function Users() {
   });
   return (
     <>
-      <PageHeader title="Users" description="Who can sign in to this admin. Editors manage content and the inbox; super admins also manage users and can delete requests." />
+      <PageHeader title="Users" description="Who can sign in to this admin. Editors manage content, enquiries and bookings; super admins also manage users and can delete requests." />
       <UsersManager meId={me.id} users={users.map(u => ({ ...u, lastLoginAt: u.lastLoginAt?.toISOString() ?? null, createdAt: u.createdAt.toISOString() }))} />
     </>
   );

@@ -272,6 +272,45 @@ model Inquiry {
   @@index([type, createdAt])
 }
 
+// ───────────── analytics ─────────────
+
+enum DeviceType {
+  MOBILE
+  TABLET
+  DESKTOP
+}
+
+// One row per page view on the public site, sent by the page itself (apps/web/components/Analytics.tsx). No cookies
+// and no IP address are stored: `visitor` is a hash of a secret salt, the day (India time), the IP and the browser,
+// so the same person counts once per day and can't be followed from one day to the next.
+model PageView {
+  id        String     @id @default(cuid())
+  createdAt DateTime   @default(now())
+  // the page's path, without its query string
+  path      String
+  visitor   String
+  device    DeviceType
+  browser   String
+  os        String
+  // where the visit came from (a search engine, a site, "Direct"), on the first page of a visit only
+  source    String?
+  // two-letter country code, when the hosting adds one (e.g. Cloudflare's CF-IPCountry); null otherwise
+  country   String?
+
+  @@index([createdAt])
+  @@index([visitor, createdAt])
+}
+
+// ───────────── site settings ─────────────
+
+// small settings edited in the admin, one row per key (e.g. "consultationTimes"); each value is checked by its Zod
+// schema in @ga/shared (src/settings.ts) when written and read, and a missing row means the default there
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
 // ───────────── media library ─────────────
 
 model Media {

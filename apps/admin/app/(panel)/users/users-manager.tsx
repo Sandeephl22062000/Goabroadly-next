@@ -26,7 +26,7 @@ export function UsersManager({ users, meId }: { users: User[]; meId: string }) {
   return (
     <div className="grid gap-3">
       <div><Button variant="brand" onClick={() => setMode({ kind: "create" })}><Plus />Add user</Button></div>
-      <div className="rounded-lg border bg-background">
+      <div className="rounded-2xl border bg-card shadow-lift">
         <Table>
           <THead><tr><Th>Name</Th><Th>Role</Th><Th>Status</Th><Th>Last sign-in</Th><Th /></tr></THead>
           <TBody>

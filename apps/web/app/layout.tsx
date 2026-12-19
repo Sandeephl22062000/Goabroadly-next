@@ -1,10 +1,14 @@
 import "./globals.css";
+import "./loader.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, Sora } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SiteEffects from "@/components/SiteEffects";
+import Analytics from "@/components/Analytics";
+import RouteLoader from "@/components/RouteLoader";
+import { getContact } from "@/lib/data/contact";
 import { getNav } from "@/lib/data/nav";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-inter" });
@@ -21,8 +25,8 @@ export const metadata: Metadata = {
 const THEME = `try{if(localStorage.getItem("ga-theme")==="light")document.documentElement.setAttribute("data-ga-theme","light")}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // the header menus and the footer list services and countries from the database
-  const nav = await getNav();
+  // the header menus and the footer list services and countries from the database; the footer's phone and email too
+  const [nav, contact] = await Promise.all([getNav(), getContact()]);
   return (
     <html lang="en" className={`${inter.variable} ${sora.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
@@ -30,8 +34,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <a className="skip" href="#main">Skip to content</a>
         <Header {...nav} />
         <main id="main">{children}</main>
-        <Footer services={nav.services} />
+        <Footer services={nav.services} contact={contact} />
         <SiteEffects />
+        <Analytics />
+        <RouteLoader />
       </body>
     </html>
   );

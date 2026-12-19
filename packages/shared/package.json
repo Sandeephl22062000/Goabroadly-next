@@ -8,6 +8,10 @@
     "./icons": "./src/icons.ts",
     "./constants": "./src/constants.ts",
     "./forms": "./src/forms.ts",
+    "./settings": "./src/settings.ts",
+    "./analytics": "./src/analytics.ts",
+    "./whatsapp": "./src/whatsapp.ts",
+    "./contact": "./src/contact.ts",
     "./richtext": "./src/richtext.ts"
   },
   "sideEffects": false,

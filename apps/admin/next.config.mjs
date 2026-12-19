@@ -30,6 +30,19 @@ const nextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // the old combined inbox is now two modules: Enquiries (contact form) and Consultation bookings
+  async redirects() {
+    return [
+      { source: "/inbox", has: [{ type: "query", key: "type", value: "CONSULTATION" }], destination: "/bookings", permanent: false },
+      { source: "/inbox", destination: "/enquiries", permanent: false },
+      // a booking's id opened under /enquiries is sent on to /bookings by the page itself
+      { source: "/inbox/:id", destination: "/enquiries/:id", permanent: false },
+      // the home page's chat bot became a plain WhatsApp button
+      { source: "/chat-bot", destination: "/whatsapp", permanent: false },
+    ];
+  },
+  // the report libraries (Excel and PDF) are large CommonJS packages: load them from node_modules instead of bundling them
+  serverExternalPackages: ["pdfmake", "exceljs"],
   // NEXT_DIST_DIR lets a production build run next to a dev server (which keeps using .next)
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // the workspace packages ship TypeScript source

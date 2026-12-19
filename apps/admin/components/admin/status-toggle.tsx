@@ -15,7 +15,7 @@ export function StatusToggle({ id, status, name, action }: { id: string; status:
     <label className="inline-flex items-center gap-2 text-xs">
       <Switch checked={on} disabled={pending} aria-label={`${on ? "Unpublish" : "Publish"} ${name}`}
         onCheckedChange={async v => { if (await run(() => action({ id, status: v ? "PUBLISHED" : "DRAFT" }))) router.refresh(); }} />
-      <span className={on ? "text-emerald-700" : "text-muted-foreground"}>{on ? "Published" : "Draft"}</span>
+      <span className={on ? "text-ok font-medium" : "text-muted-foreground"}>{on ? "Published" : "Draft"}</span>
     </label>
   );
 }

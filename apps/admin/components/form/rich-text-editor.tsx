@@ -48,10 +48,10 @@ export function RichTextEditor({ value, onChange, label, invalid }: { value: Ric
     else window.alert("Links must start with /, #, https://, mailto: or tel:");
   };
 
-  const btn = (on: boolean) => cn("rounded p-1.5 hover:bg-accent disabled:opacity-30", on && "bg-accent text-brand");
+  const btn = (on: boolean) => cn("rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-30", on && "bg-primary/15 text-brand-ink");
   return (
-    <div className={cn("rounded-md border bg-background", invalid && "border-destructive")}>
-      <div className="flex flex-wrap gap-0.5 border-b p-1" role="toolbar" aria-label={`${label} formatting`}>
+    <div className={cn("overflow-hidden rounded-xl border border-input bg-background focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/20", invalid && "border-destructive")}>
+      <div className="flex flex-wrap gap-0.5 border-b bg-muted/60 p-1" role="toolbar" aria-label={`${label} formatting`}>
         <button type="button" className={btn(!!state?.bold)} aria-pressed={!!state?.bold} aria-label="Bold" onClick={() => editor?.chain().focus().toggleBold().run()}><Bold className="size-4" /></button>
         <button type="button" className={btn(!!state?.italic)} aria-pressed={!!state?.italic} aria-label="Italic" onClick={() => editor?.chain().focus().toggleItalic().run()}><Italic className="size-4" /></button>
         <button type="button" className={btn(!!state?.bullet)} aria-pressed={!!state?.bullet} aria-label="Bullet list" onClick={() => editor?.chain().focus().toggleBulletList().run()}><List className="size-4" /></button>

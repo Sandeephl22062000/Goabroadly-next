@@ -5,8 +5,10 @@ import { prisma } from "@ga/db";
 import { getBlogCategories, getBlogStages, getPost, getPosts } from "@/lib/data/blog";
 import { getCountries, getCountry } from "@/lib/data/countries";
 import { getHomeFaqs } from "@/lib/data/faqs";
+import { getFormChoices } from "@/lib/data/forms";
 import { getGuide, getGuides } from "@/lib/data/guides";
 import { getServiceLinks, getServices } from "@/lib/data/services";
+import { DEFAULT_CONSULTATION_TIMES } from "@ga/shared/settings";
 import { POSTS, SERVICES } from "../../../packages/db/seed-data/meta";
 
 afterAll(() => prisma.$disconnect());
@@ -78,5 +80,28 @@ describe("home FAQs", () => {
     const faqs = await getHomeFaqs();
     expect(faqs).toHaveLength(6);
     expect(faqs[0]?.question).toBe("How long does the study abroad process take?");
+  });
+});
+
+describe("form choices", () => {
+  it("offer the published countries and services by name, in site order, and the default time slots", async () => {
+    const c = await getFormChoices();
+    expect(c.countries).toHaveLength(12);
+    expect(c.countries[0]).toBe("United Kingdom");
+    expect(c.services[0]).toBe("Visa Consultation");
+    expect(c.services).toHaveLength(SERVICES.length);
+    expect(c.times).toEqual(DEFAULT_CONSULTATION_TIMES);
+  });
+  it("follow drafts and the saved time slots", async () => {
+    await prisma.country.update({ where: { slug: "dubai" }, data: { status: "DRAFT" } });
+    await prisma.setting.create({ data: { key: "consultationTimes", value: ["10:30 AM", "04:00 PM"] } });
+    try {
+      const c = await getFormChoices();
+      expect(c.countries).not.toContain("Dubai");
+      expect(c.times).toEqual(["10:30 AM", "04:00 PM"]);
+    } finally {
+      await prisma.country.update({ where: { slug: "dubai" }, data: { status: "PUBLISHED" } });
+      await prisma.setting.delete({ where: { key: "consultationTimes" } });
+    }
   });
 });

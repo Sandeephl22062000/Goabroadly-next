@@ -36,7 +36,7 @@ export default async function Faqs() {
                 <li key={f.id} className="flex items-baseline gap-3 py-2">
                   <span className="w-24 shrink-0 text-xs text-muted-foreground">{FAQ_SCOPE_LABEL[f.scope]}</span>
                   <span className="min-w-0 flex-1">{f.question}</span>
-                  {o.href && <Link href={o.href} className="shrink-0 text-brand hover:underline">{o.name}</Link>}
+                  {o.href && <Link href={o.href} className="shrink-0 text-brand-ink hover:underline">{o.name}</Link>}
                 </li>
               );
             })}

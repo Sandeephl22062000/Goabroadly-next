@@ -1,8 +1,8 @@
 # GoAbroadly website and admin
 
 The GoAbroadly public website and its admin panel. Services, countries, study guides, blog posts and FAQs live in
-PostgreSQL and are edited in the admin. Consultation bookings and contact inquiries from the site land in the
-admin's inbox. Changes show on the site within seconds, without a rebuild.
+PostgreSQL and are edited in the admin. Enquiries and consultation bookings from the site land in the admin's
+Enquiries and Consultation bookings lists. Changes show on the site within seconds, without a rebuild.
 
 | App | Address in development | What it is |
 | --- | --- | --- |
@@ -68,16 +68,26 @@ Why things are the way they are: [DECISIONS.md](DECISIONS.md).
 
 ## Using the admin
 
-- **Users and roles.** A *super admin* can do everything, including managing users and deleting inbox requests. An
-  *editor* manages content and the inbox. New users get a temporary password from a super admin and must choose
+- **Users and roles.** A *super admin* can do everything, including managing users and deleting requests. An
+  *editor* manages content, enquiries and bookings. New users get a temporary password from a super admin and must choose
   their own when they first sign in. Super admins can reset passwords, change roles and deactivate or delete
   accounts. There is always at least one active super admin.
 - **Drafts and publishing.** Anything set to *Draft* is hidden from the site. "Preview on site" opens the live page
   of a published item.
 - **Order.** Lists that appear in order on the site have reorder buttons: services (menu order, and their order
-  within each stage on /services), countries, study guides, blog topics and stages, and home page FAQs. The home
-  page's chat bot answers its topic buttons with the home FAQs *by position*, so keep those in order.
-- **Inbox.** Every booking and inquiry from the site's three forms. Opening one marks it read; export as CSV.
+  within each stage on /services), countries, study guides, blog topics and stages, and home page FAQs.
+- **Contact details.** The one phone number and email shown everywhere: every footer (including the home page), the
+  Contact page, the enquiry form's thank-you message and the PDF reports.
+- **WhatsApp button.** The green button at the bottom right of the home page: the WhatsApp number, the short message
+  the chat opens with, and its label. One tap opens WhatsApp; nothing is sent until the visitor presses send.
+- **Enquiries** (the contact form) and **Consultation bookings** (the home page and /free-assessment forms), each its
+  own list with search, status and date filters. Opening one marks it read. "Download report" gives the filtered list
+  as an Excel workbook, a PDF report (summary counts, then the newest 2,000 rows) or CSV. The old /inbox links redirect.
+- **Analytics.** Visitors to the site today (live, refreshing every minute) or over 7, 30 or 90 days: visitors and
+  page views against the period before, visitors per hour or day, mobile / desktop / tablet, top pages, where visitors
+  came from, browsers and systems. Counted by the site itself, without cookies or stored IPs; bots are left out.
+- **Website forms.** The consultation time slots. The enquiry form's countries and services are the published ones,
+  shown there; the site's API accepts only what the forms offer.
 - **Activity log.** Who changed what and when, with before/after values.
 - **Sign-in protection.** After 5 wrong passwords for an account (or 30 from one connection) sign-in pauses for 15
   minutes.

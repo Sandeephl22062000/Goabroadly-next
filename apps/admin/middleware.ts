@@ -6,5 +6,6 @@ import { authConfig } from "@/lib/auth.config";
 export const { auth: middleware } = NextAuth(authConfig);
 
 export const config = {
-  matcher: ["/((?!api/auth|_next/static|_next/image|favicon.ico).*)"],
+  // public/brand holds the logos, which the login page shows before anyone has signed in
+  matcher: ["/((?!api/auth|_next/static|_next/image|favicon.ico|brand/).*)"],
 };

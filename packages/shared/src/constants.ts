@@ -22,12 +22,11 @@ export type ServiceStageKey = (typeof SERVICE_STAGES)[number]["key"];
 
 export const FAQ_SCOPE_LABEL = { HOME: "Home page", SERVICE: "Service", COUNTRY: "Country", GUIDE: "Study guide" } as const;
 
-// ── the public forms' choices (the contact form, and the consultation forms on / and /free-assessment) ──
-export const CONTACT_COUNTRY_OPTIONS = ["United Kingdom", "United States", "Canada", "Australia", "Germany", "Ireland", "New Zealand", "Netherlands"] as const;
-export const SERVICE_OPTIONS = ["Study Abroad Counseling", "University Application", "Visa Assistance", "Scholarship Guidance", "Test Preparation", "Work & Immigration"] as const;
-// Bots fill every field; people never see this one. Any value means the post is dropped (quietly, with a 201).
+// ── the public forms (the contact form, and the consultation forms on / and /free-assessment) ──
+// Their choices come from the database: the published countries and services, and the consultation time slots
+// (a setting, see settings.ts). Bots fill every field; people never see this one. Any value means the post is
+// dropped (quietly, with a 201).
 export const HONEYPOT_FIELD = "company";
-export const CONSULTATION_TIMES = ["09:00 AM", "10:00 AM", "11:00 AM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"] as const;
 
 // ── cache tags: the web app caches reads under these, and the admin asks it to refresh them after each change ──
 export const CACHE_TAGS = {
@@ -36,6 +35,12 @@ export const CACHE_TAGS = {
   guides: "guides",
   blog: "blog",
   faqs: "faqs",
+  // the forms' settings (consultation time slots)
+  forms: "forms",
+  // the home page's WhatsApp button
+  whatsapp: "whatsapp",
+  // the phone number and email shown across the site
+  contact: "contact",
 } as const;
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 export const ALL_CACHE_TAGS: readonly CacheTag[] = Object.values(CACHE_TAGS);

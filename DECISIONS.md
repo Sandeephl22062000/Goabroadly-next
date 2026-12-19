@@ -144,13 +144,35 @@ Newest at the bottom of each section.
   activity stay, without the author's name. Deactivating keeps the account for later.
 - **Service order** is edited in two places: "Menu order" (header and footer) and one "… order" per journey stage
   (the panels on /services).
-- **Home FAQ order matters** to the home page's chat bot, which answers its topic buttons by position; the FAQ screen
-  says so above the list.
+- **The home page has a WhatsApp button, not a chat bot.** The chat bot (topics, typed questions, an enquiry flow)
+  was replaced at the owner's request by one link to wa.me with a short ready-made message. Number, message and label
+  are a `whatsapp` Setting (`@ga/shared/whatsapp`); the server writes them into the link (`withWhatsApp`, escaped), so
+  the button works without JavaScript. Home FAQ order no longer matters to anything but the FAQ list.
 - **Previews** link to the live page, so they only exist for published items; drafts are never visible on the site.
-- **Inbox:** opening a new request marks it read (not written to the activity log, since it happens on every first
-  view); bulk mark read/unread/archive; super admins can delete a request for good (e.g. a data-removal request);
-  CSV export uses the current filters, adds a UTF-8 byte-order mark for Excel and neutralises cells that a
-  spreadsheet would run as formulas.
+- **Enquiries and Consultation bookings** are two modules over the one `Inquiry` table (by `type`), sharing their code
+  in `apps/admin/app/(panel)/_requests/` and `lib/request-kinds.ts`. Opening a new request marks it read (not written
+  to the activity log, since it happens on every first view); bulk mark read/unread/archive; super admins can delete a
+  request for good (e.g. a data-removal request). Reports (`lib/reports/`) use the current filters, are logged, and
+  wear the website's look: its navy, blue and orange, its logo and its fonts (Inter and Sora, OFL, with PNG logos in
+  `apps/admin/assets/`, read from the app folder at run time). Every request shows its date, weekday and time in India
+  time and a short reference (the end of its id, which the list's search also finds). Excel via exceljs: a Summary
+  sheet and a data sheet with separate real date and time columns, status colours, mailto links, A4 print setup; text
+  never becomes a formula. PDF via pdfmake 0.2 (0.3 needs Node 20.19): header band, figures, breakdowns, then the
+  records (the newest 2,000); Inter has no Indic scripts, so names written in them come out blank in the PDF only.
+  CSV: the Excel columns, a UTF-8 byte-order mark, formula-looking cells neutralised.
+- **Analytics are first-party and cookie-free:** the site posts each page view to its own `/api/track` (no
+  third-party script, nothing for a consent banner to block). A visitor is a hash of a secret salt, the day in India,
+  the IP and the user agent, so one person counts once a day and can't be followed across days; the IP is never
+  stored. Bots (by user agent, including headless browsers), prefetches and Do Not Track / Global Privacy Control are
+  skipped; a per-process limit stops one visitor inflating counts. The source is kept on the first page of a visit
+  only (utm_source, else the referrer by name, else Direct). Rows older than ~13 months are pruned now and then.
+  Over several days "visitors" adds up each day's visitors (stated on the screen). Countries appear only when the
+  hosting sends a country header (Cloudflare, Vercel). The privacy policy already covers website analytics.
+- **Form choices come from the database:** the enquiry form offers the published countries and services by name, the
+  booking forms the time slots in the `Setting` table (key `consultationTimes`, defaults in `@ga/shared/settings`).
+  The API routes build their Zod schemas from the same cached lists (`lib/data/forms.ts`, tags countries, services,
+  forms), so a form can't send a choice that isn't offered. The home page template gets its slots filled in like its
+  FAQs. Old requests keep whatever value they were sent with.
 - **Admin images use plain `<img>`:** previews come from the admin's own `/uploads` route, which needs the session
   cookie, and Next's image optimizer fetches without it.
 - **Tailwind 4.3.3** (not 4.3.5): from 4.3.4 it needs a Node version that can `require()` ES modules (20.19+).
@@ -179,14 +201,15 @@ Newest at the bottom of each section.
   scan of every built client file of both apps found none of their values.
 - **Unit tests (Vitest, `pnpm test`):** shared schemas and helpers, the rich-text renderer (including that stored text
   can't become HTML), the home page FAQ injection (the seeded FAQs reproduce the original page byte for byte),
-  upload sniffing and path checks, the rate limiter, the admin's action helpers, password rules, inbox filters and
+  upload sniffing and path checks, the rate limiter, the admin's action helpers, password rules, request filters, reports and
   CSV escaping, and the data layer against a seeded test database.
 - **The test database** is `goabroadly_test` (or `TEST_DATABASE_URL`). Every test run resets it with the migrations
   and the seed, so tests never touch real content. Turbo runs `@ga/db`'s tests before the web app's so they never
   reset it at the same time.
 - **End-to-end tests (Playwright, `pnpm test:e2e`, against running apps):** the admin is closed to signed-out
   visitors; an admin edit shows on the site within seconds; all three public forms (contact, home page booking,
-  free assessment) reach the inbox; every admin screen loads; failed sign-ins lock for a while; a blog post written
+  free assessment) reach Enquiries and Consultation bookings, which download as Excel, PDF and CSV; time slots set
+  in the admin reach both booking forms; every admin screen loads; failed sign-ins lock for a while; a blog post written
   in the editor renders as the site's markup; a home FAQ appears on the home page; an uploaded image becomes a
   page's share image (and a disguised file is refused); reordering services changes the footer; a new editor must
   set a password and can't manage users. Every test removes what it created.

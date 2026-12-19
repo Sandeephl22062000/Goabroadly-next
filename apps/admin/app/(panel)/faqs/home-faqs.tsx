@@ -18,9 +18,8 @@ export function HomeFaqs({ items }: { items: Item[] }) {
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="max-w-2xl rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          The home page&apos;s chat bot answers its topic buttons with these questions <b>by position</b> (1: how long it takes, 2: requirements,
-          3: scholarships, 4: the free flight ticket, 5: countries, 6: refused visas). Keep that order, or the buttons give the wrong answers.
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          The questions in the FAQ section of the home page, in this order.
         </p>
         <ReorderDialog title="Question order" description="The order on the home page." items={items.map(i => ({ id: i.id, label: i.question }))}
           onSave={async ids => { const r = await reorderHomeFaqs({ ids }); if (r.ok) router.refresh(); return r; }} />
@@ -39,7 +38,7 @@ function Row({ item, no }: { item: Item; no: number }) {
   const { run } = useActionRunner();
   if (edit) return <li><Editor item={item} onDone={() => setEdit(false)} /></li>;
   return (
-    <li className="flex gap-3 rounded-md border bg-background p-3">
+    <li className="flex gap-3 rounded-xl border bg-card p-3.5">
       <span className="w-6 shrink-0 text-sm font-semibold text-muted-foreground">{no}</span>
       <div className="min-w-0 flex-1"><p className="text-sm font-medium">{item.question}</p><p className="mt-1 text-sm text-muted-foreground">{item.answer}</p></div>
       <div className="flex shrink-0 items-start gap-1">
@@ -67,7 +66,7 @@ function Editor({ item, onDone }: { item?: Item; onDone: () => void }) {
     if (r) { onDone(); router.refresh(); }
   };
   return (
-    <div className="grid gap-2 rounded-md border border-brand/40 bg-background p-3">
+    <div className="grid gap-2 rounded-xl border border-brand/40 bg-background p-3">
       <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Question" aria-label="Question" aria-invalid={!!errors.question} />
       {errors.question && <p className="text-xs text-destructive">{errors.question}</p>}
       <Textarea value={a} onChange={e => setA(e.target.value)} placeholder="Answer" aria-label="Answer" rows={3} aria-invalid={!!errors.answer} />

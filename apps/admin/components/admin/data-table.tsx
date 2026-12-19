@@ -32,8 +32,8 @@ export function DataTable<T>({ data, columns, searchPlaceholder = "Search…", f
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input value={globalFilter} onChange={e => setGlobalFilter(e.target.value)} placeholder={searchPlaceholder} aria-label="Search" className="pl-8" />
+          <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" />
+          <Input value={globalFilter} onChange={e => setGlobalFilter(e.target.value)} placeholder={searchPlaceholder} aria-label="Search" className="pl-9" />
         </div>
         {filters.map(f => (
           <Select key={f.column} aria-label={f.label} className="w-auto" value={String(table.getColumn(f.column)?.getFilterValue() ?? "")}
@@ -44,7 +44,7 @@ export function DataTable<T>({ data, columns, searchPlaceholder = "Search…", f
         ))}
         <div className="ml-auto flex gap-2">{toolbar}</div>
       </div>
-      <div className="rounded-lg border bg-background">
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-lift">
         <Table>
           <THead>
             {table.getHeaderGroups().map(hg => (
