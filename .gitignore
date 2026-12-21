@@ -22,3 +22,4 @@ playwright-report/
 .parity/
 
 .DS_Store
+.neon

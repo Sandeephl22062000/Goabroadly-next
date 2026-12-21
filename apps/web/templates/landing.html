@@ -469,83 +469,47 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
   </div>
 </section>
 
-<!-- ═══════════ ELIGIBILITY · 3D layered visa file ═══════════ -->
+<!-- ═══════════ WHY CHOOSE US · layout as on goabroadly.in: centred heading, 3 × 2 cards, in 3D ═══════════ -->
 <style>
-.elig{background:linear-gradient(180deg,var(--bg-deep),var(--bg-2) 50%,var(--bg-deep))}
-.elig-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
-.elig-form{padding:32px;border-radius:var(--r-lg)}
-.elig-form h3{font:600 22px var(--head);margin-bottom:20px}
-.field{margin-bottom:16px}
-.field label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
-.field select{width:100%;height:52px;padding:0 16px;border-radius:var(--r);border:1px solid rgba(255,255,255,.16);background:#0E1C44;color:var(--text)}
-.elig-form .btn{width:100%;margin-top:4px;border:0}
-.elig-note{margin-top:12px;color:var(--muted);font-size:12.5px;text-align:center}
-.elig-msg{min-height:24px;margin-top:12px;text-align:center;font-weight:600;color:var(--glow)}
-.elig-msg.error{color:#FFB4A8}
-.elig-points{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px;list-style:none;font-size:13px;color:var(--muted)}
-.elig-points b{display:block;color:var(--text);font-size:14.5px}
-.stack{position:relative;height:460px;perspective:1300px}
-.stack-in{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-34deg) rotateZ(var(--spin,0deg));transition:transform .5s var(--ease)}
-.slab{position:absolute;left:50%;top:50%;width:min(260px,64vw);aspect-ratio:1.3;translate:-50% -50%;border-radius:20px;border:1px solid rgba(110,231,249,.3);background:linear-gradient(140deg,#1B3576,#0F1F4B);box-shadow:-3px 4px 0 #081334;transform-style:preserve-3d;
-  display:flex;align-items:flex-end;padding:16px 20px;font:600 16px var(--head);color:var(--muted);transform:translateZ(var(--z));transition:transform .6s cubic-bezier(.34,1.3,.5,1) .32s,background .4s,border-color .4s,color .4s}
-.slab.on{color:#fff;border-color:var(--glow);background:linear-gradient(140deg,#2F6BFF,#14307A);box-shadow:-3px 4px 0 #0B1E55}
-.slab.top,.slab.leaving{flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(140deg,#F5F7FF,#DCE4FF);color:#0B1736}
-.slab.top small,.slab.leaving small{font:500 13px "Inter",sans-serif;color:#4A5678}
-.slab.top.done{background:linear-gradient(140deg,#fff,#E8FFF4)}
-.seal{position:absolute;right:12px;top:12px;border:3px solid #0A7A4B;color:#0A7A4B;border-radius:10px;padding:4px 12px;font:600 14px var(--head);rotate:-12deg;opacity:0}
-.slab.done .seal{opacity:1;animation:slam .45s var(--ease)}
-.stack-sway{position:absolute;inset:0;transform-style:preserve-3d}
-.slab{flex-direction:column;align-items:flex-start;justify-content:flex-end}
-.slab small{display:none;font:500 13px/1.5 "Inter",sans-serif}
-.slab.top,.slab.leaving{justify-content:center;align-items:center}
-.slab.top small,.slab.leaving small{display:block}
-.slab.top b,.slab.leaving b{font-size:19px}
-.stack{cursor:pointer}
-.slab::after{content:"GoAbroadly";position:absolute;inset:-1px;border-radius:inherit;border:1px solid rgba(110,231,249,.7);display:flex;align-items:center;justify-content:center;font:600 22px var(--head);letter-spacing:-.02em;color:#fff;background:linear-gradient(140deg,#2F6BFF,#14307A);transform:translateZ(-1px) rotateX(180deg);backface-visibility:hidden;pointer-events:none}
-@media(prefers-reduced-motion:no-preference){
-  .elig-form{animation:formFloat 5s ease-in-out infinite alternate paused}
-  .stack-sway{animation:sway 6s ease-in-out infinite alternate paused}
-  .slab{animation:bob 2.4s ease-in-out infinite alternate paused}
-  .slab:nth-child(2){animation-delay:-.5s}.slab:nth-child(3){animation-delay:-1s}.slab:nth-child(4){animation-delay:-1.5s}
-  .slab.top.done .seal{animation:slam .45s var(--ease)}
-  .elig.live .elig-form,.elig.live .stack-sway,.elig.live .slab{animation-play-state:running}
-  /* hold the form still while it is being used */
-  .elig.live .elig-form:hover,.elig.live .elig-form:focus-within{animation-play-state:paused}
-}
-@keyframes formFloat{from{transform:perspective(1100px) rotateY(-7deg) rotateX(3deg) translateY(6px)}to{transform:perspective(1100px) rotateY(7deg) rotateX(-3deg) translateY(-10px)}}
-@keyframes sway{from{transform:rotateZ(-22deg)}to{transform:rotateZ(22deg)}}
-@keyframes bob{from{translate:-50% -50% -4px}to{translate:-50% -50% 10px}}
-@media(max-width:899px){.elig-grid{grid-template-columns:1fr;gap:24px}.stack{height:340px}.elig-form{padding:20px}}
+.why{background:radial-gradient(65% 55% at 50% 68%,rgba(91,59,214,.3),transparent 72%),var(--bg-deep)}
+.why>.wrap{position:relative;z-index:1}
+.why-spot{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px;border-radius:50%;background:radial-gradient(closest-side,rgba(110,231,249,.16),transparent);pointer-events:none}
+.why .sec-head{position:relative;max-width:780px;margin-bottom:48px}
+.why .sec-head p{max-width:600px;margin-left:auto;margin-right:auto}
+.why-plane{position:absolute;top:38px;width:34px;height:23px;color:var(--accent);pointer-events:none}
+.why-plane.l{left:-48px;rotate:60deg}.why-plane.r{right:-48px;rotate:-60deg}
+.why-stage{max-width:1216px;margin:0 auto;perspective:1400px}
+.why-cards{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;list-style:none;transform-style:preserve-3d}
+.why-cards li{transform-style:preserve-3d;opacity:0;transform:translateY(48px) rotateX(-55deg);transition:transform .9s var(--ease),opacity .5s}
+.why.in li{opacity:1;transform:none}
+.why.in li:nth-child(2){transition-delay:.08s}.why.in li:nth-child(3){transition-delay:.16s}.why.in li:nth-child(4){transition-delay:.24s}.why.in li:nth-child(5){transition-delay:.32s}.why.in li:nth-child(6){transition-delay:.4s}
+.why-cards article{position:relative;display:flex;gap:20px;height:100%;min-height:184px;padding:26px 22px;border-radius:var(--r-lg);border:1px solid rgba(110,231,249,.22);background:linear-gradient(150deg,#1C3270,#0D1A42 72%);transform-style:preserve-3d}
+.why-cards article::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(110,231,249,.25);background:#16306E;transform:translateZ(-24px)}
+.why-ico{flex:none;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3F7BFF,#14307A);box-shadow:0 18px 24px -12px #000;transform:translateZ(48px)}
+.why-ico svg{width:40px;height:40px;color:#fff}
+.why-txt{transform:translateZ(28px)}
+.why-txt h3{margin-bottom:8px;font:600 18px/1.35 var(--head);letter-spacing:-.02em}
+.why-txt p{color:var(--muted);font-size:14.5px;line-height:1.65}
+.why-txt::after{content:"";display:block;width:28px;height:3px;margin-top:14px;border-radius:3px;background:var(--accent)}
+.why-cards article.near{border-color:var(--glow)}
+.why-cards article.near .why-ico{background:radial-gradient(circle at 30% 25%,#FFB066,#C4500F)}
+@media(max-width:1099px){.why-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+@media(max-width:899px){.why-plane{display:none}}
+@media(max-width:699px){.why-cards{grid-template-columns:1fr;max-width:440px;margin:0 auto}.why-cards article{gap:16px;min-height:0;padding:22px 18px}.why-ico{width:60px;height:60px}.why-ico svg{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.why-cards li{opacity:1;transform:none}}
 </style>
-<section class="sec elig" id="eligibility" aria-labelledby="h-elig">
-  <div class="wrap elig-grid">
-    <div>
-      <span class="kicker">Visa Eligibility Checker</span><h2 id="h-elig">Am I Ready for UK Student Visa?</h2>
-      <p style="color:var(--muted);margin:16px 0 24px">Check your eligibility in just a few steps and take the first step towards your study abroad dream.</p>
-      <form class="elig-form glass" id="eligForm" novalidate>
-        <h3>Check Your Eligibility</h3>
-        <div class="field"><label for="q1">Qualifications of Student</label><select id="q1"><option value="">Select your highest qualification</option><option>12th Pass</option><option>Bachelor's</option><option>Master's</option></select></div>
-        <div class="field"><label for="q2">IELTS Overall Band</label><select id="q2"><option value="">Select your IELTS band</option><option>5.5</option><option>6.0</option><option>6.5</option><option>7.0+</option></select></div>
-        <div class="field"><label for="q3">University Offer</label><select id="q3"><option value="">Do you have a university offer?</option><option>Yes</option><option>No</option></select></div>
-        <button class="btn btn-p" type="submit">Check Eligibility</button>
-        <p class="elig-msg" id="eligMsg" role="status"></p>
-        <p class="elig-note">We don't store your data. This is a first indication, not a visa decision.</p>
-      </form>
-      <ul class="elig-points">
-        <li><b>Quick &amp; Easy</b>Get result in less than a minute</li><li><b>100% Free</b>No hidden charges. Completely free to check.</li>
-        <li><b>Secure &amp; Private</b>Your information is safe with us.</li><li><b>Expert Guidance</b>We're here to help you at every step.</li>
-      </ul>
+<section class="sec why" id="why" aria-labelledby="h-why">
+  <div class="why-spot" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head">
+      <svg class="why-plane l" viewBox="0 0 96 64" aria-hidden="true"><path fill="currentColor" d="M48 2 54 26 94 46 94 52 54 42 52 54 62 61 62 63 48 59 34 63 34 61 44 54 42 42 2 52 2 46 42 26Z"/></svg><svg class="why-plane r" viewBox="0 0 96 64" aria-hidden="true"><path fill="currentColor" d="M48 2 54 26 94 46 94 52 54 42 52 54 62 61 62 63 48 59 34 63 34 61 44 54 42 42 2 52 2 46 42 26Z"/></svg>
+      <span class="kicker">Why Choose GoAbroadly</span><h2 id="h-why">Our Advantages, Your Success</h2>
+      <p>We go beyond expectations to make your study abroad journey smooth, successful, and stress-free.</p>
     </div>
-    <div class="stack" id="stack3d" aria-hidden="true">
-      <div class="stack-in" id="stackIn"><div class="stack-sway">
-        <div class="slab" style="--z:-60px"><b>Qualification</b><small>12th Pass, Bachelor's or Master's</small></div>
-        <div class="slab" style="--z:0px"><b>IELTS band</b><small>5.5 to 7.0+</small></div>
-        <div class="slab" style="--z:60px"><b>University offer</b><small>Yes or No</small></div>
-        <div class="slab visa top" style="--z:130px"><span class="seal">CHECKED</span><b>UK Student Visa</b><small id="slabSub">Answer three questions</small></div>
-      </div></div>
-    </div>
+    <div class="why-stage" id="whyStage"><ul class="why-cards" id="whyCards"></ul></div>
   </div>
 </section>
+
 <!-- ═══════════ DESTINATION FLIP (pinned, one colour per country, 3D travel file) ═══════════ -->
 <style>
 .flip{position:relative;height:500vh;height:500svh;--bg:#BFD4FF;--ink:#0B1736;--cover:#2F5BE0}
@@ -609,98 +573,98 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
     </div>
   </div>
 </section>
-<!-- ═══════════ WORLD JOURNEY (scroll-driven flat map → Earth) ═══════════ -->
+<!-- ═══════════ ELIGIBILITY · 3D layered visa file ═══════════ -->
 <style>
-.journey{position:relative;height:500vh;height:500svh;background:var(--bg-deep)}
-.jv{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--bg-deep)}
-.jv::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:190px;background:linear-gradient(rgba(5,11,31,.82) 35%,transparent);pointer-events:none}
-.journey.static .jv::before{display:none}
-.jv canvas,.jv>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.jv>svg{pointer-events:none;fill:none;stroke:var(--glow);stroke-width:1;opacity:.7}
-.j-head{position:absolute;left:var(--pad);top:92px;z-index:2;pointer-events:none}
-.j-head h2{font:600 clamp(22px,2.4vw,32px)/1.2 var(--head);letter-spacing:-.04em;text-shadow:0 2px 16px var(--bg-deep)}
-.j-head p{color:#D3D9EE;font-size:14px;text-shadow:0 2px 8px var(--bg-deep)}
-.j-start{position:absolute;left:0;top:0;z-index:2;width:0;height:0;pointer-events:none}
-.j-start i,.j-start i::after{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px var(--accent)}
-.j-start i::after{content:"";left:0;top:0;animation:jpulse 1.8s ease-out infinite}
-@keyframes jpulse{to{transform:scale(3.6);opacity:0}}
-.j-start span{position:absolute;left:0;bottom:20px;translate:-50% 0;white-space:nowrap;padding:8px 16px;border-radius:99px;background:rgba(5,11,31,.9);border:1px solid var(--accent);font-weight:600;font-size:14px}
-.j-labels{list-style:none;position:absolute;inset:0;z-index:2;pointer-events:none}
-.j-labels li{position:absolute;left:0;top:0;width:208px;padding:8px 12px;border-radius:var(--r);background:rgba(8,18,44,.9);border:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--muted);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
-.j-labels li.on{opacity:1;visibility:visible}
-.j-labels b{display:block;color:var(--text);font:600 14px/1.4 var(--head)}
-.j-end{position:absolute;inset:92px var(--pad) auto;z-index:3;text-align:center;opacity:0;visibility:hidden}
-.j-end h2{font:600 clamp(30px,4.4vw,60px)/1.15 var(--head);letter-spacing:-.045em;margin-bottom:20px;text-shadow:0 2px 24px var(--bg-deep)}
-.j-all{display:none;list-style:none}
-@media(max-width:767px){
-  .j-head{left:16px;top:80px}.j-end{inset:84px 16px auto}
-  .j-labels{inset:auto 12px 16px;display:flex;flex-direction:column;gap:4px}
-  .j-labels li{position:static;width:auto;display:none;padding:6px 12px;transform:none!important}
-  .j-labels li.on{display:block}.j-labels b{display:inline;margin-right:8px;font-size:13px}
+.elig{background:linear-gradient(180deg,var(--bg-deep),var(--bg-2) 50%,var(--bg-deep))}
+.elig-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.elig-form{padding:32px;border-radius:var(--r-lg)}
+.elig-form h3{font:600 22px var(--head);margin-bottom:20px}
+.field{margin-bottom:16px}
+.field label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+.field select{width:100%;height:52px;padding:0 16px;border-radius:var(--r);border:1px solid rgba(255,255,255,.16);background:#0E1C44;color:var(--text)}
+.elig-form .btn{width:100%;margin-top:4px;border:0}
+.elig-note{margin-top:12px;color:var(--muted);font-size:12.5px;text-align:center}
+.elig-msg{min-height:24px;margin-top:12px;text-align:center;font-weight:600;color:var(--glow)}
+.elig-msg.error{color:#FFB4A8}
+.elig-points{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px;list-style:none;font-size:13px;color:var(--muted)}
+.elig-points b{display:block;color:var(--text);font-size:14.5px}
+.stack{position:relative;height:460px;perspective:1300px;
+  --visa:repeating-radial-gradient(circle at 88% 12%,rgba(110,231,249,.13) 0 1px,transparent 1px 8px),repeating-radial-gradient(circle at 8% 96%,rgba(255,255,255,.07) 0 1px,transparent 1px 10px),linear-gradient(140deg,#3D7CFF,#1B3C93 52%,#0D1D55);
+  --visa-done:repeating-radial-gradient(circle at 88% 12%,rgba(167,243,208,.14) 0 1px,transparent 1px 8px),linear-gradient(140deg,#13937F,#0B6B5B 52%,#06413A)}
+.stack-in{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-34deg) rotateZ(var(--spin,0deg));transition:transform .5s var(--ease)}
+.slab{position:absolute;left:50%;top:50%;width:min(260px,64vw);aspect-ratio:1.3;translate:-50% -50%;border-radius:20px;border:1px solid rgba(110,231,249,.3);background:linear-gradient(140deg,#1B3576,#0F1F4B);box-shadow:-3px 4px 0 #081334;transform-style:preserve-3d;
+  display:flex;align-items:flex-end;padding:16px 20px;font:600 16px var(--head);color:var(--muted);transform:translateZ(var(--z));transition:transform .6s cubic-bezier(.34,1.3,.5,1) .32s,background .4s,border-color .4s,color .4s}
+.slab.on{color:#fff;border-color:var(--glow);background:linear-gradient(140deg,#2F6BFF,#14307A);box-shadow:-3px 4px 0 #0B1E55}
+/* the card on top is a visa document: deep blue with a glowing edge, fine security-print rings and a foil sheen */
+.slab.top,.slab.leaving{flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;border-color:rgba(110,231,249,.9);
+  background:var(--visa);
+  box-shadow:-3px 4px 0 #071848,0 0 0 1px rgba(110,231,249,.22),0 0 42px rgba(47,107,255,.6)}
+.slab.top small,.slab.leaving small{font:500 13px "Inter",sans-serif;color:#D6E4FF}
+.slab::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.32) 47%,rgba(110,231,249,.28) 52%,rgba(255,200,120,.16) 56%,transparent 64%) -160% 0/260% 100% no-repeat}
+.slab.top::before{opacity:1}
+.slab .visa-chip,.slab .mrz{display:none}
+.slab.top .visa-chip{display:block;position:absolute;left:18px;top:18px;width:34px;height:26px;border-radius:6px;background:linear-gradient(135deg,#FFE6A3,#D4A23C 55%,#F7D27A);box-shadow:inset 0 0 0 1px rgba(120,80,10,.45)}
+.slab.top .visa-chip::before{content:"";position:absolute;inset:6px 5px;border:1px solid rgba(120,80,10,.5);border-radius:3px;background:linear-gradient(90deg,transparent 46%,rgba(120,80,10,.5) 46% 54%,transparent 54%),linear-gradient(transparent 46%,rgba(120,80,10,.5) 46% 54%,transparent 54%)}
+.slab.top .mrz{display:block;position:absolute;left:18px;right:18px;bottom:12px;font:500 9.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:rgba(214,228,255,.55);white-space:nowrap;overflow:hidden;text-align:left}
+.slab.top.done{border-color:rgba(110,231,183,.95);box-shadow:-3px 4px 0 #04322A,0 0 0 1px rgba(110,231,183,.3),0 0 46px rgba(16,185,129,.55);
+  background:var(--visa-done)}
+.seal{position:absolute;right:12px;top:12px;border:3px solid #A7F3D0;color:#ECFDF5;border-radius:10px;padding:4px 12px;font:600 14px var(--head);letter-spacing:.06em;rotate:-12deg;opacity:0;text-shadow:0 0 10px rgba(110,231,183,.8);box-shadow:0 0 14px rgba(110,231,183,.45),inset 0 0 10px rgba(110,231,183,.3)}
+.slab.done .seal{opacity:1;animation:slam .45s var(--ease)}
+.stack-sway{position:absolute;inset:0;transform-style:preserve-3d}
+.slab{flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.slab small{display:none;font:500 13px/1.5 "Inter",sans-serif}
+.slab.top,.slab.leaving{justify-content:center;align-items:center}
+.slab.top small,.slab.leaving small{display:block}
+.slab.top b,.slab.leaving b{font-size:19px}
+.stack{cursor:pointer}
+.slab::after{content:"GoAbroadly";position:absolute;inset:-1px;border-radius:inherit;border:1px solid rgba(110,231,249,.7);display:flex;align-items:center;justify-content:center;font:600 22px var(--head);letter-spacing:-.02em;color:#fff;background:linear-gradient(140deg,#2F6BFF,#14307A);transform:translateZ(-1px) rotateX(180deg);backface-visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .elig-form{animation:formFloat 5s ease-in-out infinite alternate paused}
+  .stack-sway{animation:sway 6s ease-in-out infinite alternate paused}
+  .slab{animation:bob 2.4s ease-in-out infinite alternate paused}
+  .slab:nth-child(2){animation-delay:-.5s}.slab:nth-child(3){animation-delay:-1s}.slab:nth-child(4){animation-delay:-1.5s}
+  .slab.top.done .seal{animation:slam .45s var(--ease)}
+  .elig.live .slab.top::before{animation:foil 4.2s ease-in-out infinite}   /* the sheen sweeps across every few seconds */
+  .elig.live .elig-form,.elig.live .stack-sway,.elig.live .slab{animation-play-state:running}
+  /* hold the form still while it is being used */
+  .elig.live .elig-form:hover,.elig.live .elig-form:focus-within{animation-play-state:paused}
 }
-/* static layout: reduced motion, or no WebGL */
-.journey.static{height:auto}
-.journey.static .jv{position:relative;height:auto;overflow:visible;padding:96px var(--pad) 48px}
-.journey.static .jv canvas{position:relative;inset:auto;height:min(60vh,560px)}
-.journey.static .jv>svg,.journey.static .j-head,.journey.static .j-labels,.journey.static .j-start{display:none}
-.journey.static .j-end{position:static;opacity:1;visibility:visible}
-.journey.static .j-all{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:32px;text-align:left}
-.journey.static .j-all li{padding:12px 16px;border-radius:var(--r);border:1px solid var(--line);color:var(--muted);font-size:13px}
-.journey.static .j-all b{display:block;color:var(--text);font:600 15px var(--head)}
+@keyframes formFloat{from{transform:perspective(1100px) rotateY(-7deg) rotateX(3deg) translateY(6px)}to{transform:perspective(1100px) rotateY(7deg) rotateX(-3deg) translateY(-10px)}}
+@keyframes sway{from{transform:rotateZ(-22deg)}to{transform:rotateZ(22deg)}}
+@keyframes bob{from{translate:-50% -50% -4px}to{translate:-50% -50% 10px}}
+@keyframes foil{0%,55%{background-position:-160% 0}100%{background-position:260% 0}}
+@media(max-width:899px){.elig-grid{grid-template-columns:1fr;gap:24px}.stack{height:340px}.elig-form{padding:20px}}
 </style>
-<section class="journey" id="journey" aria-label="World journey from Ahmedabad">
-  <div class="jv">
-    <canvas id="jgl" aria-hidden="true"></canvas>
-    <svg id="jlines" aria-hidden="true"><path></path></svg>
-    <div class="j-head" id="jhead"><h2 id="jtitle">Ahmedabad, India</h2><p id="jsub">Scroll to begin your journey</p></div>
-    <div class="j-start" id="jstart" aria-hidden="true"><i></i><span>You start here</span></div>
-    <ul class="j-labels" id="jlabels"></ul>
-    <div class="j-end" id="jend"><h2>Popular Visa Destinations</h2><a class="btn btn-p" href="#consult">Book Free Consultation</a><ul class="j-all" id="jall"></ul></div>
-  </div>
-<span id="jfinal" aria-hidden="true"></span>
-<style>#jfinal{position:absolute;left:0;bottom:0;width:1px;height:100vh;height:100svh;pointer-events:none}.journey.static #jfinal{top:0;bottom:auto}/* the finished map names all ten countries */.journey:not(.static) .j-end{bottom:20px;display:flex;flex-direction:column;align-items:center;pointer-events:none}.journey:not(.static) .j-end a{pointer-events:auto}.journey:not(.static) .j-all{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:1040px;margin:auto 0 0;padding:0;text-align:left}.journey:not(.static) .j-all li{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(8,18,44,.86);color:var(--muted);font-size:11.5px;line-height:1.45}.journey:not(.static) .j-all b{display:block;color:var(--text);font:600 13.5px var(--head)}@media(max-width:1100px){.journey:not(.static) .j-end{bottom:84px}}@media(max-width:767px){.journey:not(.static) .j-end{bottom:76px}.journey:not(.static) .j-all{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.journey:not(.static) .j-all li{padding:5px 10px}}@media(max-width:767px) and (max-height:700px){.journey:not(.static) .j-all li{font-size:0}.journey:not(.static) .j-all b{font-size:12.5px}}</style>
-</section>
-<!-- ═══════════ WHY CHOOSE US · layout as on goabroadly.in: centred heading, 3 × 2 cards, in 3D ═══════════ -->
-<style>
-.why{background:radial-gradient(65% 55% at 50% 68%,rgba(91,59,214,.3),transparent 72%),var(--bg-deep)}
-.why>.wrap{position:relative;z-index:1}
-.why-spot{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px;border-radius:50%;background:radial-gradient(closest-side,rgba(110,231,249,.16),transparent);pointer-events:none}
-.why .sec-head{position:relative;max-width:780px;margin-bottom:48px}
-.why .sec-head p{max-width:600px;margin-left:auto;margin-right:auto}
-.why-plane{position:absolute;top:38px;width:34px;height:23px;color:var(--accent);pointer-events:none}
-.why-plane.l{left:-48px;rotate:60deg}.why-plane.r{right:-48px;rotate:-60deg}
-.why-stage{max-width:1216px;margin:0 auto;perspective:1400px}
-.why-cards{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;list-style:none;transform-style:preserve-3d}
-.why-cards li{transform-style:preserve-3d;opacity:0;transform:translateY(48px) rotateX(-55deg);transition:transform .9s var(--ease),opacity .5s}
-.why.in li{opacity:1;transform:none}
-.why.in li:nth-child(2){transition-delay:.08s}.why.in li:nth-child(3){transition-delay:.16s}.why.in li:nth-child(4){transition-delay:.24s}.why.in li:nth-child(5){transition-delay:.32s}.why.in li:nth-child(6){transition-delay:.4s}
-.why-cards article{position:relative;display:flex;gap:20px;height:100%;min-height:184px;padding:26px 22px;border-radius:var(--r-lg);border:1px solid rgba(110,231,249,.22);background:linear-gradient(150deg,#1C3270,#0D1A42 72%);transform-style:preserve-3d}
-.why-cards article::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(110,231,249,.25);background:#16306E;transform:translateZ(-24px)}
-.why-ico{flex:none;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3F7BFF,#14307A);box-shadow:0 18px 24px -12px #000;transform:translateZ(48px)}
-.why-ico svg{width:40px;height:40px;color:#fff}
-.why-txt{transform:translateZ(28px)}
-.why-txt h3{margin-bottom:8px;font:600 18px/1.35 var(--head);letter-spacing:-.02em}
-.why-txt p{color:var(--muted);font-size:14.5px;line-height:1.65}
-.why-txt::after{content:"";display:block;width:28px;height:3px;margin-top:14px;border-radius:3px;background:var(--accent)}
-.why-cards article.near{border-color:var(--glow)}
-.why-cards article.near .why-ico{background:radial-gradient(circle at 30% 25%,#FFB066,#C4500F)}
-@media(max-width:1099px){.why-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
-@media(max-width:899px){.why-plane{display:none}}
-@media(max-width:699px){.why-cards{grid-template-columns:1fr;max-width:440px;margin:0 auto}.why-cards article{gap:16px;min-height:0;padding:22px 18px}.why-ico{width:60px;height:60px}.why-ico svg{width:32px;height:32px}}
-@media(prefers-reduced-motion:reduce){.why-cards li{opacity:1;transform:none}}
-</style>
-<section class="sec why" id="why" aria-labelledby="h-why">
-  <div class="why-spot" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="sec-head">
-      <svg class="why-plane l" viewBox="0 0 96 64" aria-hidden="true"><path fill="currentColor" d="M48 2 54 26 94 46 94 52 54 42 52 54 62 61 62 63 48 59 34 63 34 61 44 54 42 42 2 52 2 46 42 26Z"/></svg><svg class="why-plane r" viewBox="0 0 96 64" aria-hidden="true"><path fill="currentColor" d="M48 2 54 26 94 46 94 52 54 42 52 54 62 61 62 63 48 59 34 63 34 61 44 54 42 42 2 52 2 46 42 26Z"/></svg>
-      <span class="kicker">Why Choose GoAbroadly</span><h2 id="h-why">Our Advantages, Your Success</h2>
-      <p>We go beyond expectations to make your study abroad journey smooth, successful, and stress-free.</p>
+<section class="sec elig" id="eligibility" aria-labelledby="h-elig">
+  <div class="wrap elig-grid">
+    <div>
+      <span class="kicker">Visa Eligibility Checker</span><h2 id="h-elig">Am I Ready for UK Student Visa?</h2>
+      <p style="color:var(--muted);margin:16px 0 24px">Check your eligibility in just a few steps and take the first step towards your study abroad dream.</p>
+      <form class="elig-form glass" id="eligForm" novalidate>
+        <h3>Check Your Eligibility</h3>
+        <div class="field"><label for="q1">Qualifications of Student</label><select id="q1"><option value="">Select your highest qualification</option><option>12th Pass</option><option>Bachelor's</option><option>Master's</option></select></div>
+        <div class="field"><label for="q2">IELTS Overall Band</label><select id="q2"><option value="">Select your IELTS band</option><option>5.5</option><option>6.0</option><option>6.5</option><option>7.0+</option></select></div>
+        <div class="field"><label for="q3">University Offer</label><select id="q3"><option value="">Do you have a university offer?</option><option>Yes</option><option>No</option></select></div>
+        <button class="btn btn-p" type="submit">Check Eligibility</button>
+        <p class="elig-msg" id="eligMsg" role="status"></p>
+        <p class="elig-note">We don't store your data. This is a first indication, not a visa decision.</p>
+      </form>
+      <ul class="elig-points">
+        <li><b>Quick &amp; Easy</b>Get result in less than a minute</li><li><b>100% Free</b>No hidden charges. Completely free to check.</li>
+        <li><b>Secure &amp; Private</b>Your information is safe with us.</li><li><b>Expert Guidance</b>We're here to help you at every step.</li>
+      </ul>
     </div>
-    <div class="why-stage" id="whyStage"><ul class="why-cards" id="whyCards"></ul></div>
+    <div class="stack" id="stack3d" aria-hidden="true">
+      <div class="stack-in" id="stackIn"><div class="stack-sway">
+        <div class="slab" style="--z:-60px"><b>Qualification</b><small>12th Pass, Bachelor's or Master's</small></div>
+        <div class="slab" style="--z:0px"><b>IELTS band</b><small>5.5 to 7.0+</small></div>
+        <div class="slab" style="--z:60px"><b>University offer</b><small>Yes or No</small></div>
+        <div class="slab visa top" style="--z:130px"><i class="visa-chip"></i><span class="seal">CHECKED</span><b>UK Student Visa</b><small id="slabSub">Answer three questions</small><span class="mrz">V&lt;GBR&lt;&lt;STUDENT&lt;&lt;VISA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span></div>
+      </div></div>
+    </div>
   </div>
 </section>
-
 <!-- ═══════════ SUPPORT · 3D fly-through ═══════════ -->
 <style>
 /* ── end-to-end support: six steps on one route, each with its own 3D object ── */
@@ -790,6 +754,57 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
   </div>
 </section>
 
+<!-- ═══════════ WORLD JOURNEY (scroll-driven flat map → Earth) ═══════════ -->
+<style>
+.journey{position:relative;height:500vh;height:500svh;background:var(--bg-deep)}
+.jv{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--bg-deep)}
+.jv::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:190px;background:linear-gradient(rgba(5,11,31,.82) 35%,transparent);pointer-events:none}
+.journey.static .jv::before{display:none}
+.jv canvas,.jv>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.jv>svg{pointer-events:none;fill:none;stroke:var(--glow);stroke-width:1;opacity:.7}
+.j-head{position:absolute;left:var(--pad);top:92px;z-index:2;pointer-events:none}
+.j-head h2{font:600 clamp(22px,2.4vw,32px)/1.2 var(--head);letter-spacing:-.04em;text-shadow:0 2px 16px var(--bg-deep)}
+.j-head p{color:#D3D9EE;font-size:14px;text-shadow:0 2px 8px var(--bg-deep)}
+.j-start{position:absolute;left:0;top:0;z-index:2;width:0;height:0;pointer-events:none}
+.j-start i,.j-start i::after{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+.j-start i::after{content:"";left:0;top:0;animation:jpulse 1.8s ease-out infinite}
+@keyframes jpulse{to{transform:scale(3.6);opacity:0}}
+.j-start span{position:absolute;left:0;bottom:20px;translate:-50% 0;white-space:nowrap;padding:8px 16px;border-radius:99px;background:rgba(5,11,31,.9);border:1px solid var(--accent);font-weight:600;font-size:14px}
+.j-labels{list-style:none;position:absolute;inset:0;z-index:2;pointer-events:none}
+.j-labels li{position:absolute;left:0;top:0;width:208px;padding:8px 12px;border-radius:var(--r);background:rgba(8,18,44,.9);border:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--muted);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.j-labels li.on{opacity:1;visibility:visible}
+.j-labels b{display:block;color:var(--text);font:600 14px/1.4 var(--head)}
+.j-end{position:absolute;inset:92px var(--pad) auto;z-index:3;text-align:center;opacity:0;visibility:hidden}
+.j-end h2{font:600 clamp(30px,4.4vw,60px)/1.15 var(--head);letter-spacing:-.045em;margin-bottom:20px;text-shadow:0 2px 24px var(--bg-deep)}
+.j-all{display:none;list-style:none}
+@media(max-width:767px){
+  .j-head{left:16px;top:80px}.j-end{inset:84px 16px auto}
+  .j-labels{inset:auto 12px 16px;display:flex;flex-direction:column;gap:4px}
+  .j-labels li{position:static;width:auto;display:none;padding:6px 12px;transform:none!important}
+  .j-labels li.on{display:block}.j-labels b{display:inline;margin-right:8px;font-size:13px}
+}
+/* static layout: reduced motion, or no WebGL */
+.journey.static{height:auto}
+.journey.static .jv{position:relative;height:auto;overflow:visible;padding:96px var(--pad) 48px}
+.journey.static .jv canvas{position:relative;inset:auto;height:min(60vh,560px)}
+.journey.static .jv>svg,.journey.static .j-head,.journey.static .j-labels,.journey.static .j-start{display:none}
+.journey.static .j-end{position:static;opacity:1;visibility:visible}
+.journey.static .j-all{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:32px;text-align:left}
+.journey.static .j-all li{padding:12px 16px;border-radius:var(--r);border:1px solid var(--line);color:var(--muted);font-size:13px}
+.journey.static .j-all b{display:block;color:var(--text);font:600 15px var(--head)}
+</style>
+<section class="journey" id="journey" aria-label="World journey from Ahmedabad">
+  <div class="jv">
+    <canvas id="jgl" aria-hidden="true"></canvas>
+    <svg id="jlines" aria-hidden="true"><path></path></svg>
+    <div class="j-head" id="jhead"><h2 id="jtitle">Ahmedabad, India</h2><p id="jsub">Scroll to begin your journey</p></div>
+    <div class="j-start" id="jstart" aria-hidden="true"><i></i><span>You start here</span></div>
+    <ul class="j-labels" id="jlabels"></ul>
+    <div class="j-end" id="jend"><h2>Popular Visa Destinations</h2><a class="btn btn-p" href="#consult">Book Free Consultation</a><ul class="j-all" id="jall"></ul></div>
+  </div>
+<span id="jfinal" aria-hidden="true"></span>
+<style>#jfinal{position:absolute;left:0;bottom:0;width:1px;height:100vh;height:100svh;pointer-events:none}.journey.static #jfinal{top:0;bottom:auto}/* the finished map names all ten countries */.journey:not(.static) .j-end{bottom:20px;display:flex;flex-direction:column;align-items:center;pointer-events:none}.journey:not(.static) .j-end a{pointer-events:auto}.journey:not(.static) .j-all{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:1040px;margin:auto 0 0;padding:0;text-align:left}.journey:not(.static) .j-all li{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(8,18,44,.86);color:var(--muted);font-size:11.5px;line-height:1.45}.journey:not(.static) .j-all b{display:block;color:var(--text);font:600 13.5px var(--head)}@media(max-width:1100px){.journey:not(.static) .j-end{bottom:84px}}@media(max-width:767px){.journey:not(.static) .j-end{bottom:76px}.journey:not(.static) .j-all{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.journey:not(.static) .j-all li{padding:5px 10px}}@media(max-width:767px) and (max-height:700px){.journey:not(.static) .j-all li{font-size:0}.journey:not(.static) .j-all b{font-size:12.5px}}</style>
+</section>
 <!-- ═══════════ STUDENT TRUST · medal with orbit + three live counters ═══════════ -->
 <style>
 #stories.sec{padding-top:80px;padding-bottom:80px}
@@ -2751,7 +2766,7 @@ async function bootHero() {
     spy.forEach(a => a.removeAttribute("aria-current"));
     if (hit) hit.setAttribute("aria-current", "true");
   }), { rootMargin: "-45% 0px -54% 0px" });
-  ["home", "services", "eligibility", "flip", "journey", "why", "support", "ticket", "stories", "blog", "faq", "contact", "consult"].forEach(id => spied.observe(document.getElementById(id)));
+  ["home", "services", "why", "flip", "eligibility", "support", "ticket", "journey", "stories", "blog", "faq", "contact", "consult"].forEach(id => spied.observe(document.getElementById(id)));
 
   /* pointer tilt for any [data-tilt] element */
   function tilt() {
@@ -2776,7 +2791,7 @@ async function bootHero() {
   }
   function swipe(box, go) {
     let x = null;
-    box.addEventListener("pointerdown", e => { x = e.clientX; box.classList.add("drag"); });
+    box.addEventListener("pointerdown", e => { if (e.pointerType === "touch" && !REDUCED) return; x = e.clientX; box.classList.add("drag"); });   // touch follows the finger instead (see the ring)
     const up = e => { if (x !== null && Math.abs(e.clientX - x) > 40) go(e.clientX < x ? 1 : -1); x = null; box.classList.remove("drag"); };
     box.addEventListener("pointerup", up); box.addEventListener("pointercancel", () => { x = null; box.classList.remove("drag"); });
   }
@@ -2805,6 +2820,7 @@ async function bootHero() {
   const lean = cards3.map(() => ({ lift: 0, rx: 0, ry: 0 }));
   let ang = 0, pit = 0, tx = 0, ty = 0, gx = 0, gy = 0, held = false, over = false, spinRaf = 0;
   let sx = 0, sy = 0, gsx = 0, gsy = 0, hold = 0, last = 0;       // smoothed cursor, light and hand-over amount
+  let dragDeg = 0, finger = false;                                // touch: the extra turn under the thumb, and whether a thumb is turning it
   const halo = $(".ring-halo", ringBox);
   const frontIndex = () => ((svc % NS) + NS) % NS;
   /* one place that positions the ring. Everything eases toward its target with an exponential
@@ -2820,7 +2836,7 @@ async function bootHero() {
     const yaw = calm ? 0 : sx * 66 * hold;
     const pitch = calm ? 0 : -sy * 15 * hold;
     const was = ang + pit;
-    ang += (-svc * STEP + yaw - ang) * sm(5.5); pit += (pitch - pit) * sm(6);
+    ang += (-svc * STEP + yaw + dragDeg - ang) * sm(finger ? 32 : 5.5); pit += (pitch - pit) * sm(6);   // under a thumb it tracks almost 1:1
     let moved = Math.abs(ang + pit - was) + Math.abs(tx - sx) + Math.abs(ty - sy) + Math.abs(gx - gsx) + Math.abs(gy - gsy) + (held ? 1 : hold);
     setStyle(spinEl, "transform", `translateZ(${-r}px) rotateX(${pit.toFixed(3)}deg) rotateY(${ang.toFixed(3)}deg)`);
     setStyle(ringFloor, "transform", `translateX(${((ang + svc * STEP) * 3 - sx * 60 * hold).toFixed(2)}px)`);
@@ -2840,7 +2856,13 @@ async function bootHero() {
   }
   function showSvc(n) {
     svc = n;                                   // unbounded, so the ring never unwinds backwards
-    const front = frontIndex();
+    paintSvc(frontIndex());
+    if (!spinRaf) { if (svcSeen && !REDUCED) wakeRing(); else place(0, true); }
+  }
+  // which card is in front: its neighbours fade, the rest hide (also called mid-drag, as the thumb passes a card)
+  let painted = -1;
+  function paintSvc(front) {
+    if (front === painted) return; painted = front;
     cards3.forEach((c, i) => {
       const dist = Math.min((i - front + NS) % NS, (front - i + NS) % NS);
       c.style.opacity = REDUCED ? 1 : [1, .55, .22, .1][dist] ?? .1;
@@ -2849,7 +2871,6 @@ async function bootHero() {
       c.style.visibility = REDUCED || dist < 2 ? "" : "hidden";
       if (!REDUCED) c.inert = dist !== 0;
     });
-    if (!spinRaf) { if (svcSeen && !REDUCED) wakeRing(); else place(0, true); }
     $("#svcName").textContent = `${front + 1} of ${NS}: ${SVC[front][0]}`;
   }
   // the ring's loop runs while something moves and sleeps once it has settled
@@ -2873,12 +2894,49 @@ async function bootHero() {
   if (!REDUCED) {
     /* the ring moves only while the pointer is pressed: drag to turn it, let go and it settles back */
     let pressed = false, sx0 = 0, sy0 = 0;
+    /* touch: the ring follows the thumb 1:1 once the gesture is clearly sideways (an up/down gesture is left to the page
+       scroll), and on release it glides to the nearest card; a quick flick carries on by up to three cards */
+    let tId = null, tMode = "", tx0 = 0, ty0 = 0, tTrail = [], tSwallow = false;
+    const stepPx = () => (innerWidth < 768 ? 520 : 640) * Math.sin(STEP * D2R);   // how far one card travels on screen
+    const nearest = () => svc + Math.round(-dragDeg / STEP);
+    const touchDown = e => {
+      tId = e.pointerId; tMode = ""; tx0 = e.clientX; ty0 = e.clientY; tTrail = [[e.timeStamp, e.clientX]];
+    };
+    const touchMove = e => {
+      if (e.pointerId !== tId) return;
+      const dx = e.clientX - tx0, dy = e.clientY - ty0;
+      if (!tMode) {
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { tMode = "turn"; finger = held = true; tx0 = e.clientX; ringBox.classList.add("drag"); wakeRing(); }
+        else if (Math.abs(dy) > 8) { tMode = "scroll"; return; }
+        else return;
+      }
+      if (tMode !== "turn") return;
+      dragDeg = (e.clientX - tx0) / stepPx() * STEP;
+      tTrail.push([e.timeStamp, e.clientX]); while (tTrail.length > 2 && e.timeStamp - tTrail[0][0] > 100) tTrail.shift();
+      paintSvc(((nearest() % NS) + NS) % NS);          // the card under the thumb lights up as it passes the front
+    };
+    const touchUp = e => {
+      if (e.pointerId !== tId) return;
+      tId = null;
+      if (tMode !== "turn") return;
+      const [t0, x0] = tTrail[0], [t1, x1] = tTrail.at(-1);
+      const v = t1 > t0 ? (x1 - x0) / (t1 - t0) : 0;                       // px per ms over the last 0.1 s
+      const fling = e.type === "pointercancel" ? 0 : clamp(Math.round(-(v * 180) / stepPx()), -3, 3);
+      const to = nearest() + fling;
+      // hand the thumb's offset back to the ring's own angle, so it carries on from exactly where it is
+      finger = held = false; dragDeg = 0; tMode = ""; tSwallow = true; ringBox.classList.remove("drag");
+      setTimeout(() => tSwallow = false, 350);
+      showSvc(to); wakeRing();
+    };
+    ringBox.addEventListener("click", e => { if (tSwallow) { e.preventDefault(); e.stopPropagation(); } }, true);   // no "View service page" after a turn
     const press = e => {
+      if (e.pointerType === "touch") return touchDown(e);
       if (e.button > 0) return;
       pressed = true; held = true; sx0 = e.clientX; sy0 = e.clientY; tx = ty = 0;
       drag(e); wakeRing();
     };
     const drag = e => {
+      if (e.pointerType === "touch") return touchMove(e);
       if (!pressed) return;
       const s = svcSec.getBoundingClientRect(), r = ringBox.getBoundingClientRect(), card = cards3[frontIndex()];
       tx = clamp((e.clientX - sx0) / (s.width * .5), -1, 1) * .5; ty = clamp((e.clientY - sy0) / (s.height * .5), -1, 1) * .5;
@@ -2886,7 +2944,7 @@ async function bootHero() {
       gx = (e.clientX - (r.left + r.width / 2)) / (w / 2); gy = (e.clientY - (r.top + h / 2)) / (h / 2);
       over = Math.abs(gx) < 1.25 && Math.abs(gy) < 1.15;
     };
-    const release = () => { if (!pressed) return; pressed = false; held = false; over = false; tx = ty = 0; wakeRing(); };
+    const release = e => { if (e.pointerType === "touch") return touchUp(e); if (!pressed) return; pressed = false; held = false; over = false; tx = ty = 0; wakeRing(); };
     ringBox.addEventListener("pointerdown", press); addEventListener("pointermove", drag);
     addEventListener("pointerup", release); addEventListener("pointercancel", release);
     inView(svcSec, v => {
@@ -4099,8 +4157,8 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
 :root[data-ga-theme="light"] .elig-msg.error,:root[data-ga-theme="light"] .consult .err,:root[data-ga-theme="light"] .book-note.error{color:#B42318}
 :root[data-ga-theme="light"] .slab{border-color:#5F80D0;background:linear-gradient(140deg,#B9CDFB,#9AB5F4);box-shadow:-3px 4px 0 #5F7CC4}
 :root[data-ga-theme="light"] .slab.on{border-color:#14307A;background:linear-gradient(140deg,#2F6BFF,#14307A);box-shadow:-3px 4px 0 #0B1E55}
-:root[data-ga-theme="light"] .slab.top,:root[data-ga-theme="light"] .slab.leaving{background:var(--card);border-color:#5F80D0}
-:root[data-ga-theme="light"] .slab.top.done{background:linear-gradient(140deg,#fff,#E4FBEF)}
+:root[data-ga-theme="light"] .slab.top,:root[data-ga-theme="light"] .slab.leaving{background:var(--visa);color:#fff;border-color:#2F6BFF;box-shadow:-3px 4px 0 #0B1E55,0 18px 40px -12px rgba(47,107,255,.55)}
+:root[data-ga-theme="light"] .slab.top.done{background:var(--visa-done);border-color:#0B6B5B;box-shadow:-3px 4px 0 #04322A,0 18px 40px -12px rgba(16,185,129,.5)}
 :root[data-ga-theme="light"] .flip{--ink:#0B1736}
 :root[data-ga-theme="light"] .flip-view{background:var(--bg);color:var(--ink)}
 :root[data-ga-theme="light"] .flip-view::before{display:none}
