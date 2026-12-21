@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef } from "react";
+import { detectSceneMode } from "@/hooks/useSceneMode";
+import { gateStage } from "./three/stageGate";
 
 // The /countries hero, ported from the landing page: a little world you spin to choose a destination. Type a name and
 // it flies on the banner behind the plane; hold the button to take off and land in the country at the top.
@@ -21,7 +23,7 @@ export default function WorldHero({ items, stats }) {
     const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ac = new AbortController(), on = (t, ev, fn, o = {}) => t.addEventListener(ev, fn, { ...o, signal: ac.signal });
     const mod = k => ((k % N) + N) % N;
-    const W = { phi: 0, target: 0, vel: 0, sel: -1, drag: null, auto: !REDUCED, charge: 0, charging: false, flight: null, over: false, seen: true, say: false };
+    const W = { phi: 0, target: 0, vel: 0, sel: -1, drag: null, auto: !REDUCED, charge: 0, charging: false, flight: null, over: false, seen: false, say: false };
     let view = null, dead = false, raf = 0, last = 0, pressedAt = 0, nudge = 0;
     const { hero, stage, dock, play, go, input, card, hint } = $;
     const who = () => input.value.trim().replace(/\s+/g, " ");
@@ -100,7 +102,12 @@ export default function WorldHero({ items, stats }) {
     on(stage, "keydown", e => {
       if (e.target !== stage) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); userTurn(() => stepBy(e.key === "ArrowRight" ? 1 : -1)); }
-      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); takeOff(); }
+      else if (e.key === "Enter") { e.preventDefault(); takeOff(); }
+      else if (e.key === " ") {                             // Space pauses (or restarts) the auto-spin
+        e.preventDefault(); if (REDUCED) return;
+        W.auto = !W.auto; paintPlay(); hint.classList.add("off");
+        $.say.textContent = W.auto ? "Spinning resumed." : `Spinning paused on ${items[W.sel].name}.`;
+      }
     });
     [stage, dock].forEach(el => { on(el, "pointerenter", () => { W.over = true; }); on(el, "pointerleave", () => { W.over = false; }); });
     const auto = setInterval(() => {
@@ -175,8 +182,8 @@ export default function WorldHero({ items, stats }) {
       if (should && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
       else if (!should && raf) { cancelAnimationFrame(raf); raf = 0; }
     };
-    const io = new IntersectionObserver(([e]) => { W.seen = e.isIntersecting; run(); });
-    io.observe(hero); on(document, "visibilitychange", run);
+    // one WebGL scene draws at a time on a page (the hero, or the country cards' dioramas further down)
+    const ungate = gateStage(hero, v => { W.seen = v; run(); }, { rootMargin: "0px" });
 
     /* flat fallback: a dial of airport codes (no WebGL 2, or the GPU dropped the context) */
     function flatWorld() {
@@ -200,8 +207,8 @@ export default function WorldHero({ items, stats }) {
     }
 
     paint(0); run();
-    const gl2 = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
-    if (!gl2) flatWorld();
+    // static mode (reduced motion, Save-Data, no WebGL 2, a low-end phone): the flat dial of airport codes
+    if (detectSceneMode() === "static") flatWorld();
     else import("./three/worldScene")
       .then(m => {
         if (dead) return;
@@ -212,7 +219,7 @@ export default function WorldHero({ items, stats }) {
       .catch(err => { console.warn("Hero: using the flat world.", err); if (!dead) flatWorld(); });
 
     return () => {
-      dead = true; ac.abort(); io.disconnect(); clearInterval(auto); clearTimeout(nudge); cancelAnimationFrame(raf);
+      dead = true; ac.abort(); ungate(); clearInterval(auto); clearTimeout(nudge); cancelAnimationFrame(raf);
       view?.dispose?.(); view = null;
     };
   }, [items]);
@@ -244,7 +251,7 @@ export default function WorldHero({ items, stats }) {
         </div>
 
         <div className="wh-stage" ref={ref("stage")} tabIndex={0} role="group"
-          aria-label="Spin the world to choose a destination. Drag it, or use the left and right arrow keys. Press Enter to take off.">
+          aria-label="Spin the world to choose a destination. Drag it, or use the left and right arrow keys. Press Enter to take off, Space to pause the spinning.">
           <p className="wh-hint" ref={ref("hint")}>
             <svg viewBox="0 0 30 16" aria-hidden="true"><path d="M2 8h26M7 3 2 8l5 5M23 3l5 5-5 5" fill="none" stroke="#6EE7F9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <span>Drag the world to spin it</span>

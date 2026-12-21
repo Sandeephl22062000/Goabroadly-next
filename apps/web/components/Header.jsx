@@ -46,7 +46,7 @@ export default function Header({ services, visas, countries, regions }) {
     return () => { document.removeEventListener("click", out); removeEventListener("keydown", esc); };
   }, []);
 
-  // On the home page the content is a frame with its own scroll, so a hash link is passed to the frame instead of reloading
+  // On the home page a hash link (/#service-...) scrolls the page without a reload (HomeFrame listens for ga:hash)
   const homeHash = (e, hash) => {
     setOpen(null); setMenu(false);
     if (path !== "/") return;

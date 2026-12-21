@@ -43,8 +43,13 @@ header .logo img,.foot .foot-logo img{display:block;width:auto;height:34px}
 @media(max-width:600px){header{background-image:linear-gradient(rgba(5,11,31,.96) 0,rgba(5,11,31,.92) 72%,transparent)}}
 </style>
 <script>try{if(localStorage.getItem("ga-theme")==="light")document.documentElement.setAttribute("data-ga-theme","light")}catch(e){}</script>
-<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script>
-<style>html.embed #header,html.embed .skip{display:none!important}html.embed .hero.wh .wh-screen{padding-top:96px}html.embed [id]{scroll-margin-top:84px}</style>
+<script>if(/[?&]embed=(1|hero)\b/.test(location.search))document.documentElement.classList.add("embed");if(/[?&]embed=hero\b/.test(location.search))document.documentElement.classList.add("hero-only")</script>
+<style>html.embed #header,html.embed .skip{display:none!important}html.embed .hero.wh .wh-screen{padding-top:96px}html.embed [id]{scroll-margin-top:84px}
+/* ?embed=hero: only the passport hero, as the first screen of the site's home page (components/HomeFrame.jsx); the
+   frame is as tall as the hero, so nothing scrolls in here. --pvh is the site window's height, sent by the frame's owner */
+html.hero-only,html.hero-only body{overflow:hidden}
+html.hero-only body>:not(#main),html.hero-only #main>:not(#track){display:none!important}
+@media(min-width:1024px){html.hero-only .pp-screen{height:var(--pvh,100vh)}}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1150,6 +1155,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const MOBILE = matchMedia("(max-width: 767px)").matches;
 const FINE = matchMedia("(pointer: fine)").matches;
 const D2R = Math.PI / 180;
+const HERO_ONLY = document.documentElement.classList.contains("hero-only");   // ?embed=hero: the other sections are hidden
 
 /* ── smooth-motion helpers, shared by every animation on the page ──
    Chrome lays the page out again whenever script reads a size or the scroll position after a style change, and with a
@@ -1179,6 +1185,7 @@ const setStyle = (el, prop, value) => { const k = "_s" + prop; if (el[k] !== val
 const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 300 }) : setTimeout(r, 16)));
 // start a 3D scene's set-up in a quiet moment a few seconds after the page has loaded, before the visitor reaches it
 const whenQuiet = (fn, wait = 2500) => {
+  if (HERO_ONLY) return;                                 // their sections are hidden: build nothing ahead of time
   const later = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : fn()), wait);
   if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
 };
@@ -1730,13 +1737,13 @@ function carry(withCurrent) {
   }
 }
 $("#magnet").addEventListener("click", () => carry(false));
-$("#tourBook").addEventListener("click", () => { carry(true); goTo($("#consult")); });
+$("#tourBook").addEventListener("click", () => { carry(true); if (HERO_ONLY) parent.postMessage({ ga: "nav", href: "/free-assessment" }, location.origin); else goTo($("#consult")); });
 
 /* ═══════════════════════════ SCROLL: the booklet takes the stage and the pages turn ═══════════════════════════ */
 const pin = $("#ppPin"), pane = $(".pp-screen", hero), tourL = $("#tourL"), tourR = $("#tourR");
 const smooth = k => { k = clamp01(k); return k * k * (3 - 2 * k); };
 function layoutTour() {
-  hero.classList.toggle("tour", !!view && !view.flat && !REDUCED && innerWidth >= 1024);
+  hero.classList.toggle("tour", !!view && !view.flat && !REDUCED && !HERO_ONLY && innerWidth >= 1024);
   relayout(); onTour();                                // the tour changes the hero's height: measure afresh
 }
 // sizes that only change with the layout (the stage moves with `translate`, which leaves them alone)
@@ -2298,6 +2305,7 @@ async function bootHero() {
 }
 /* ═══════════════════════════ DESTINATION FLIP ═══════════════════════════ */
 (() => {
+  if (HERO_ONLY) return;                                 // hidden in the hero-only frame: nothing to size or draw
   // [left half, right half, background, cover colour, landmark drawing] in the order of DEST
   const F = [
     ["U","K","#BFD4FF","#2F5BE0","M38 92V34h24v58 M34 34h32 M40 34 50 8l10 26 M45 46a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M44 62v22 M56 62v22 M24 92h52"],          // clock tower
@@ -4245,6 +4253,27 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     e.preventDefault(); e.stopPropagation();
     parent.postMessage({ ga: "nav", href: h }, location.origin);
   }, true);
+  if (!document.documentElement.classList.contains("hero-only")) return;
+  /* hero only: links to sections of this page go to the site's page instead (#consult is the free assessment page) */
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href^='#']");
+    if (!a || e.defaultPrevented) return;
+    e.preventDefault(); e.stopPropagation();
+    const h = a.getAttribute("href");
+    if (h === "#consult") parent.postMessage({ ga: "nav", href: "/free-assessment" }, location.origin);
+    else if (h !== "#home" && h !== "#main") parent.postMessage({ ga: "hash", hash: h }, location.origin);
+  }, true);
+  /* the site's window height (the hero is one screen of it), and this page's height back to the frame */
+  addEventListener("message", e => {
+    if (e.source !== parent || e.origin !== location.origin || e.data?.ga !== "vh") return;
+    document.documentElement.style.setProperty("--pvh", Math.max(400, +e.data.h || 0) + "px");
+  });
+  const track = document.getElementById("track");
+  let sent = 0;
+  new ResizeObserver(() => {
+    const h = Math.ceil(track.getBoundingClientRect().height);
+    if (h && h !== sent) { sent = h; parent.postMessage({ ga: "height", h }, location.origin); }
+  }).observe(track);
   addEventListener("storage", e => {
     if (e.key !== "ga-theme") return;
     const root = document.documentElement;

@@ -10,7 +10,7 @@ export function PostcardStage({ country, title, sub = "Greetings from", foot = "
       <div className="float" style={{ inset: 0 }}>
         <div className="pass3"><small>GoAbroadly · journey pass</small><div className="route"><b>AMD</b><i /><b>{code}</b></div><small>Ahmedabad to {name}</small></div>
         <div className="card3" style={{ "--ink": ink }}>
-          <LandmarkCanvas lm={lm} ink={ink} />
+          <LandmarkCanvas lm={lm} ink={ink} priority />
           <span className="pc-t">{title || name}</span><span className="pc-s">{sub}</span><span className="pc-f">{foot}</span>
         </div>
         <div className="stamp3" style={{ "--ink": ink }}><span>NEXT STOP<b>{code}</b>GOABROADLY</span></div>

@@ -2,6 +2,8 @@
 // camera fitting and a render loop that only runs while the stage is on screen.
 import * as THREE from "three";
 import { ICON } from "@/lib/site";
+import { maxPixelRatio } from "@/hooks/useSceneMode";
+import { gateStage } from "./stageGate";
 
 export const TAU = Math.PI * 2, D2R = Math.PI / 180;
 export const clamp01 = v => Math.min(1, Math.max(0, v));
@@ -79,26 +81,24 @@ export function fitView(camera, w, h, probes, { elevation = .08, target = new TH
   camera.updateProjectionMatrix();
 }
 
-/** Calls frame(dt) every animation frame while the canvas is on screen and the tab is visible (never when reduced). */
+/** Calls frame(dt) every animation frame while this canvas is the stage most in view and the tab is visible (never when
+ * reduced: then one still frame). Only one stage on a page runs at a time (stageGate.js). */
 export function runLoop(canvas, renderer, frame, reduced) {
-  let running = false, seen = true, last = 0;
+  let running = false, last = 0;
   const tick = now => { const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; frame(dt); };
-  const update = () => {
-    const on = !reduced && seen && !document.hidden;
+  if (reduced) { frame(0); return () => {}; }
+  const release = gateStage(canvas, on => {
     if (on === running) return;
     running = on; last = performance.now(); renderer.setAnimationLoop(on ? tick : null);
-  };
-  const io = new IntersectionObserver(([en]) => { seen = en.isIntersecting; update(); }, { rootMargin: "80px" });
-  io.observe(canvas); document.addEventListener("visibilitychange", update);
-  if (reduced) frame(0); else update();
-  return () => { renderer.setAnimationLoop(null); running = false; io.disconnect(); document.removeEventListener("visibilitychange", update); };
+  });
+  return () => { release(); renderer.setAnimationLoop(null); running = false; };
 }
 
 /** A transparent renderer with sensible defaults, a soft studio environment for reflections, and a disposal list. */
 export async function makeStage(canvas) {
   const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(maxPixelRatio());              // 1.5 at most, 1 on phones and 4-core machines
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(), pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
