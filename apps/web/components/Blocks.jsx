@@ -75,13 +75,15 @@ export function Toc({ items }) {
   return <nav className="toc" aria-label="On this page"><ul>{items.map(([id, t]) => <li key={id}><a href={`#${id}`}>{t}</a></li>)}</ul></nav>;
 }
 
-export function Cta() {
+/** @param {{ art?: import("react").ReactNode }} props  art: a picture under the buttons (the home page's stamped pass) */
+export function Cta({ art } = {}) {
   return (
-    <section className="cta rv" aria-labelledby="h-cta"><div className="ring-deco" aria-hidden="true" />
+    <section className={`cta rv${art ? " has-art" : ""}`} aria-labelledby="h-cta"><div className="ring-deco" aria-hidden="true" />
       <span className="kicker">Begin your journey</span>
       <h2 id="h-cta">Ready to Start Your Global Education Journey?</h2>
       <p>Take the first step toward your dream university. Get a free profile assessment and a personalised roadmap from our expert counsellors.</p>
       <div className="ctas"><Link className="btn btn-p" href="/free-assessment">Get Free Assessment</Link><Link className="btn btn-s" href="/contact">Speak to a Counselor</Link></div>
+      {art}
     </section>
   );
 }

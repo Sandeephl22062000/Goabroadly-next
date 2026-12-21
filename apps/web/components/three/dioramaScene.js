@@ -5,15 +5,17 @@
 // and can be dragged round with a flick. Built on demand by CountryDioramas.jsx.
 import * as THREE from "three";
 import { createKit, LANDMARKS, TALL, disposeTree } from "./landmarks3d";
+import { gateStage } from "./stageGate";
+import { maxPixelRatio } from "@/hooks/useSceneMode";
 
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const easeBack = k => (k <= 0 ? 0 : 1 + 2.70158 * Math.pow(k - 1, 3) + 1.70158 * Math.pow(k - 1, 2));
 const FOV = 30, ELEV = 15 * Math.PI / 180;
 
 /** slots: [{ el: <canvas>, slug, ink, card: <article>, view: the element that takes drags }] */
-export function createDioramas({ slots, reduced, onLost }) {
+export function createDioramas({ slots, host, reduced, onLost }) {
   const isLight = () => document.documentElement.dataset.gaTheme === "light";
-  const DPR = Math.min(devicePixelRatio || 1, 1.5);
+  const DPR = maxPixelRatio();
   const ac = new AbortController(), on = (t, ev, fn, o = {}) => t.addEventListener(ev, fn, { ...o, signal: ac.signal });
 
   const gl = document.createElement("canvas");
@@ -129,18 +131,20 @@ export function createDioramas({ slots, reduced, onLost }) {
   function kick() {
     if (ac.signal.aborted) return;
     if (reduced) { if (!pending) pending = requestAnimationFrame(still); return; }
-    const want = !document.hidden && list.some(it => it.seen);
+    const want = gateOn && list.some(it => it.seen);
     if (want === running) return;
     running = want; last = performance.now();
     renderer.setAnimationLoop(want ? now => { const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; frame(dt); } : null);
   }
-  on(document, "visibilitychange", kick);
+  // one WebGL scene draws at a time on a page: the grid runs while it is the stage most in view (and the tab is visible)
+  let gateOn = false;
+  const release = reduced ? () => {} : gateStage(host, v => { gateOn = v; kick(); });
   on(gl, "webglcontextlost", e => { e.preventDefault(); onLost?.(); });
   daylight();
 
   return {
     dispose() {
-      ac.abort(); ro.disconnect(); io.disconnect(); mo.disconnect(); cancelAnimationFrame(pending);
+      ac.abort(); release(); ro.disconnect(); io.disconnect(); mo.disconnect(); cancelAnimationFrame(pending);
       renderer.setAnimationLoop(null);
       list.forEach(it => it.ctx.clearRect(0, 0, it.el.width, it.el.height));
       disposeTree(scene);

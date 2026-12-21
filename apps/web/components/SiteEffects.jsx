@@ -29,7 +29,7 @@ export default function SiteEffects() {
     if (FINE && !REDUCED) $$("[data-tilt]").forEach(el => {
       on(el, "pointermove", e => {
         const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        el.style.setProperty("--try", (x - 0.5) * 12 + "deg"); el.style.setProperty("--trx", (0.5 - y) * 12 + "deg");
+        el.style.setProperty("--try", (x - 0.5) * 16 + "deg"); el.style.setProperty("--trx", (0.5 - y) * 16 + "deg");   // at most 8°
         el.style.setProperty("--mx", x * 100 + "%"); el.style.setProperty("--my", y * 100 + "%");
       });
       on(el, "pointerleave", () => { el.style.removeProperty("--try"); el.style.removeProperty("--trx"); });

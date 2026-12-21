@@ -1,9 +1,22 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { DRAW, drawLandmark, rosette, seeded } from "@/lib/landmarks";
+import { POSTERS, POSTER_SIZE } from "@/lib/landmark-posters";
 
-// A paper postcard with the destination's landmark line drawing
-export default function LandmarkCanvas({ lm, ink = "#23469E" }) {
+// A paper postcard with the destination's landmark line drawing. Shown as its pre-rendered WebP poster
+// (scripts/landmark-posters.mjs); drawn on a canvas only when that landmark and ink have no poster (an ink or landmark
+// changed in the admin since the posters were made).
+export default function LandmarkCanvas({ lm, ink = "#23469E", alt = "", priority = false }) {
+  const key = `lm-${lm}-${String(ink).replace("#", "").toUpperCase()}`;
+  if (POSTERS.has(key)) {
+    return <Image className="lm-poster" src={`/posters/landmarks/${key}.webp`} alt={alt} width={POSTER_SIZE.width} height={POSTER_SIZE.height}
+      sizes="(max-width: 700px) 92vw, 420px" priority={priority} aria-hidden={alt ? undefined : true} />;
+  }
+  return <DrawnPostcard lm={lm} ink={ink} />;
+}
+
+function DrawnPostcard({ lm, ink }) {
   const ref = useRef();
   useEffect(() => {
     const c = ref.current, r = c.getBoundingClientRect();

@@ -92,7 +92,7 @@ function buildStamp(keep) {
 
 /**
  * items: [{ slug, name, group, icon, tint }]. Callbacks: onCaption({ name, group }) for the card at the front,
- * onHover(index or -1), onTip(x, y) while a card is hovered, onPick(slug), onLost(). Returns { dispose }.
+ * onHover(index or -1), onTip(x, y) while a card is hovered, onPick(slug), onLost(). Returns { focus(i), dispose }.
  */
 export async function createVisaDesk(canvas, { items, reduced = false, onCaption, onHover, onTip, onPick, onLost }) {
   const stage = await makeStage(canvas), { renderer, scene, keep } = stage;
@@ -312,6 +312,12 @@ export async function createVisaDesk(canvas, { items, reduced = false, onCaption
   stopLoop = runLoop(canvas, renderer, frame, reduced);
 
   return {
+    /** Turn the carousel (the shorter way) so card i faces the camera, and keep it there for a while. */
+    focus(i) {
+      const d = ((i - front) % n + n + n / 2) % n - n / 2;   // -n/2 .. n/2 steps from the card at the front
+      setFront(fu + Math.round(d)); hold = time + 6;   // the next automatic turn waits a while
+      if (reduced) frame(0);
+    },
     dispose() {
       stopLoop(); resizer.disconnect(); mo.disconnect();
       removeEventListener("pointermove", onWindowMove);

@@ -3,6 +3,7 @@
 // Built on demand by WorldHero.jsx, which owns the state (`W`: angle, selection, drag, flight, charge) and the clock;
 // this file only draws that state. Every destination it shows is also a card further down the page.
 import * as THREE from "three";
+import { maxPixelRatio } from "@/hooks/useSceneMode";
 import { createKit, LANDMARKS, TALL, disposeTree } from "./landmarks3d";
 
 const D2R = Math.PI / 180;
@@ -20,7 +21,7 @@ export function createWorld({ canvas, hero, stage, screen, items, W, reduced, on
   const ac = new AbortController(), on = (t, ev, fn, o = {}) => t.addEventListener(ev, fn, { ...o, signal: ac.signal });
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));        // a full-screen canvas: 1.5x keeps it smooth on laptop GPUs
+  renderer.setPixelRatio(maxPixelRatio());        // a full-screen canvas: 1.5x at most keeps it smooth on laptop GPUs; 1 on phones
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, .5, 200);

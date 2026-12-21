@@ -3,6 +3,7 @@
   --bg-deep:#050B1F;--bg-2:#0B1736;--primary:#2F6BFF;--accent:#FF8A3D;--glow:#6EE7F9;
   --text:#F5F7FF;--muted:#9AA6C7;--line:rgba(255,255,255,.1);--card:rgba(255,255,255,.045);--edge:rgba(255,255,255,.1);
   --r:16px;--r-lg:24px;--ease:cubic-bezier(.22,1,.36,1);--pad:clamp(16px,4vw,64px);
+  --paper:#EADFC6;--ink:#1E3A8A;--stamp-red:#C62828;
   --head:var(--font-sora,"Sora"),"Sora",system-ui,sans-serif;--body:var(--font-inter,"Inter"),"Inter",system-ui,sans-serif;
   --lift:0 24px 48px -24px rgba(0,0,0,.7);
 }
@@ -126,7 +127,8 @@ a:hover .more::after,.more:hover::after{width:26px}
 :root[data-ga-theme="light"] .p3 .shadow{background:radial-gradient(closest-side,rgba(20,45,115,.35),transparent)}
 /* postcard (countries, study guides) */
 .card3{position:absolute;left:8%;top:14%;width:74%;aspect-ratio:7/5;border-radius:14px;background:#F6EFDF;box-shadow:0 40px 70px -30px rgba(0,0,0,.8),inset 0 0 0 1px rgba(0,0,0,.06);transform:translateZ(40px) rotateZ(-4deg);overflow:hidden;color:#1B2552}
-.card3 canvas{position:absolute;inset:0;width:100%;height:100%}
+.card3 canvas,.card3 .lm-poster{position:absolute;inset:0;width:100%;height:100%}
+.lm-poster{object-fit:cover;object-position:60% 100%}
 .card3 .pc-t{position:absolute;left:6%;top:7%;font:600 clamp(20px,2.6vw,32px)/1 var(--head);letter-spacing:-.03em}
 .card3 .pc-s{position:absolute;left:6%;top:calc(7% + clamp(26px,3.2vw,40px));font:500 12px var(--body);color:var(--ink,#23469E)}
 .card3 .pc-f{position:absolute;left:6%;bottom:6%;font:italic 500 13px var(--head);color:#6A6F85}
@@ -216,6 +218,18 @@ a:hover .more::after,.more:hover::after{width:26px}
 .card .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .card .num{font:600 13px var(--head);color:var(--accent)}
 [data-tilt]{transform:perspective(900px) rotateX(var(--trx,0deg)) rotateY(var(--try,0deg));transition:transform .4s var(--ease),border-color .3s}
+/* a CSS 3D tilt card (tilt from SiteEffects, max 8°): a light sheen follows the pointer and the icon floats above the card */
+.tilt{position:relative;transform-style:preserve-3d;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s var(--ease);
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 65%)}
+.tilt:hover::after{opacity:1}
+.tilt .tilt-ic{transform:translateZ(24px)}
+:root[data-ga-theme="light"] .tilt::after{background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(47,107,255,.12),transparent 65%)}
+@media(hover:none),(prefers-reduced-motion:reduce){.tilt[data-tilt]{transform:none}.tilt::after{display:none}.tilt .tilt-ic{transform:none}}
+/* eyebrow labels */
+.eyebrow{display:block;margin-bottom:10px;color:var(--glow);font:600 12px/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase}
+/* a value the owner still has to supply */
+.todo{display:inline-block;padding:1px 6px;border-radius:6px;border:1px dashed #FF8A3D;background:rgba(255,138,61,.1);color:inherit;font:600 .8em/1.4 var(--body);letter-spacing:.02em}
 a.card{cursor:pointer}
 .card .shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(110,231,249,.1),transparent 40%);opacity:0;transition:opacity .3s}
 .card:hover .shine{opacity:1}
@@ -227,7 +241,7 @@ a.card{cursor:pointer}
 .dcard:hover .dcard-in,.dcard:focus-within .dcard-in,.dcard.flip .dcard-in{transform:rotateY(180deg)}
 .dface{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:var(--r-lg);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);box-shadow:var(--lift)}
 .dface.front{background:#F6EFDF;color:#1B2552}
-.dface.front canvas{position:absolute;inset:0;width:100%;height:100%}
+.dface.front canvas,.dface.front .lm-poster{position:absolute;inset:0;width:100%;height:100%}
 .dface.front .t{position:relative;padding:22px 22px 0;font:600 26px/1.1 var(--head);letter-spacing:-.03em}
 .dface.front .s{position:relative;padding:4px 22px;font-size:13px;color:var(--ink)}
 .dface.front .code{position:absolute;right:16px;top:16px;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2.5px double var(--ink);color:var(--ink);font:700 14px var(--head);rotate:-12deg}
@@ -468,6 +482,14 @@ a.card{cursor:pointer}
 .drop a svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--glow)}
 
 /* Home page: full-screen frame under the shared navbar */
-.home-frame{position:fixed;inset:0;z-index:1;width:100%;height:100%;border:0;background:var(--bg-deep)}
-body.home-frame-on .foot,body.home-frame-on .skip{display:none}
+/* the home page's passport hero (HomeFrame): a frame as tall as the hero, under the fixed navbar */
+.home-hero{position:relative;height:100vh;height:100svh;min-height:640px}
+.home-frame{display:block;width:100%;height:100%;border:0;background:var(--bg-deep)}
 header{z-index:60}
+
+/* ── SceneShell (components/three/SceneShell.tsx): a WebGL stage over its poster ── */
+.shell{position:relative}
+.shell-poster{position:absolute;inset:0;transition:opacity .6s var(--ease),visibility .6s}
+.shell-poster>.p3{height:100%;margin:0}
+.shell.ready>.shell-poster{opacity:0;visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.shell-poster{transition-duration:.15s}}

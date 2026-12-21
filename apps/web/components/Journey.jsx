@@ -7,6 +7,9 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import Icon from "./Icon";
+import StageRail from "./StageRail";
+
+const stageId = name => "stage-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export default function Journey({ stages, noun, stageWord = "Stage", railLabel }) {
   const total = stages.reduce((n, st) => n + st.items.length, 0);
@@ -24,10 +27,11 @@ export default function Journey({ stages, noun, stageWord = "Stage", railLabel }
       </nav>
 
       <div className="jr-sec">
+        <StageRail stages={stages.map(st => ({ id: stageId(st.name), name: st.name }))} />
         <ol className="jr">
           {stages.map((st, i) => (
             <Fragment key={st.name}>
-              <li className="jr-stage">
+              <li className="jr-stage" id={stageId(st.name)}>
                 <div className="sec-head rv">
                   <span className="kicker">{stageWord} {i + 1} of {stages.length}</span>
                   <h2>{st.name}</h2>
@@ -46,7 +50,7 @@ export default function Journey({ stages, noun, stageWord = "Stage", railLabel }
 function Panel({ s, label }) {
   return (
     <li className="jr-item">
-      <article className="sv rv" id={s.slug} style={{ "--tint": s.tint }} aria-labelledby={`t-${s.slug}`}>
+      <article className="sv tilt rv" id={s.slug} style={{ "--tint": s.tint }} aria-labelledby={`t-${s.slug}`} data-tilt>
         <span className="sv-no" aria-hidden="true">{String(s.no).padStart(2, "0")}</span>
 
         <header className="sv-head">
