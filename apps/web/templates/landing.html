@@ -45,11 +45,11 @@ header .logo img,.foot .foot-logo img{display:block;width:auto;height:34px}
 <script>try{if(localStorage.getItem("ga-theme")==="light")document.documentElement.setAttribute("data-ga-theme","light")}catch(e){}</script>
 <script>if(/[?&]embed=(1|hero)\b/.test(location.search))document.documentElement.classList.add("embed");if(/[?&]embed=hero\b/.test(location.search))document.documentElement.classList.add("hero-only")</script>
 <style>html.embed #header,html.embed .skip{display:none!important}html.embed .hero.wh .wh-screen{padding-top:96px}html.embed [id]{scroll-margin-top:84px}
-/* ?embed=hero: only the passport hero (with its scroll tour), as the first part of the site's home page
-   (components/HomeFrame.jsx). The frame is one screen tall and stays on screen while the site's page scrolls past it;
-   the site sets this page's scroll to match, so the visitor never scrolls in here directly */
-html.hero-only{overflow:hidden}html.hero-only body{overflow:clip}   /* clip, not hidden: a hidden body would be a scroll box of its own and the tour's sticky screen would not stick */
-html.hero-only body>:not(#main),html.hero-only #main>:not(#track){display:none!important}</style>
+/* ?embed=hero: only the passport hero, as the first screen of the site's home page (components/HomeFrame.jsx); the
+   frame is as tall as the hero, so nothing scrolls in here. --pvh is the site window's height, sent by the frame's owner */
+html.hero-only,html.hero-only body{overflow:hidden}
+html.hero-only body>:not(#main),html.hero-only #main>:not(#track){display:none!important}
+@media(min-width:1024px){html.hero-only .pp-screen{height:var(--pvh,100vh)}}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1743,7 +1743,7 @@ $("#tourBook").addEventListener("click", () => { carry(true); if (HERO_ONLY) par
 const pin = $("#ppPin"), pane = $(".pp-screen", hero), tourL = $("#tourL"), tourR = $("#tourR");
 const smooth = k => { k = clamp01(k); return k * k * (3 - 2 * k); };
 function layoutTour() {
-  hero.classList.toggle("tour", !!view && !view.flat && !REDUCED && innerWidth >= 1024);
+  hero.classList.toggle("tour", !!view && !view.flat && !REDUCED && !HERO_ONLY && innerWidth >= 1024);
   relayout(); onTour();                                // the tour changes the hero's height: measure afresh
 }
 // sizes that only change with the layout (the stage moves with `translate`, which leaves them alone)
@@ -4263,7 +4263,11 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     if (h === "#consult") parent.postMessage({ ga: "nav", href: "/free-assessment" }, location.origin);
     else if (h !== "#home" && h !== "#main") parent.postMessage({ ga: "hash", hash: h }, location.origin);
   }, true);
-  /* this page's height (the hero plus its scroll tour) back to the frame, which then scrolls this page with its own */
+  /* the site's window height (the hero is one screen of it), and this page's height back to the frame */
+  addEventListener("message", e => {
+    if (e.source !== parent || e.origin !== location.origin || e.data?.ga !== "vh") return;
+    document.documentElement.style.setProperty("--pvh", Math.max(400, +e.data.h || 0) + "px");
+  });
   const track = document.getElementById("track");
   let sent = 0;
   new ResizeObserver(() => {
