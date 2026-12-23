@@ -87,3 +87,31 @@
   /* still wait a moment before covering the page, so quick page changes don't flash it */
   .ga-nav .gl-overlay{animation:gl-in 1ms .3s both!important}
 }
+
+/* ═══ Logo reveal (components/LogoReveal.tsx): first page of a visit only, while <html> has "ga-intro" ═══
+   0–.4 s the wordmark fades in · .3 s the cap drops tilted 12° · .62 s it settles in 280 ms · .7 s a line draws under
+   the wordmark · 1 s the cover slides up for 600 ms. It never waits on anything, and a click or Esc skips it. */
+.intro{display:none}
+.ga-intro .intro{position:fixed;inset:0;z-index:90;display:grid;place-items:center;align-content:center;gap:18px;background:var(--bg-deep);
+  animation:intro-up .6s cubic-bezier(.7,0,.25,1) 1s both;cursor:pointer}
+.ga-intro-skip .intro{animation:intro-fade .2s ease-out both}
+.intro-logo{position:relative;width:clamp(220px,40vw,360px);aspect-ratio:480/106;animation:intro-in .4s ease-out both}
+.intro-word,.intro-cap{position:absolute;inset:0}
+.intro-logo img{position:absolute;inset:0;width:100%;height:100%}
+.intro-l{display:none}
+:root[data-ga-theme="light"] .intro-d{display:none}
+:root[data-ga-theme="light"] .intro-l{display:block}
+/* the cap's box in the logo file: x 53.1–69.6 %, y 0–38.7 % (its tassel's tip stays with the wordmark) */
+.intro-word{clip-path:polygon(0 0,53.1% 0,53.1% 38.7%,69.6% 38.7%,69.6% 0,100% 0,100% 100%,0 100%)}
+.intro-cap{clip-path:inset(0 30.4% 61.3% 53.1%);transform-origin:61% 36%;animation:intro-cap .6s .3s both}
+.intro-line{position:absolute;left:0;right:0;bottom:-12px;height:2px;border-radius:2px;background:var(--glow);box-shadow:0 0 12px var(--glow);
+  transform-origin:0 50%;animation:intro-line .35s .7s cubic-bezier(.2,.7,.2,1) both}
+.intro-skip{margin:28px 0 0;color:var(--muted);font:500 12.5px var(--body);letter-spacing:.06em;opacity:.8}
+@media(hover:none){.intro-skip{display:none}}
+@keyframes intro-in{from{opacity:0}}
+/* drop (53 %), then the 280 ms settle from the 12° tilt to rest */
+@keyframes intro-cap{0%{opacity:0;transform:translateY(-120%) rotate(-12deg)}40%{opacity:1}53%{transform:translateY(0) rotate(12deg);animation-timing-function:cubic-bezier(.3,1.6,.5,1)}100%{transform:none}}
+@keyframes intro-line{from{transform:scaleX(0)}}
+@keyframes intro-up{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes intro-fade{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.ga-intro .intro{display:none}}

@@ -1,5 +1,6 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
+import { useFlipFocus } from "@/hooks/useFlipFocus";
 import Icon from "./Icon";
 
 export type VisaCard = { slug: string; name: string; group: string; tag: string; icon: string; tint: string; elig: string[]; docs: string[] };
@@ -15,6 +16,8 @@ export default function VisaFilter({ groups, items }: { groups: string[]; items:
   const [flipped, setFlipped] = useState<string | null>(null);
   const pick = (g: string) => { setGroup(g); setFlipped(null); dispatchEvent(new CustomEvent("ga:visa-filter", { detail: g })); };
   const shown = items.filter(v => group === "All" || v.group === group);
+  const list = useRef<HTMLUListElement>(null);
+  useFlipFocus(list, shown.findIndex(v => v.slug === flipped));
   return (
     <section className="vf" aria-labelledby="vf-title">
       <div className="vf-in">
@@ -27,20 +30,20 @@ export default function VisaFilter({ groups, items }: { groups: string[]; items:
           </div>
         </div>
         <p className="sr" aria-live="polite">{shown.length} visa types shown</p>
-        <ul className="vf-grid" key={group}>
+        <ul className="vf-grid" key={group} ref={list}>
           {shown.map((v, i) => {
             const on = flipped === v.slug;
             return (
               <li key={v.slug} className={`vc${on ? " flip" : ""}`} style={{ "--tint": v.tint, "--k": i } as CSSProperties}>
                 <div className="vc-in">
-                  <button type="button" className="vc-face vc-front" aria-pressed={on} onClick={() => setFlipped(on ? null : v.slug)} inert={on || undefined}>
+                  <button type="button" className="vc-face vc-front" data-flip="front" aria-pressed={on} onClick={() => setFlipped(on ? null : v.slug)} inert={on || undefined}>
                     <span className="vc-ic"><Icon name={v.icon} /></span>
                     <span className="vc-group">{v.group} visa</span>
                     <span className="vc-name">{v.name}</span>
                     <span className="vc-tag">{v.tag}</span>
                     <span className="vc-turn">Who qualifies and documents <span aria-hidden="true">↻</span></span>
                   </button>
-                  <div className="vc-face vc-back" inert={!on || undefined}>
+                  <div className="vc-face vc-back" data-flip="back" tabIndex={-1} role="region" aria-label={v.name} inert={!on || undefined}>
                     <h3>{v.name}</h3>
                     <h4>Who qualifies</h4>
                     <ul>{v.elig.map(t => <li key={t}>{t}</li>)}</ul>

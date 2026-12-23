@@ -348,6 +348,13 @@ export async function createContactPost(canvas, { items, topics, reduced = false
   };
   document.addEventListener("change", onChange);
 
+  // sent (the inquiry form's "ga:sent", components/Forms.jsx): the flag goes up in 400 ms and stays up, a letter drops
+  // into the open door in 500 ms (the cycle waits at its landing, door open), then the cycle carries on from there, so
+  // the reply envelope comes back out
+  let sentT = -1;
+  const onSent = () => { sentT = 0; cyc = T.land; if (reduced) frame(0); };
+  addEventListener("ga:sent", onSent);
+
   /* ── the animation ── */
   const pos = new THREE.Vector3(), tan = new THREE.Vector3(), tan2 = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), v3 = new THREE.Vector3();
   const m4 = new THREE.Matrix4(), qFly = new THREE.Quaternion(), qRoll = new THREE.Quaternion(), qO = new THREE.Quaternion(), qFace = new THREE.Quaternion(), qSway = new THREE.Quaternion();
@@ -365,7 +372,9 @@ export async function createContactPost(canvas, { items, topics, reduced = false
     intro = Math.min(1, intro + dt / 1.6);
     const ki = 1 - Math.pow(1 - intro, 3);
     const prev = cyc;
-    if (!reduced) {
+    if (sentT >= 0) sentT += dt;
+    const dropping = sentT >= 0 && sentT < .9;
+    if (!reduced && !dropping) {
       cyc += dt;
       if (cyc >= CYCLE) {
         cyc -= CYCLE; rounds++;
@@ -381,7 +390,9 @@ export async function createContactPost(canvas, { items, topics, reduced = false
     box.scale.setScalar(.6 + .4 * easeBack(ki));
     door.rotation.x = doorAngle(cBox);
     flag.rotation.x = -Math.PI / 2 * (1 - (cBox < T.flagDown ? easeBack(span(cBox, T.flagUp, T.flagUp + .5)) : 1 - easeIO(span(cBox, T.flagDown, T.flagDown + .5))));
+    if (sentT >= 0) flag.rotation.x = -Math.PI / 2 * (1 - (reduced ? 1 : easeBack(clamp01(sentT / .4))));
     if (!reduced && prev < T.land && cyc >= T.land) { pop(); ripT = 0; if (mailTile) mailTile.bump = 1; }
+    if (!reduced && sentT - dt < .9 && sentT >= .9) { pop(); ripT = 0; if (mailTile) mailTile.bump = 1; }
 
     // the letter: in, read, fold, fly into the box
     if (c >= 0 && c < T.land) {
@@ -406,6 +417,13 @@ export async function createContactPost(canvas, { items, topics, reduced = false
         if (dt) { hist.unshift(pos.clone()); if (hist.length > TRAIL) hist.pop(); }
       }
     } else letter.visible = false;
+    if (dropping && !reduced && sentT >= .4) {                                     // your letter, dropping into the door
+      const k = clamp01((sentT - .4) / .5), kk = k * k;
+      letter.visible = true; fold(0); letter.material.opacity = 1;
+      letter.position.copy(doorAt).addScaledVector(upY, (1 - kk) * .9 + .05);
+      letter.quaternion.copy(qLetter);
+      letter.scale.set(.55, Math.max(1e-4, .55 * (1 - span(k, .78, 1))), .55);
+    }
     if (dt && !(c >= T.fly && c < T.land) && hist.length) hist.splice(-2, 2);   // the trail runs into the box after it
     const PA = trailGeo.attributes.position, CA = trailGeo.attributes.color;
     for (let k = 0; k < TRAIL; k++) {
@@ -489,6 +507,7 @@ export async function createContactPost(canvas, { items, topics, reduced = false
     dispose() {
       stopLoop(); resizer.disconnect(); mo.disconnect(); clearInterval(clock);
       removeEventListener("pointermove", onWindowMove); document.removeEventListener("change", onChange);
+      removeEventListener("ga:sent", onSent);
       canvas.removeEventListener("pointermove", onMove); canvas.removeEventListener("pointerdown", onDown); canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointerleave", onLeave); canvas.removeEventListener("pointercancel", onCancel); canvas.removeEventListener("webglcontextlost", lost);
       stage.dispose();

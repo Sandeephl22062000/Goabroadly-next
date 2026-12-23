@@ -13,6 +13,8 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // route changes animate with the browser's view transitions (React <ViewTransition> in app/layout.tsx, CSS in globals.css)
+  experimental: { viewTransition: true },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

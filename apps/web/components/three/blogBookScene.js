@@ -108,8 +108,10 @@ function drawNote(word, HEAD) {                                                 
 }
 
 /**
- * items: [{ slug, name, title, cat, stage, excerpt, mins, color, icon, no }]. Callbacks: onCaption({ name, cat }) for the
- * open spread, onHover(index or -1), onTip(x, y) while the book is hovered, onPick(slug), onLost(). Returns { dispose }.
+ * items: [{ slug, name, title, cat, topic, stage, excerpt, mins, color, icon, no }]. Callbacks: onCaption({ name, cat }) for
+ * the open spread, onHover(index or -1), onTip(x, y) while the book is hovered, onPick(slug), onLost(). Returns { dispose }.
+ * A "ga:topic" window event ({ detail: { name } }, from the /blog topic chips) turns the pages to the first guide of that
+ * topic, a quick riffle across the pages between, and keeps the book there for a while.
  */
 export async function createBlogBook(canvas, { items, reduced = false, onCaption, onHover, onTip, onPick, onLost }) {
   const stage = await makeStage(canvas), { renderer, scene, keep } = stage;
@@ -237,7 +239,7 @@ export async function createBlogBook(canvas, { items, reduced = false, onCaption
 
   /* ── turning pages: by itself, or by a sideways drag ── */
   let spread = 0, mode = "read", timer = 0, anim = null;
-  const caption = () => onCaption?.({ name: items[spread].name, cat: items[spread].cat });
+  const caption = () => onCaption?.({ name: items[spread].name, cat: items[spread].topic || items[spread].cat });
   function turn(dir) {                                                          // +1: next guide, -1: previous
     if (mode !== "read") return false;
     if (dir > 0 && spread < N - 1) anim = { page: spread, from: 0, to: 1, t: 0, dur: FLIP, then: spread + 1 };
@@ -246,6 +248,25 @@ export async function createBlogBook(canvas, { items, reduced = false, onCaption
     mode = "turn"; if (reduced) { pages[anim.page].p = anim.to; spread = anim.then; anim = null; mode = "read"; caption(); }
     return true;
   }
+
+  // to guide `to`, turning every page between (forwards or back), one after another
+  function jump(to) {
+    if (to < 0 || to === spread) return;
+    if (anim && mode === "turn") { pages[anim.page].p = anim.to; spread = anim.then; }
+    if (mode === "riffle") { for (let j = 0; j < anim.last; j++) pages[j].p = 0; spread = 0; }
+    const fwd = to > spread, list = [];
+    if (fwd) for (let j = spread; j < to; j++) list.push(j); else for (let j = spread - 1; j >= to; j--) list.push(j);
+    anim = { t: 0, list, to: fwd ? 1 : 0, then: to };
+    mode = "jump"; hold = time + 5;
+    if (reduced || open < 1) { list.forEach(j => { pages[j].p = anim.to; }); spread = to; anim = null; mode = "read"; timer = 0; caption(); if (reduced) frame(0); }
+  }
+  const onTopic = e => {
+    const name = e.detail?.name;
+    if (!name) { hold = time; return; }                                         // "All": carry on turning by itself
+    const i = items.findIndex(p => (p.topic || p.cat) === name);
+    if (i >= 0) jump(i);
+  };
+  addEventListener("ga:topic", onTopic);
 
   /* ── pointer: hover, click, drag, lean ── */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), lean = new THREE.Vector2();
@@ -293,6 +314,13 @@ export async function createBlogBook(canvas, { items, reduced = false, onCaption
         anim.t += dt; const k = easeIO(clamp01(anim.t / anim.dur));
         pages[anim.page].p = anim.from + (anim.to - anim.from) * k;
         if (k >= 1) { spread = anim.then; anim = null; mode = "read"; timer = 0; caption(); }
+      } else if (mode === "jump") {
+        anim.t += dt; let done = true;
+        anim.list.forEach((j, n) => {
+          const k = easeIO(clamp01((anim.t - n * .12) / .6));
+          pages[j].p = anim.to ? k : 1 - k; if (k < 1) done = false;
+        });
+        if (done) { spread = anim.then; anim = null; mode = "read"; timer = 0; caption(); }
       } else if (mode === "riffle") {
         anim.t += dt; let done = true;
         for (let j = anim.last - 1; j >= 0; j--) {
@@ -359,7 +387,7 @@ export async function createBlogBook(canvas, { items, reduced = false, onCaption
   return {
     dispose() {
       stopLoop(); resizer.disconnect(); mo.disconnect();
-      removeEventListener("pointermove", onWindowMove);
+      removeEventListener("pointermove", onWindowMove); removeEventListener("ga:topic", onTopic);
       canvas.removeEventListener("pointermove", onMove); canvas.removeEventListener("pointerdown", onDown); canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointerleave", onLeave); canvas.removeEventListener("pointercancel", onCancel); canvas.removeEventListener("webglcontextlost", lost);
       stage.dispose();

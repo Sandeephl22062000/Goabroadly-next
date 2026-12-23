@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/client/track";
 
 /**
  * How much 3D a device gets. Every WebGL scene supports all three:
@@ -55,7 +56,11 @@ export function useSceneMode(): SceneMode | null {
   const [mode, setMode] = useState<SceneMode | null>(null);
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setMode(detectSceneMode());
+    const update = () => {
+      const m = detectSceneMode();
+      setMode(m);
+      trackEvent("scene_mode", { mode: m, path: location.pathname }, `scene_mode:${location.pathname}`);
+    };
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);

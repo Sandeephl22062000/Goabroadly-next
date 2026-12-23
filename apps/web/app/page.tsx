@@ -7,6 +7,7 @@ import EligibilityChecker from "@/components/EligibilityChecker";
 import ReviewWall, { GoogleBadge } from "@/components/ReviewWall";
 import FaqAccordion from "@/components/FaqAccordion";
 import StampPass from "@/components/StampPass";
+import WhatsAppButton from "@/components/home/WhatsAppButton";
 import { Cta } from "@/components/Blocks";
 import { Destinations, HomeSection, PartnerLogos, ProofStats, ServiceTiles } from "@/components/home/HomeSections";
 import { getServices } from "@/lib/data/services";
@@ -67,6 +68,7 @@ export default async function Home() {
       )}
 
       <Cta art={<StampPass />} />
+      <WhatsAppButton />
     </div>
   );
 }

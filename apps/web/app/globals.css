@@ -1,6 +1,6 @@
 /* ═══ GoAbroadly: shared styles for every page except the landing page ═══ */
 :root{
-  --bg-deep:#050B1F;--bg-2:#0B1736;--primary:#2F6BFF;--accent:#FF8A3D;--glow:#6EE7F9;
+  --bg-deep:#050B1F;--bg-2:#0B1736;--primary:#2B66F7;--accent:#FF8A3D;--glow:#6EE7F9;
   --text:#F5F7FF;--muted:#9AA6C7;--line:rgba(255,255,255,.1);--card:rgba(255,255,255,.045);--edge:rgba(255,255,255,.1);
   --r:16px;--r-lg:24px;--ease:cubic-bezier(.22,1,.36,1);--pad:clamp(16px,4vw,64px);
   --paper:#EADFC6;--ink:#1E3A8A;--stamp-red:#C62828;
@@ -115,8 +115,13 @@ a:hover .more::after,.more:hover::after{width:26px}
 .facts li{padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13.5px;color:var(--muted)}
 .facts b{display:block;color:var(--text);font:600 18px/1.2 var(--head)}
 :root[data-ga-theme="light"] .facts li{border-color:var(--edge);box-shadow:0 8px 18px -14px rgba(20,45,115,.5)}
-.word{opacity:0;translate:0 .4em;display:inline-block;transition:opacity .7s var(--ease),translate .7s var(--ease)}
-.in .word{opacity:1;translate:none}
+/* the hero title's words rise in from the first paint: pure CSS, so the largest text isn't held back until the
+   scripts have loaded (it used to wait for SiteEffects to add .in, which pushed LCP past 3 s on a phone). They start
+   faint rather than invisible: Chrome only counts text as painted once its opacity is above 0, so a fade from 0 makes
+   the page's largest element "appear" late. */
+.word{display:inline-block}
+@media(prefers-reduced-motion:no-preference){.word{animation:word-in .6s var(--ease) both}}
+@keyframes word-in{from{opacity:.15;translate:0 .4em}}
 
 /* ── 3D stage in the hero ── */
 .p3{position:relative;height:min(520px,70vw);perspective:1300px;touch-action:pan-y}
@@ -249,11 +254,13 @@ a.card{cursor:pointer}
 .dface.back h3{font:600 22px var(--head)}
 .dface.back p{color:#D3D9EE;font-size:15px}
 .dface.back .btn{margin-top:auto;height:46px;align-self:flex-start}
+/* the back is navy in both themes: keep its secondary button light-on-dark (white on white before) */
+:root[data-ga-theme="light"] .dface.back .btn-s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.35);color:#F5F7FF}
 @media(hover:none){.dcard:hover .dcard-in{transform:none}.dcard.flip .dcard-in{transform:rotateY(180deg)}}
 
 /* filters */
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
-.filters button{height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:500;transition:background .25s,color .25s}
+.filters button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:500;transition:background .25s,color .25s}
 :root[data-ga-theme="light"] .filters button{border-color:var(--edge)}
 .filters button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
 .hide{display:none!important}
@@ -423,7 +430,12 @@ a.card{cursor:pointer}
 .article ol{display:grid;gap:12px;padding:0;list-style:none;counter-reset:t}
 .article ol li{display:flex;gap:16px;align-items:center;padding:16px 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);font-size:17.5px;counter-increment:t}
 .article ol li::before{content:counter(t);display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#1A0A00;font:600 15px var(--head)}
-.readbar{position:fixed;left:0;top:0;z-index:60;height:3px;width:100%;transform-origin:left;scale:var(--read,0) 1;background:linear-gradient(90deg,var(--glow),var(--accent))}
+.readbar{position:fixed;left:0;top:0;z-index:60;width:100%;height:3px;pointer-events:none}
+.readbar-fill{position:absolute;inset:0;transform-origin:left;scale:var(--read,0) 1;background:var(--accent)}
+.readbar-plane{position:absolute;left:0;top:-4px;fill:var(--accent);rotate:90deg;translate:calc(var(--read,0) * (100vw - 24px)) 0;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));opacity:calc(var(--read,0) * 40);transition:opacity .2s}
+:root[data-ga-theme="light"] .readbar-fill{background:#C2560F}
+:root[data-ga-theme="light"] .readbar-plane{fill:#C2560F}
 
 /* legal */
 .legal-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;align-items:start}
@@ -491,5 +503,28 @@ header{z-index:60}
 .shell{position:relative}
 .shell-poster{position:absolute;inset:0;transition:opacity .6s var(--ease),visibility .6s}
 .shell-poster>.p3{height:100%;margin:0}
+/* the journey globe's canvas (components/three/JourneyGlobe.tsx: home, /study-abroad, /about) fills its shell */
+.hj-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .shell.ready>.shell-poster{opacity:0;visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.shell-poster{transition-duration:.15s}}
+
+/* ═══ Page transitions (350 ms): React <ViewTransition name="ga-page"> around each page (app/layout.tsx) with
+   experimental.viewTransition, so Next.js route changes run as browser view transitions. The old page fades out and
+   lifts 12 px, a navy panel with a thin orange edge sweeps across in 250 ms (the .vt-wipe layer), the new page fades in.
+   The header keeps its own layer above the sweep. Browsers without view transitions change pages as before. ═══ */
+.vt-wipe{position:fixed;inset:0;z-index:45;pointer-events:none;view-transition-name:ga-wipe}
+body>header{view-transition-name:ga-header}
+::view-transition-old(ga-page){animation:vt-out .15s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(ga-page){animation:vt-in .2s .15s cubic-bezier(0,0,.2,1) both}
+::view-transition-group(ga-page){animation-duration:.35s}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-old(ga-wipe),::view-transition-new(ga-wipe){display:none}
+::view-transition-group(ga-wipe){animation:vt-wipe .25s .05s cubic-bezier(.65,0,.35,1) both;
+  background:linear-gradient(90deg,#0B1736 0 calc(100% - 3px),var(--accent) calc(100% - 3px))}
+@keyframes vt-out{to{opacity:0;transform:translateY(-12px)}}
+@keyframes vt-in{from{opacity:0}}
+@keyframes vt-wipe{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  ::view-transition-group(ga-wipe){display:none}
+}

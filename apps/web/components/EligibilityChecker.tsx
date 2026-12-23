@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useId, useState, type CSSProperties, type FormEvent } from "react";
 import { IELTS_BANDS, OFFER, QUALIFICATIONS, checkEligibility, type Answers, type Result } from "@/data/eligibility";
+import { trackEvent } from "@/lib/client/track";
 
 /**
  * The home page's eligibility checker (the live site's three questions). Works entirely in the browser with the rule
@@ -22,7 +23,9 @@ export default function EligibilityChecker() {
     if (!ielts) return setError("Please select your IELTS band.");
     if (!offer) return setError("Please indicate if you have a university offer.");
     setError("");
-    setResult(checkEligibility({ qualification, ielts, offer } as Answers));
+    const r = checkEligibility({ qualification, ielts, offer } as Answers);
+    setResult(r);
+    trackEvent("eligibility_submit", { score: Math.round(r.score * 100) });
     setRun(r => r + 1);
   };
 

@@ -111,3 +111,8 @@
 .help ul a:hover,.help ul a:focus-visible{border-color:var(--c);translate:0 -2px}
 .help ul a span{color:var(--accent)}
 :root[data-ga-theme="light"] .help ul a span{color:#B44A08}
+
+/* topic chips: the grid fades out, the cards change, it fades back in (components/FilterBar.jsx, 150 + 150 ms) */
+.blog-grid{transition:opacity .15s var(--ease)}
+.blog-grid.fading{opacity:0}
+@media(prefers-reduced-motion:reduce){.blog-grid{transition:none}}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Plane } from "./Icon";
 import { HONEYPOT_FIELD } from "@ga/shared/constants";
 import { mailHref, telHref } from "@ga/shared/contact";
+import { trackEvent } from "@/lib/client/track";
 
 // Both forms post to the site's API (app/api/contact, app/api/consultation), which checks the fields again, saves the
 // request for the admin (Enquiries, Consultation bookings) and answers { ok } or { error }. Their choices come from the
@@ -46,6 +47,13 @@ const Note = ({ note }) => <p className={`form-note${note.error ? " error" : ""}
 export function ContactForm({ countries, services, contact }) {
   const [done, setDone, ref] = useDone();
   const [note, to] = useNote("We reply to every inquiry within 24 hours.");
+  // the success moment: the hero's post box raises its flag and takes the letter (contactPostScene.js "ga:sent"),
+  // and the mailbox here does the same; the submit itself is unchanged
+  useEffect(() => {
+    if (!done) return;
+    dispatchEvent(new Event("ga:sent"));
+    trackEvent("contact_submit");
+  }, [done]);
   const submit = async e => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -60,8 +68,9 @@ export function ContactForm({ countries, services, contact }) {
   };
   if (done) return (
     <div className="form-done on" role="status" tabIndex={-1} ref={ref}>
-      <div className="env3" aria-hidden="true"><i className="b" /><i className="l" /><i className="f" /><i className="s">GA</i><span className="p"><Plane /></span></div>
+      <div className="mbox" aria-hidden="true"><i className="mb-post" /><i className="mb-body"><i className="mb-slot" /><i className="mb-name">GoAbroadly</i></i><i className="mb-letter" /><i className="mb-flag" /></div>
       <h3>Inquiry sent</h3>
+      <p className="reply24">We reply within 24 hours</p>
       <p style={{ color: "var(--muted)" }}>Thank you! We reply to every inquiry within 24 hours. To reach our team now, call <a href={telHref(contact.phone)}>{contact.phone}</a> or email <a href={mailHref(contact.email)}>{contact.email}</a>.</p>
       <div className="ctas" style={{ marginTop: 16 }}><button className="btn btn-s" type="button" onClick={() => setDone(false)}>Send another inquiry</button></div>
     </div>
@@ -90,6 +99,13 @@ export function AssessmentForm({ times }) {
   const [note, to] = useNote("A senior study abroad advisor will connect with you.");
   useEffect(() => { const t = new Date(); t.setDate(t.getDate() + 1); setMin(t.toISOString().slice(0, 10)); }, []);
   const on = k => e => setV(s => ({ ...s, [k]: e.target.value }));
+  // the success moment: the hero's pass prints with your date and time, its board row says CONFIRMED and the stamp
+  // lands (checkInScene.js "ga:booked"); the pass beside the form does the same (data-done). The submit is unchanged.
+  useEffect(() => {
+    if (!done) return;
+    dispatchEvent(new CustomEvent("ga:booked", { detail: { name: sent.name, date: v.date, time: v.time } }));
+    trackEvent("free_assessment_submit");
+  }, [done, sent.name, v.date, v.time]);
   const date = v.date ? new Date(v.date + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
   const submit = async e => {
     e.preventDefault();
@@ -139,6 +155,8 @@ export function AssessmentForm({ times }) {
           </div>
           <div className="stub">GOABROADLY</div>
           <span className="pstamp">FREE<small>Consultation</small></span>
+          <i className="bp-slot" />
+          <span className="bp-conf">Confirmed</span>
         </div>
       </div>
     </div>

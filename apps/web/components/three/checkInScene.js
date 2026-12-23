@@ -196,17 +196,24 @@ export async function createCheckIn(canvas, { items, dests, slots, reduced = fal
   const PASS_Y = .8;
   const passG = new THREE.Group(); passG.position.set(0, PASS_Y, .7); passG.rotation.set(-.34, -.08, .02); passG.scale.setScalar(1.22); rig.add(passG);
   const passC = canvas2d(1024, 436), passTex = texture(passC, keep);
-  add(passG, keep(roundedBox(PASS_W, PASS_H, .014, .05)), std({ color: 0xF1EADB, roughness: .8 }), 0, 0, -.008);
-  add(passG, keep(roundedRect(PASS_W, PASS_H, .05)), std({ map: passTex, roughness: .7 }), 0, 0, .002);
+  // the paper itself (with its stamp mark) is a group of its own, so it can print out of the slot when you book; while
+  // it prints, a clipping plane along the slot hides the part still inside the printer
+  const paper = new THREE.Group(); passG.add(paper);
+  const clipLocal = new THREE.Plane(new THREE.Vector3(0, -1, 0), PASS_H / 2 + .004), clip = new THREE.Plane();
+  const clipped = o => ({ ...o, clippingPlanes: [clip] });
+  add(paper, keep(roundedBox(PASS_W, PASS_H, .014, .05)), std(clipped({ color: 0xF1EADB, roughness: .8 })), 0, 0, -.008);
+  add(paper, keep(roundedRect(PASS_W, PASS_H, .05)), std(clipped({ map: passTex, roughness: .7 })), 0, 0, .002);
+  const slot = add(passG, keep(roundedBox(PASS_W * 1.08, .055, .07, .025)), keep(new THREE.MeshPhysicalMaterial({ color: 0x0E1A40, roughness: .4, metalness: .4, clearcoat: .6 })), 0, PASS_H / 2 + .012, .01);
+  slot.visible = false;
   const MARK = new THREE.Vector3(.231, -.164, .005);                             // over the empty space right of the time
-  const mark = add(passG, keep(new THREE.PlaneGeometry(.36, .36)), basic({ map: texture(drawStampMark(HEAD, BODY), keep), transparent: true, depthWrite: false, opacity: 0 }), MARK.x, MARK.y, MARK.z);
+  const mark = add(paper, keep(new THREE.PlaneGeometry(.36, .36)), basic(clipped({ map: texture(drawStampMark(HEAD, BODY), keep), transparent: true, depthWrite: false, opacity: 0 })), MARK.x, MARK.y, MARK.z);
   hitBox(passG, 0, PASS_W, PASS_H, .1, 0, 0, 0);
   const stamp = new THREE.Group(); stamp.rotation.x = Math.PI / 2; passG.add(stamp);   // its axis is the pass's normal
   add(stamp, keep(new THREE.CylinderGeometry(.12, .12, .045, 40)), std({ color: 0xB0301A, roughness: .7 }), 0, .022);
   add(stamp, keep(roundedBox(.26, .26, .07, .03)), keep(new THREE.MeshPhysicalMaterial({ color: 0x2456D6, roughness: .35, clearcoat: .8 })), 0, .08).rotation.x = Math.PI / 2;
   add(stamp, keep(new THREE.CylinderGeometry(.03, .04, .2, 20)), navy, 0, .21);
   add(stamp, keep(new THREE.SphereGeometry(.065, 24, 16)), orange, 0, .34);
-  const inkRing = add(passG, keep(new THREE.RingGeometry(.9, 1, 48)), basic({ color: 0xFF8A3D, transparent: true, depthWrite: false, opacity: 0 }), MARK.x, MARK.y, .007);
+  const inkRing = add(paper, keep(new THREE.RingGeometry(.9, 1, 48)), basic({ color: 0xFF8A3D, transparent: true, depthWrite: false, opacity: 0 }), MARK.x, MARK.y, .007);
 
   /* ── the desk calendar ── */
   const cal = new THREE.Group(); cal.position.set(-1.62, 0, .3); cal.rotation.y = .38; rig.add(cal);
@@ -298,6 +305,7 @@ export async function createCheckIn(canvas, { items, dests, slots, reduced = fal
     if (e && !e.target.closest?.("#book")) return;
     if (!f) return;
     const val = n => f.elements.namedItem(n)?.value || "";
+    if (e && booked >= 0) unbook();                                                 // "Book another": the desk starts over
     const was = { ...form };
     form.name = val("name").trim(); form.date = val("date"); form.time = val("time");
     if (form.name !== was.name) redrawPass();
@@ -310,6 +318,27 @@ export async function createCheckIn(canvas, { items, dests, slots, reduced = fal
     if (reduced && pal) frame(0);                                                 // (not before the first applyTheme)
   }
   document.addEventListener("input", readForm); document.addEventListener("change", readForm);
+
+  /* ── booked (the form's "ga:booked", components/Forms.jsx): the pass prints out of the slot with your date and time
+     (700 ms), the stamp swings over and thumps down (280 ms), the board's top row turns CONFIRMED in green and flashes,
+     and the board stops moving on. Without motion it shows that final state at once. ── */
+  let booked = -1, confirmedTex = null, openTex = null;
+  function onBooked(e) {
+    const d = e.detail || {};
+    form.name = String(d.name || form.name).trim(); form.date = d.date || form.date; form.time = d.time || form.time;
+    redrawPass();
+    confirmedTex ||= texture(drawStatus("CONFIRMED", "#34D399", "#04241A", BODY), keep);
+    openTex ||= statuses[0].material.map;
+    statuses[0].material.map = confirmedTex; statuses[0].material.needsUpdate = true;
+    booked = 0; stamped = false; slot.visible = true;
+    cyc = reduced ? 3.4 : .85;                     // the stamp swings over while the pass prints, then presses at .7 s
+    if (reduced) { stamped = true; paper.position.y = 0; frame(0); }
+  }
+  function unbook() {
+    booked = -1; slot.visible = false; paper.position.y = 0; renderer.localClippingEnabled = false;
+    if (openTex) { statuses[0].material.map = openTex; statuses[0].material.needsUpdate = true; }
+  }
+  addEventListener("ga:booked", onBooked);
 
   /* ── light or dark ── */
   let pal;
@@ -368,18 +397,31 @@ export async function createCheckIn(canvas, { items, dests, slots, reduced = fal
     intro = Math.min(1, intro + dt / 1.6);
     const ki = 1 - Math.pow(1 - intro, 3);
     const prev = cyc;
-    if (!reduced) { cyc += dt; if (cyc >= CYCLE) { cyc -= CYCLE; next(); } }
+    if (!reduced) {
+      cyc += dt;
+      if (booked >= 0) cyc = Math.min(cyc, 3.4);                                   // booked: the board holds still
+      else if (cyc >= CYCLE) { cyc -= CYCLE; next(); }
+    }
+    if (booked >= 0 && !reduced) {
+      booked += dt;
+      const kp = 1 - Math.pow(1 - clamp01(booked / .7), 3);                       // the pass prints out of the slot
+      paper.position.y = PASS_H * (1 - kp);
+      renderer.localClippingEnabled = booked < .75;
+      passG.updateMatrixWorld(true); clip.copy(clipLocal).applyMatrix4(passG.matrixWorld);
+    }
     const c = cyc;
     stepCells(reduced ? 0 : dt);
 
     // the board settles in; the top row's status blinks
     board.scale.setScalar(.85 + .15 * easeBack(ki));
-    statuses[0].material.opacity = reduced ? 1 : .55 + .45 * (Math.sin(time * 5) > -.3 ? 1 : 0);
+    statuses[0].material.opacity = reduced ? 1
+      : booked >= 0 ? (booked < .9 || booked > 2.4 ? 1 : Math.sin((booked - .9) * 16) > 0 ? 1 : .3)
+      : .55 + .45 * (Math.sin(time * 5) > -.3 ? 1 : 0);
 
     // the pass: the old stamp fades as the route changes, then a fresh one lands
     if (!reduced && prev < .75 && c >= .75) { redrawPass(); stamped = false; }
-    // the stamp waits off to the side, swings over the mark, presses (1.85 s) and lifts away
-    const kDown = reduced ? 0 : span(c, 1.55, 1.85), kUp = reduced ? 0 : span(c, 2.0, 2.6);
+    // the stamp waits off to the side, swings over the mark, thumps down in 280 ms (at 1.85 s) and lifts away
+    const kDown = reduced ? 0 : span(c, 1.57, 1.85), kUp = reduced ? 0 : span(c, 2.0, 2.6);
     const press = kDown * kDown * (1 - easeIO(kUp));
     if (!reduced && prev < 1.85 && c >= 1.85) { stamped = true; ripT = 0; }
     const since = c - 1.85;
@@ -460,6 +502,7 @@ export async function createCheckIn(canvas, { items, dests, slots, reduced = fal
       stopLoop(); resizer.disconnect(); mo.disconnect();
       removeEventListener("pointermove", onWindowMove);
       document.removeEventListener("input", readForm); document.removeEventListener("change", readForm);
+      removeEventListener("ga:booked", onBooked);
       canvas.removeEventListener("pointermove", onMove); canvas.removeEventListener("pointerup", onUp); canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("webglcontextlost", lost);
       stage.dispose();

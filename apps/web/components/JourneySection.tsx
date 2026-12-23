@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { useSceneMode } from "@/hooks/useSceneMode";
 import SceneShell from "./three/SceneShell";
 import type { JourneyHandle } from "./three/JourneyGlobe";
+import { trackEvent } from "@/lib/client/track";
 
 const JourneyGlobe = dynamic(() => import("./three/JourneyGlobe"), { ssr: false });
 
@@ -39,12 +40,27 @@ export default function JourneySection({ steps, final, map }: Props) {
           copy.current?.style.setProperty("--p", state.p.toFixed(3));
           const s = Math.min(steps.length - 1, Math.floor(state.p * steps.length));
           setStep(prev => (prev === s ? prev : s));
+          trackEvent("journey_step_view", { step: s + 1, mode: "pinned" }, `journey_step_${s}`);
         },
       });
       kill = () => { tween.scrollTrigger?.kill(true); tween.kill(); };
     });
     return () => { alive = false; kill(); };
   }, [pinned, steps.length]);
+
+  // the list version (lite and static modes): each step counts once, when it scrolls into view
+  useEffect(() => {
+    if (pinned || !sec.current) return;
+    const items = [...sec.current.querySelectorAll<HTMLElement>(".hj-steps > li")];
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const i = items.indexOf(e.target as HTMLElement);
+      io.unobserve(e.target);
+      trackEvent("journey_step_view", { step: i + 1, mode: "list" }, `journey_step_${i}`);
+    }), { threshold: .6 });
+    items.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, [pinned]);
 
   const onScene = (s: JourneyHandle | null) => { scene.current = s; s?.setProgress(progress.current); };
 

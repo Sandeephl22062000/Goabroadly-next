@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Loader from "./Loader";
+import { trackClicks } from "./Analytics";
 
 // The home page's passport hero (templates/landing.html at /landing.html?embed=hero: only its hero, nothing scrolls in
 // the frame) as the first screen of the page, under the shared navbar; the React sections follow it (app/page.tsx).
@@ -63,7 +64,11 @@ export default function HomeFrame() {
   return (
     <div className="home-hero" style={height ? { height } : undefined}>
       {src && <iframe ref={ref} className="home-frame" src={src} title="GoAbroadly home: your journey passport"
-        onLoad={() => { setLoaded(true); sendVh.current(true); }} />}
+        onLoad={() => {
+          setLoaded(true); sendVh.current(true);
+          // the hero's buttons are in the frame (same origin): count their clicks as the page's own
+          try { ref.current?.contentDocument?.addEventListener("click", e => trackClicks(e, "/"), true); } catch { /* not reachable */ }
+        }} />}
       <Loader full done={loaded} />
     </div>
   );

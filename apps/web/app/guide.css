@@ -1,0 +1,77 @@
+/* ═══ The country page (/countries/[slug]) and the study guide (/study-abroad/[slug]): the blocks they share,
+   components/guide/GuideExtras.tsx and VisaTimeline.tsx. Final states are the defaults; motion only adds the way in. ═══ */
+
+/* ── the link block between the two pages ── */
+.gx-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.gx-card{display:grid;gap:4px;padding:18px 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);color:var(--text)}
+.gx-card small{color:var(--glow);font:600 11.5px var(--body);letter-spacing:.12em;text-transform:uppercase}
+.gx-card b{font:600 19px var(--head)}
+.gx-card span{color:var(--muted);font-size:14.5px}
+a.gx-card{transition:border-color .2s var(--ease),transform .2s var(--ease)}
+a.gx-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+a.gx-card b{color:var(--accent)}
+.gx-card.here{border-style:dashed;background:transparent}
+:root[data-ga-theme="light"] .gx-card{border-color:var(--edge)}
+:root[data-ga-theme="light"] a.gx-card b{color:#9C3C03}
+.gx-h{margin:40px 0 18px;font:600 22px var(--head)}
+
+/* ── the university logo wall: grey until pointed at, then colour and a slight lift ── */
+.uw{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin:0 0 24px;padding:0}
+.uw-tile{display:grid;justify-items:center;align-content:start;gap:8px;padding:18px 12px 14px;border-radius:var(--r);border:1px solid var(--line);
+  background:var(--card);text-align:center;filter:grayscale(1);opacity:.85;transition:filter .25s,opacity .25s,transform .25s var(--ease),box-shadow .25s}
+.uw-tile:hover,.uw-tile:focus-within{filter:none;opacity:1;transform:translateY(-4px);box-shadow:0 18px 30px -18px rgba(0,0,0,.6)}
+.uw-logo{display:grid;place-items:center;width:64px;height:64px;border-radius:16px;color:#fff;font:700 18px var(--head);letter-spacing:.02em;
+  background:linear-gradient(150deg,var(--ink,#2F6BFF),color-mix(in srgb,var(--ink,#2F6BFF) 55%,#000))}
+.uw-name{font:600 14px/1.35 var(--head)}
+.uw-todo{font-size:10px}
+:root[data-ga-theme="light"] .uw-tile{border-color:var(--edge)}
+@media(hover:none){.uw-tile{filter:none;opacity:1}}
+
+/* ── the visa timeline: five stamps on a line ── */
+.vt{position:relative;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0;padding:0}
+.vt-line{position:absolute;left:10%;right:10%;top:34px;height:2px;background:var(--line)}
+.vt-fill{position:absolute;inset:0;background:linear-gradient(90deg,var(--accent),var(--glow));transform-origin:0 50%}
+.vt li{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}
+.vt-stamp{position:relative;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;border:3px double var(--accent);
+  background:var(--bg-deep);color:var(--accent);font:700 22px var(--head);rotate:-6deg;box-shadow:0 0 0 6px var(--bg-deep)}
+.vt li:nth-child(odd) .vt-stamp{rotate:5deg}
+.vt li:last-child .vt-stamp{border-color:#34D399;color:#34D399}
+.vt h3{margin-top:6px;font:600 17px var(--head)}
+.vt-time{margin:0;color:var(--glow);font:600 13px var(--body)}
+.vt p:not(.vt-time){margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+:root[data-ga-theme="light"] .vt-stamp{border-color:#B4500F;color:#B4500F}
+:root[data-ga-theme="light"] .vt li:last-child .vt-stamp{border-color:#0F6B57;color:#0F6B57}
+@media(max-width:860px){
+  .vt{grid-template-columns:minmax(0,1fr);gap:18px}
+  .vt-line{left:33px;right:auto;top:20px;bottom:20px;width:2px;height:auto}
+  .vt-fill{transform-origin:50% 0}
+  .vt li{grid-template-columns:68px minmax(0,1fr);justify-items:start;text-align:left;column-gap:16px}
+  .vt-stamp{grid-row:span 3}
+  .vt h3{margin-top:0}
+}
+
+/* ── the cost breakdown: 3D bars that grow once when the card scrolls into view ── */
+.cost{margin:0;padding:24px;border-radius:var(--r-lg,20px);border:1px solid var(--line);background:var(--card)}
+.cost figcaption{display:grid;gap:4px;margin-bottom:18px}
+.cost figcaption b{font:600 20px var(--head)}
+.cost figcaption span{color:var(--muted);font-size:14px}
+.cost figcaption a{color:var(--accent);font-weight:600}
+.cost-bars{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0;padding:0;align-items:end}
+.cost-bars li{display:grid;justify-items:center;gap:6px;text-align:center}
+.cost-col{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:170px;perspective:500px}
+.cost-bar{position:relative;display:block;width:46%;height:calc(var(--h) * 100%);min-height:4px;border-radius:4px 4px 0 0;transform-origin:50% 100%;
+  background:linear-gradient(90deg,#FF8A3D,#E2631B);transform:rotateY(-18deg);transform-style:preserve-3d;box-shadow:0 10px 20px -10px rgba(255,138,61,.7)}
+.cost-bar::before{content:"";position:absolute;top:0;right:-10px;bottom:0;width:10px;background:#A8420C;transform-origin:0 50%;transform:skewY(-40deg);border-radius:0 3px 0 0}
+.cost-bar::after{content:"";position:absolute;left:0;right:-10px;top:-8px;height:8px;background:#FFB27A;transform-origin:0 100%;transform:skewX(-50deg);border-radius:3px 3px 0 0}
+.cost-bars li.none .cost-bar{height:30%;background:none;border:2px dashed var(--line);box-shadow:none}
+.cost-bars li.none .cost-bar::before,.cost-bars li.none .cost-bar::after{display:none}
+.cost-bars b{font:600 14.5px var(--head)}
+.cost-fig{color:var(--muted);font-size:13px;line-height:1.4}
+:root[data-ga-theme="light"] .cost{border-color:var(--edge);box-shadow:var(--lift)}
+:root[data-ga-theme="light"] .cost figcaption a{color:#9C3C03}
+@media(prefers-reduced-motion:no-preference){
+  .cost.rv:not(.shown) .cost-bar{transform:rotateY(-18deg) scaleY(0)}
+  .cost.rv.shown .cost-bar{animation:cost-grow .8s cubic-bezier(.2,.8,.2,1) calc(var(--i) * .1s + .2s) backwards}
+  @keyframes cost-grow{from{transform:rotateY(-18deg) scaleY(0)}}
+}
+@media(max-width:560px){.cost-bars{grid-template-columns:repeat(2,minmax(0,1fr))}.cost-col{height:120px}.gx-links{grid-template-columns:minmax(0,1fr)}}

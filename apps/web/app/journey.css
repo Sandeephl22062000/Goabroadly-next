@@ -22,13 +22,15 @@
 @keyframes svc-shimmer{to{background-position:-240% 0}}
 
 @media(prefers-reduced-motion:no-preference){
-  .svc .ph .crumbs,.svc .ph .kicker,.svc .ph .lead,.svc .ph .ctas,.svc .ph .facts li{opacity:0;translate:0 22px}
-  .svc .ph.in .crumbs,.svc .ph.in .kicker,.svc .ph.in .lead,.svc .ph.in .ctas,.svc .ph.in .facts li{opacity:1;translate:none;
-    transition:opacity .8s var(--ease) var(--t,0s),translate .8s var(--ease) var(--t,0s)}
-  .svc .ph.in .crumbs{--t:.05s}.svc .ph.in .kicker{--t:.12s}.svc .ph.in .lead{--t:.55s}.svc .ph.in .ctas{--t:.7s}
-  .svc .ph.in .facts li:nth-child(1){--t:.85s}.svc .ph.in .facts li:nth-child(2){--t:.95s}.svc .ph.in .facts li:nth-child(3){--t:1.05s}
-  .svc .p3-in{opacity:0;scale:.82}
-  .svc .ph.in .p3-in{opacity:1;scale:1;transition:opacity 1s var(--ease) .2s,scale 1.3s var(--ease) .2s,transform .8s var(--ease)}
+  /* from the first paint, in CSS alone (not after hydration), so the hero text isn't held back: better LCP */
+  .svc .ph .crumbs,.svc .ph .kicker,.svc .ph .lead,.svc .ph .ctas,.svc .ph .facts li{animation:ph-rise .7s var(--ease) var(--t,0s) both}
+  .svc .ph .kicker{--t:.05s}.svc .ph .lead{--t:.15s}.svc .ph .ctas{--t:.25s}
+  .svc .ph .facts li:nth-child(1){--t:.3s}.svc .ph .facts li:nth-child(2){--t:.35s}.svc .ph .facts li:nth-child(3){--t:.4s}
+  .svc .p3-in{animation:ph-pop 1.1s var(--ease) .1s both}
+  @keyframes ph-rise{from{opacity:0;translate:0 22px}}
+  .svc .ph .lead{animation-name:ph-rise-lcp}   /* often the largest text: starts faint, not invisible (see .word) */
+  @keyframes ph-rise-lcp{from{opacity:.15;translate:0 22px}}
+  @keyframes ph-pop{from{opacity:0;scale:.82}}
 }
 
 /* ── scroll reveals: springier, and the gradient bar under every heading draws itself ── */
@@ -246,6 +248,7 @@
 .vj-head h2{margin-top:10px;font:600 clamp(30px,3.8vw,48px)/1.06 var(--head);letter-spacing:-.04em}
 .vj-head p{margin-top:6px;color:var(--muted);font-size:clamp(15.5px,1.3vw,18px)}
 .vj-count{padding:8px 14px;border-radius:99px;border:1px dashed var(--ink);color:var(--ink);font:600 13px var(--head);white-space:nowrap}
+:root[data-ga-theme="light"] .vj-count{color:color-mix(in srgb,var(--ink) 82%,#000)}
 @media(max-width:640px){.vj-head{grid-template-columns:auto minmax(0,1fr)}.vj-count{display:none}}
 
 /* the passport: identity page | who qualifies, then the route and the tear-off strip */

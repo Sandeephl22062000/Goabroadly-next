@@ -10,8 +10,8 @@ export default function Footer({ services, contact }) {
       <div className="foot-grid">
         <div>
           <p className="foot-logo">
-            <img className="lg-d" src="/logo-d.webp" width="480" height="106" alt="GoAbroadly" />
-            <img className="lg-l" src="/logo-l.webp" width="480" height="106" alt="GoAbroadly" />
+            <img className="lg-d" src="/logo-d.webp" width="480" height="106" alt="GoAbroadly" loading="lazy" />
+            <img className="lg-l" src="/logo-l.webp" width="480" height="106" alt="GoAbroadly" loading="lazy" />
           </p>
           <p>End-to-end support for admissions, visas, and everything in between, helping 25,000+ students reach top universities worldwide.</p>
           <span className="rating">★ 4.9 from 2,000+ Google reviews</span>

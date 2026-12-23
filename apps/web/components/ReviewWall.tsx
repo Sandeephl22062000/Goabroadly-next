@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import type { Review } from "@/data/reviews";
 import { GOOGLE } from "@/data/home";
+import { useFlipFocus } from "@/hooks/useFlipFocus";
+import { trackEvent } from "@/lib/client/track";
 
 const isUrl = (u: string) => /^https?:\/\//.test(u);
 const Stars = ({ n }: { n: number }) => (
@@ -32,6 +34,9 @@ export default function ReviewWall({ reviews, max = 6 }: { reviews: Review[]; ma
   const box = useRef<HTMLDivElement>(null);
   const state = useRef({ over: false, seen: false, flipped: -1, down: null as null | { x: number; moved: number } });
   state.current.flipped = flipped;
+  const spin = useRef<HTMLUListElement>(null);
+  useFlipFocus(spin, flipped);
+  const flipTo = (i: number) => { setFlipped(i); if (i >= 0) trackEvent("review_card_flip", { card: i + 1 }); };
 
   useEffect(() => {
     const mq = matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
@@ -82,20 +87,20 @@ export default function ReviewWall({ reviews, max = 6 }: { reviews: Review[]; ma
   return (
     <div className="rw rw-ring" ref={box} onPointerEnter={() => { state.current.over = true; }} onPointerLeave={() => { state.current.over = false; }}>
       <div className="rw-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <ul className="rw-spin" aria-label="Student reviews" style={{ "--turn": `${-front * step + drag}deg` } as CSSProperties}>
+        <ul className="rw-spin" ref={spin} aria-label="Student reviews" style={{ "--turn": `${-front * step + drag}deg` } as CSSProperties}>
           {list.map((r, i) => {
             const on = i === idx, flip = flipped === i;
             return (
               <li key={i} className={`rw-card${on ? " front" : ""}${flip ? " flip" : ""}`} style={{ "--a": `${i * step}deg` } as CSSProperties} aria-hidden={!on || undefined} inert={!on || undefined}>
                 <div className="rw-in">
-                  <button type="button" className="rw-face rw-f" aria-pressed={flip} aria-label={`${r.name}'s review. Show course, university and country`} onClick={() => setFlipped(flip ? -1 : i)} inert={flip || undefined}>
+                  <button type="button" className="rw-face rw-f" data-flip="front" aria-pressed={flip} aria-label={`${r.name}'s review. Show course, university and country`} onClick={() => flipTo(flip ? -1 : i)} inert={flip || undefined}>
                     <Card r={r} />
                   </button>
-                  <div className="rw-face rw-b" inert={!flip || undefined}>
+                  <div className="rw-face rw-b" data-flip="back" tabIndex={-1} role="region" aria-label={`${r.name}: course, university and country`} inert={!flip || undefined}>
                     <p className="rw-name">{mark(r.name)}</p>
                     <dl className="rw-meta"><div><dt>Course</dt><dd>{mark(r.course)}</dd></div><div><dt>University</dt><dd>{mark(r.university)}</dd></div><div><dt>Country</dt><dd>{mark(r.country)}</dd></div></dl>
                     <Source r={r} />
-                    <button type="button" className="rw-back" onClick={() => setFlipped(-1)}>Back to the review</button>
+                    <button type="button" className="rw-back" onClick={() => flipTo(-1)}>Back to the review</button>
                   </div>
                 </div>
               </li>

@@ -18,7 +18,7 @@ export default function Hero({ crumbs = [], kicker, title, lead, stage, ctas = t
             {crumbs.map(([href, t]) => <li key={t} aria-current={href ? undefined : "page"}>{href ? <Link href={href}>{t}</Link> : t}</li>)}
           </ol>
           <span className="kicker">{kicker}</span>
-          <h1>{title.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="word" style={{ transitionDelay: `${i * 60}ms` }}>{w}</span></Fragment>)}</h1>
+          <h1>{title.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="word" style={{ animationDelay: `${i * 40}ms` }}>{w}</span></Fragment>)}</h1>
           <p className="lead">{lead}</p>
           {buttons}
           {facts && <ul className="facts">{facts.map(([a, b]) => <li key={a}><b>{a}</b>{b}</li>)}</ul>}
