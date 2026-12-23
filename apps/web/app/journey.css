@@ -44,7 +44,7 @@
 
 /* ── chip rail ── */
 .svc .toc a{transition:background .3s,color .3s,border-color .3s,translate .35s var(--ease),scale .35s var(--ease)}
-.svc .toc a:hover{translate:0 -2px;border-color:var(--primary)}
+.svc .toc a:hover{translate:0 -2px}
 .svc .toc a.on{scale:1.06}
 
 /* ── CTA ── */
@@ -116,6 +116,10 @@
 .rail li.lbl:first-child{padding-left:0}.rail li.lbl:first-child::before{display:none}
 :root[data-ga-theme="light"] .rail li.lbl{color:#B44A08}
 @media(prefers-reduced-motion:reduce){.rail ul{scroll-behavior:auto}}
+/* each chip wears its card's colour (--tint, set on the link): a wash of it on hover, the colour itself (darkened enough
+   for white text, AA on every tint) on the chip of the card in view */
+.rail a[style]:hover,.rail a[style]:focus-visible{border-color:var(--tint);background:color-mix(in srgb,var(--tint) 18%,transparent);color:var(--text)}
+.rail a[style].on{background:color-mix(in srgb,var(--tint) 62%,#000);border-color:color-mix(in srgb,var(--tint) 62%,#000);color:#fff}
 
 /* the spine: a line with a numbered stop for each service, filled in as you scroll (SiteEffects paints --fill and .on) */
 .jr-sec{padding:40px var(--pad) 16px}
