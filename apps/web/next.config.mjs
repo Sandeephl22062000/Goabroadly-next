@@ -27,6 +27,8 @@ const nextConfig = {
     return [
       { source: "/services/:slug", destination: "/services#:slug", permanent: true },
       { source: "/visa-types/:slug", destination: "/visa-types#:slug", permanent: true },
+      // a short duplicate of the terms that nothing linked to; the full terms are on /terms-and-conditions
+      { source: "/terms", destination: "/terms-and-conditions", permanent: true },
     ];
   },
 };
