@@ -71,7 +71,7 @@ export default function JourneySection({ steps, final, map }: Props) {
           <div className="hj-stage">
             {pinned
               ? <SceneShell className="hj-shell" poster={map}
-                  scene={({ mode: m, onReady, onFail }) => <JourneyGlobe lite={m === "lite"} onReady={onReady} onFail={onFail} onScene={onScene} classic />} />
+                  scene={({ mode: m, onReady, onFail }) => <JourneyGlobe lite={m === "lite"} onReady={onReady} onFail={onFail} onScene={onScene} />} />
               : <div className="hj-map rv">{map}</div>}
           </div>
           <div ref={copy} className="hj-copy" style={{ "--p": 0 } as CSSProperties}>

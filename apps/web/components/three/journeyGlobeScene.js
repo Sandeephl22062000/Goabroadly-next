@@ -42,13 +42,6 @@ function arcCurve(a, b) {
   }
   return new THREE.CatmullRomCurve3(pts);
 }
-/** The home page's arc, as it was before the great-circle routes: a quadratic Bézier whose middle rises LIFT above the surface. */
-function bezierArc(a, b) {
-  const A = xyz(a.lat, a.lon, 1.003), B = xyz(b.lat, b.lon, 1.003);
-  const peak = A.clone().add(B).normalize().multiplyScalar(1 + LIFT);
-  const C = peak.multiplyScalar(4).sub(A).sub(B).multiplyScalar(.5);   // so that the curve passes through the peak at t = 0.5
-  return new THREE.QuadraticBezierCurve3(A, C, B);
-}
 
 /** A sheet of paper with lines (the application) and a round ink stamp (the visa), as sprite textures. */
 function docCanvas() {
@@ -85,11 +78,10 @@ function planeGeometry() {
  * place in 900 ms. Returns { setProgress(p), focus(lat, lon), dispose() }.
  * @param {HTMLCanvasElement} canvas
  * Pins are one instanced mesh (Ahmedabad first, then `places`); in explore mode each pin pulses once as the globe appears.
- * `orangePins` paints the cities' pins orange like Ahmedabad's (the /about hero). `classic` keeps the home page's globe
- * as it was designed: Bézier arcs and the dark palette in both themes.
- * @param {{ lite?: boolean, onLost?: () => void, explore?: boolean, places?: { name: string, lat: number, lon: number }[], orangePins?: boolean, classic?: boolean }} [opts]
+ * `orangePins` paints the cities' pins orange like Ahmedabad's (the /about hero).
+ * @param {{ lite?: boolean, onLost?: () => void, explore?: boolean, places?: { name: string, lat: number, lon: number }[], orangePins?: boolean }} [opts]
  */
-export async function createJourneyGlobe(canvas, { lite = false, onLost, explore = false, places = CITIES, orangePins = false, classic = false } = {}) {
+export async function createJourneyGlobe(canvas, { lite = false, onLost, explore = false, places = CITIES, orangePins = false } = {}) {
   const stage = await makeStage(canvas), { renderer, scene, keep } = stage;
   const camera = new THREE.PerspectiveCamera(35, 1, .1, 50);
   camera.position.set(0, 0, 3.6);
@@ -117,7 +109,7 @@ export async function createJourneyGlobe(canvas, { lite = false, onLost, explore
   globe.add(new THREE.Points(dotGeo, dotMat));
   // the light theme: a mid-blue ocean with white land, instead of a near-black ball on the pale page
   const applyTheme = () => {
-    const light = !classic && document.documentElement.dataset.gaTheme === "light";
+    const light = document.documentElement.dataset.gaTheme === "light";
     oceanMat.color.set(light ? 0x1E3A8A : 0x0B1736);
     dotMat.color.set(light ? 0xFFFFFF : 0x6EE7F9); dotMat.opacity = light ? 1 : .6;
   };
@@ -156,7 +148,7 @@ export async function createJourneyGlobe(canvas, { lite = false, onLost, explore
 
   /* routes from Ahmedabad (drawn progressively with instanceCount) */
   const routes = places.map(c => {
-    const curve = (classic ? bezierArc : arcCurve)(HOME, c), pos = [];
+    const curve = arcCurve(HOME, c), pos = [];
     curve.getPoints(SEG).forEach(p => pos.push(p.x, p.y, p.z));
     const geo = keep(new LineGeometry()); geo.setPositions(pos);
     const mat = keep(new LineMaterial({ color: 0xFF8A3D, linewidth: 2, transparent: true, depthWrite: false }));

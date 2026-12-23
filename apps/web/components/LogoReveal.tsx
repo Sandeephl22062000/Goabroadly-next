@@ -2,7 +2,7 @@
 // and settles, a thin line draws under it, then the cover slides up (1.6 s in all, app/loader.css "Logo reveal").
 // It is server-rendered on every page but hidden; INTRO_SCRIPT (in <head>, before the first paint) shows it by putting
 // "ga-intro" on <html> only on the first page of a browser session (sessionStorage; once per page load if storage is
-// unavailable), never with reduced motion or on a back/forward visit. The page renders underneath, so its content
+// unavailable), never with reduced motion or on a back/forward visit, and never on the home page, which has its own loader. The page renders underneath, so its content
 // paints as usual; the cover only sits over it. Esc, a click or a tap skips it. Pure CSS and a few lines of script, so it
 // runs before React has loaded.
 
@@ -10,6 +10,7 @@
 export const INTRO_MS = 1600;
 
 export const INTRO_SCRIPT = `(function(){var d=document.documentElement,show=true;
+if(location.pathname==="/")return;
 try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward")show=false}catch(e){}
 try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)show=false}catch(e){}
 try{if(sessionStorage.getItem("ga-intro"))show=false;else sessionStorage.setItem("ga-intro","1")}catch(e){}
