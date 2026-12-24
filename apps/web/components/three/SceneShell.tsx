@@ -21,8 +21,10 @@ type Props = {
   modes?: readonly LiveMode[];
 };
 
-/** Every WebGL scene sits in one of these: lazy mount near the viewport, a poster until it is ready, and the poster
- *  for good in static mode (see hooks/useSceneMode.ts). The scene itself pauses off screen (components/three/stageGate.js). */
+/** Every WebGL scene sits in one of these: lazy mount near the viewport, and the poster for good where no scene runs
+ *  (no WebGL 2, or a mode left out of `modes`) or if it fails. While a scene that will run is still loading, the poster is
+ *  hidden (data-scene="pending" | "loading", app/globals.css), so one animation never gives way to another: the page loader
+ *  (components/RouteLoader.tsx) covers that moment, then the scene itself appears (see hooks/useSceneMode.ts). The scene itself pauses off screen (components/three/stageGate.js). */
 export default function SceneShell({ poster, scene, className = "", style, rootMargin = "200px", decorative = true, modes = ["full", "lite"] }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const mode = useSceneMode();
@@ -42,7 +44,8 @@ export default function SceneShell({ poster, scene, className = "", style, rootM
   const live = runs && near && state !== "failed";
   return (
     <div ref={ref} className={`shell${state === "ready" ? " ready" : ""} ${className}`} style={style}
-      data-mode={mode ?? "pending"} aria-hidden={decorative || undefined}>
+      data-mode={mode ?? "pending"} data-scene={mode === null ? "pending" : !runs ? "off" : state === "poster" ? "loading" : state}
+      aria-hidden={decorative || undefined}>
       <div className="shell-poster">{poster}</div>
       {live && scene({ mode: mode as LiveMode, onReady: () => setState("ready"), onFail: () => setState("failed") })}
     </div>

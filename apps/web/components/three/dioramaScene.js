@@ -13,13 +13,15 @@ const easeBack = k => (k <= 0 ? 0 : 1 + 2.70158 * Math.pow(k - 1, 3) + 1.70158 *
 const FOV = 30, ELEV = 15 * Math.PI / 180;
 
 /** slots: [{ el: <canvas>, slug, ink, card: <article>, view: the element that takes drags }] */
-export function createDioramas({ slots, host, reduced, onLost }) {
+export function createDioramas({ slots, host, reduced, onLost, onShown }) {
   const isLight = () => document.documentElement.dataset.gaTheme === "light";
   const DPR = maxPixelRatio();
   const ac = new AbortController(), on = (t, ev, fn, o = {}) => t.addEventListener(ev, fn, { ...o, signal: ac.signal });
 
   const gl = document.createElement("canvas");
-  const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: "high-performance" });
+  // preserveDrawingBuffer: the picture must still be there when it is copied into a card's canvas; without it some
+  // phone browsers (Safari above all) clear it first, and the cards came out blank
+  const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 4 / 3, .1, 80);
   const sky = new THREE.HemisphereLight(0xcfe0ff, 0x243066, 1.6); scene.add(sky);
@@ -102,6 +104,15 @@ export function createDioramas({ slots, host, reduced, onLost }) {
     it.root.visible = true; renderer.render(scene, camera); it.root.visible = false;
     it.ctx.clearRect(0, 0, it.w, it.h); it.ctx.drawImage(gl, 0, 0, it.w, it.h, 0, 0, it.w, it.h);
     it.dirty = false;
+    if (verified === false) check(it);
+  }
+  // the cards switch from their postcard drawings to the 3D only once a copy has really put pixels in a card (the
+  // plinth is always in the picture); if the first few copies come out empty, the postcards stay
+  let verified = false, blanks = 0;
+  function check(it) {
+    const px = it.ctx.getImageData(0, 0, it.w, it.h).data;
+    for (let i = 3; i < px.length; i += 4 * 37) if (px[i] > 8) { verified = true; onShown?.(); return; }
+    if (++blanks >= 3) { verified = null; onLost?.(); }
   }
   function step(it, dt) {
     if (it.born < 0) it.born = t;

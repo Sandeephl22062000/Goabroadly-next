@@ -21,12 +21,6 @@ export const PASSPORT: Record<string, { flag: string; visas: string[]; city: str
   singapore: { flag: "🇸🇬", visas: ["Study", "Work", "Visit"], city: "Singapore", lat: 1.35, lon: 103.82 },
 };
 
-/** Post-study work visa length per country, for the /countries compare table. TODO_CONFIRM every value with the owner. */
-export const WORK_VISA: Record<string, string> = {
-  uk: TODO, germany: TODO, france: TODO, ireland: TODO, netherlands: TODO, sweden: TODO,
-  canada: TODO, usa: TODO, australia: TODO, "new-zealand": TODO, singapore: TODO, dubai: TODO,
-};
-
 /** The Proof section's four slabs. The first three and the rating also appear in the hero; 200+ partner universities
  *  is new. TODO_CONFIRM current values. */
 export const PROOF_STATS: { value: number; suffix: string; label: string; note?: string; decimals?: number }[] = [

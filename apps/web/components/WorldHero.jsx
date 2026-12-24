@@ -207,7 +207,7 @@ export default function WorldHero({ items, stats }) {
     }
 
     paint(0); run();
-    // static mode (reduced motion, Save-Data, no WebGL 2, a low-end phone): the flat dial of airport codes
+    // static mode (no WebGL 2): the flat dial of airport codes
     if (detectSceneMode() === "static") flatWorld();
     else import("./three/worldScene")
       .then(m => {

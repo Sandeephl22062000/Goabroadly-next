@@ -6,7 +6,8 @@ import { trackEvent } from "@/lib/client/track";
  * How much 3D a device gets. Every WebGL scene supports all three:
  *  - "full": the whole scene, device pixel ratio up to 1.5
  *  - "lite": phones: fewer particles, no shadows, pixel ratio 1
- *  - "static": no WebGL at all (reduced motion, Save-Data, no WebGL 2, or a phone with 4 or fewer cores): the poster stays
+ *  - "static": no WebGL 2 at all: the poster stays
+ * Reduced motion is not a mode: the scene runs, as one still frame (pass prefersReducedMotion() as its `reduced`).
  */
 export type SceneMode = "full" | "lite" | "static";
 
@@ -34,12 +35,10 @@ export const prefersReducedMotion = () => typeof window !== "undefined" && match
 /** The scene mode for this device, right now. Client only. */
 export function detectSceneMode(): SceneMode {
   if (typeof window === "undefined") return "static";
-  if (prefersReducedMotion()) return "static";
-  if ((navigator as Nav).connection?.saveData) return "static";
   if (!canWebGL()) return "static";
-  const phone = isPhone();
-  if (phone && cores() <= 4) return "static";
-  return phone ? "lite" : "full";
+  // every other device gets the real scene, so the site looks the same everywhere: the lighter version on phones and
+  // with Data Saver on; with reduced motion the scenes draw one still frame (their `reduced` option)
+  return isPhone() || (navigator as Nav).connection?.saveData ? "lite" : "full";
 }
 
 /** The highest device pixel ratio a renderer may use in this mode: 1.5, or 1 on lite devices and 4-core machines. */

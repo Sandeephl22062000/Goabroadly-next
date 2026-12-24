@@ -44,7 +44,7 @@ header .logo img,.foot .foot-logo img{display:block;width:auto;height:34px}
 </style>
 <script>try{if(localStorage.getItem("ga-theme")==="light")document.documentElement.setAttribute("data-ga-theme","light")}catch(e){}</script>
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script>
-<style>html.embed #header,html.embed .skip{display:none!important}html.embed .hero.wh .wh-screen{padding-top:96px}html.embed [id]{scroll-margin-top:84px}</style>
+<style>html.embed #header,html.embed .skip,html.embed .wa{display:none!important}html.embed .hero.wh .wh-screen{padding-top:96px}html.embed [id]{scroll-margin-top:84px}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -252,7 +252,7 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 /* ═══ HERO: your journey passport ═══ */
 .hero.pp{display:block;min-height:0;padding:0;overflow:hidden;overflow:clip;
   background:radial-gradient(46% 42% at 67% 36%,rgba(255,190,120,.17),transparent 72%),radial-gradient(60% 50% at 70% 60%,rgba(80,130,255,.18),transparent 75%),linear-gradient(180deg,#101A3E 0%,#0B132F 52%,#050B1F 100%)}
-.pp-screen{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"copy stage" "copy dock";column-gap:clamp(16px,2.5vw,40px);
+.pp-screen{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"copy stage";column-gap:clamp(16px,2.5vw,40px);
   max-width:calc(1320px + var(--pad)*2);margin:0 auto;height:100vh;height:100svh;min-height:640px;padding:82px var(--pad) 14px}
 .pp .copy{grid-area:copy;align-self:center;width:100%;min-width:0;margin:0;text-align:left;z-index:3}
 .pp .usp{width:max-content;max-width:100%;margin:0 0 18px;padding:6px 16px;justify-content:flex-start}
@@ -260,11 +260,11 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 .pp h1 .ln,.pp h1 .ln.grad{display:block;width:max-content;margin:0}
 .pp-actions{display:flex;margin-top:22px}
 .pp-actions .btn{height:52px}
-.pp-field{display:flex;flex-direction:column;max-width:340px;margin-top:18px;padding:8px 16px;border-radius:var(--r);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);cursor:text}
-.pp-field:focus-within{border-color:var(--glow)}
-.pp-field span{font-size:12px;color:var(--muted);line-height:1.4}
-.pp-field input{width:100%;border:0;background:transparent;color:var(--text);font:600 17px/1.6 var(--head);outline:0}
-.pp-field input::placeholder{color:#7C89B0;font:400 14px "Inter",system-ui,sans-serif}
+.pp-lede{max-width:480px;margin-top:18px;color:#C3CBE6;font-size:clamp(15px,1.25vw,17px);line-height:1.65}
+.pp-actions{flex-wrap:wrap;gap:12px}
+.pp-points{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);list-style:none;max-width:520px}
+.pp-points li{display:flex;align-items:center;gap:9px;color:#DCE3F7;font-size:14px;font-weight:500}
+.pp-points svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 .pp-stage{grid-area:stage;position:relative;z-index:3;min-height:0;min-width:0;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
 .pp-stage.drag{cursor:grabbing}
@@ -277,20 +277,11 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 @keyframes swipe{0%,100%{translate:-5px 0}50%{translate:5px 0}}
 .pp-stage .pp-hint.off{opacity:0;visibility:hidden;transition-delay:0s}
 
-.pp-dock{grid-area:dock;position:relative;z-index:4;width:100%;max-width:660px;justify-self:center}
-.pp-bar{display:flex;align-items:center;gap:8px;padding:8px;border-radius:var(--r-lg);background:rgba(10,21,52,.86)}
-.pp-bar button{border-radius:var(--r);height:48px}
-.pp-now{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center;line-height:1.35}
-.pp-now b{font:600 18px var(--head);letter-spacing:-.02em}
-.pp-now span{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp-arrow,.pp-play{width:44px;flex:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#C9D1EA;font-size:20px;transition:border-color .3s}
-.pp-play{width:34px;font-size:11px;border-color:transparent;background:transparent}
+/* pause / play for the page turning, in the passport's top corner */
+.pp-play{position:absolute;z-index:5;top:10px;right:10px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(255,255,255,.2);background:rgba(6,12,32,.55);color:#DCE3F7;font-size:12px;transition:border-color .3s,background .3s}
+.pp-play:hover,.pp-play:focus-visible{border-color:var(--glow);background:rgba(6,12,32,.8)}
 .pp-play[hidden]{display:none}
-.pp-arrow:hover,.pp-play:hover{border-color:var(--glow)}
-.pp-stamp{display:flex;align-items:center;justify-content:center;gap:9px;flex:none;padding:0 20px;border:0;font-weight:600;font-size:15px;color:#1D0B00;background:linear-gradient(135deg,#FFA25C,var(--accent) 55%,#F5732A);transition:transform .15s}
-.pp-stamp:active{transform:translateY(2px) scale(.98)}
-.pp-stamp svg{width:20px;height:20px}
-.pp-meta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;color:var(--muted);font-size:12.5px}
 .pp-scrollcue{display:none}
 .pp-scrollcue span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{50%{translate:0 4px}}
@@ -314,7 +305,7 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 .hero.pp.tour .pp-tour{display:block}
 .hero.pp.tour .pp-scrollcue{display:inline}
 .hero.pp.tour .copy{opacity:calc(1 - var(--k,0));translate:calc(var(--k,0)*-80px) 0!important}
-.hero.pp.tour .pp-stage,.hero.pp.tour .pp-dock{translate:calc(var(--k,0)*var(--dx,0px)) 0!important}
+.hero.pp.tour .pp-stage{translate:calc(var(--k,0)*var(--dx,0px)) 0!important}
 
 /* shown only when 3D is unavailable: the same two pages, flat */
 .pp-flat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -324,30 +315,29 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 .pp-flat canvas.thump{animation:thump .35s var(--ease)}
 @keyframes thump{40%{scale:.975}}
 
-@media(min-width:1024px) and (max-width:1199px){.pp-stamp{padding:0 14px;font-size:14px}.pp-bar{gap:6px}.pp-arrow{width:38px}.tour-mon{font-size:14px}}
+@media(min-width:1024px) and (max-width:1199px){.tour-mon{font-size:14px}}
 @media(min-width:1024px) and (max-width:1439px){.pp-screen{padding-right:92px}}
-@media(min-width:1024px){.pp-dock{margin-bottom:clamp(12px,6vh,60px)}}
 @media(max-width:1023px){
   .pp-screen{display:flex;flex-direction:column;align-items:center;height:auto;min-height:0;padding-top:88px}
   .pp .copy{display:contents}
   .pp .usp{order:1;margin:0 auto 18px;justify-content:center;text-align:center}
   .pp h1{order:2;font-size:clamp(30px,5.8vw,54px);text-align:center;width:100%}.pp h1 .ln,.pp h1 .ln.grad{margin:0 auto}
-  .pp-actions{order:3;justify-content:center}
-  .pp-stage{order:4;width:100%;max-width:760px;height:min(84vw,600px);flex:none;margin-top:10px}
-  .pp-dock{order:5;flex:none}
-  .pp-field{order:6;width:100%;max-width:660px}
+  .pp-actions{justify-content:center}
+  .pp-stage{order:6;width:100%;max-width:760px;height:min(84vw,600px);flex:none;margin-top:10px}
+  .pp-lede{order:3;margin:14px auto 0;text-align:center}
+  .pp-actions{order:4}
+  .pp-points{order:5;justify-content:center;margin:20px auto 0;padding-top:16px}
   .pp .stats{grid-template-columns:repeat(3,1fr)}.pp .stats li:nth-child(4){border-left:0}.pp .stats li:nth-child(n+4){border-top:1px solid var(--line)}
 }
 @media(min-width:1024px) and (max-height:780px){.pp-screen{padding-top:74px}.pp .usp{margin-bottom:10px;padding:3px 14px;font-size:12px}.pp h1{font-size:clamp(32px,min(4.5vw,7.4vh),54px)}
-  .pp-actions{margin-top:14px}.pp-actions .btn{height:46px}.pp-field{margin-top:12px;padding:5px 14px}.pp-bar button{height:42px}.pp-meta{margin-top:5px}}
+  .pp-lede{margin-top:12px;font-size:15px}.pp-actions{margin-top:14px}.pp-actions .btn{height:46px}.pp-points{margin-top:16px;padding-top:14px}}
 @media(max-width:767px){
   .pp .usp{font-size:12.5px;gap:2px 12px}
   .pp h1{font-size:clamp(30px,9vw,46px)}
   .pp-actions{margin-top:18px;width:100%}.pp-actions .btn{height:50px;width:100%}
   .pp-stage{width:calc(100% + var(--pad)*2);height:92vw}
-  .pp-bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"prev now next" "play stamp stamp"}
-  .pp-arrow[data-step="-1"]{grid-area:prev}.pp-arrow[data-step="1"]{grid-area:next}.pp-now{grid-area:now}.pp-play{grid-area:play;width:44px}.pp-stamp{grid-area:stamp}
-  .pp-now span{white-space:normal}
+  .pp-actions .btn-s{height:48px}
+  .pp-points{gap:8px 16px}.pp-points li{font-size:13px}
   .pp .stats{grid-template-columns:1fr 1fr}.pp .stats li:nth-child(odd){border-left:0}.pp .stats li:nth-child(even){border-left:1px solid var(--line)}
   .pp .stats li:nth-child(n+3){border-top:1px solid var(--line)}.pp .stats li:nth-child(5){grid-column:1/-1}
 }
@@ -364,30 +354,24 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
         <span class="ln">Our Expertise.</span>
         <span class="ln grad">Global Opportunities.</span>
       </h1>
+      <p class="pp-lede intro" data-t="lede">From your first university shortlist to the visa stamp and the flight out, one Ahmedabad team guides you through studying, working or settling abroad.</p>
       <div class="pp-actions intro">
         <a class="btn btn-p" id="magnet" href="#consult"><span data-t="book">Book Free Consultation</span>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn-s" href="#eligibility"><span data-t="elig">Check your eligibility</span></a>
       </div>
-      <label class="pp-field intro"><span data-t="name">Your name on the passport</span><input id="ppName" type="text" maxlength="30" autocomplete="given-name" spellcheck="false" placeholder="Type your first name"></label>
+      <ul class="pp-points intro">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg><span data-t="p1">10 study destinations</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM9 7V5h6v2M4 12h16"/></svg><span data-t="p2">12 services, start to finish</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5 21 5l-5.5 15-3.8-5.2zM11.7 14.8 21 5"/></svg><span data-t="p3">Free flight ticket with your visa</span></li>
+      </ul>
     </div>
 
     <div class="pp-stage" id="stage" tabindex="0" role="group" aria-label="Your journey passport. Left and right arrow keys turn the pages, Enter stamps the page.">
       <canvas id="gl" aria-hidden="true"></canvas>
       <p class="pp-hint" id="ppHint"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M2 8h26M7 3 2 8l5 5M23 3l5 5-5 5" fill="none" stroke="#6EE7F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="drag">Drag a page to turn it</span></p>
       <p class="sr" id="ppSay" aria-live="polite"></p>
-    </div>
-
-    <div class="pp-dock" id="dock">
-      <div class="pp-bar glass">
-        <button type="button" class="pp-arrow" data-step="-1" aria-label="Previous destination">‹</button>
-        <p class="pp-now"><b id="ppCity">London</b><span id="ppVisa">UK: Study, Work, Visit, Settle</span></p>
-        <button type="button" class="pp-arrow" data-step="1" aria-label="Next destination">›</button>
-        <button type="button" class="pp-stamp" id="stampBtn">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5a3 3 0 0 1 6 0c0 2-1.4 3-1.4 5.5V11H18a2 2 0 0 1 2 2v3H4v-3a2 2 0 0 1 2-2h4.4V9C10.400 6.5 9 5.500 9 3.500ZM5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span data-t="stamp">Stamp it</span></button>
-        <button type="button" class="pp-play" id="play" aria-label="Pause the page turning">❚❚</button>
-      </div>
-      <p class="pp-meta"><span id="ppCount">0 of 10 stamped</span><span class="pp-scrollcue">Scroll to turn the pages <span aria-hidden="true">↓</span></span></p>
+      <button type="button" class="pp-play" id="play" aria-label="Pause the page turning">❚❚</button>
     </div>
 
     <div class="pp-tour pp-tour-l" id="tourL" inert>
@@ -397,7 +381,6 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
     <div class="pp-tour pp-tour-r" id="tourR" inert>
       <p id="tourVisa">UK visas: Study, Work, Visit, Settle</p>
       <button type="button" class="btn btn-p" id="tourBook">Book Free Consultation</button>
-      <p class="tour-count" id="tourCount">0 of 10 stamped</p>
     </div>
   </div>
   </div>
@@ -483,16 +466,20 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 .why-cards li{transform-style:preserve-3d;opacity:0;transform:translateY(48px) rotateX(-55deg);transition:transform .9s var(--ease),opacity .5s}
 .why.in li{opacity:1;transform:none}
 .why.in li:nth-child(2){transition-delay:.08s}.why.in li:nth-child(3){transition-delay:.16s}.why.in li:nth-child(4){transition-delay:.24s}.why.in li:nth-child(5){transition-delay:.32s}.why.in li:nth-child(6){transition-delay:.4s}
-.why-cards article{position:relative;display:flex;gap:20px;height:100%;min-height:184px;padding:26px 22px;border-radius:var(--r-lg);border:1px solid rgba(110,231,249,.22);background:linear-gradient(150deg,#1C3270,#0D1A42 72%);transform-style:preserve-3d}
-.why-cards article::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(110,231,249,.25);background:#16306E;transform:translateZ(-24px)}
-.why-ico{flex:none;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3F7BFF,#14307A);box-shadow:0 18px 24px -12px #000;transform:translateZ(48px)}
-.why-ico svg{width:40px;height:40px;color:#fff}
-.why-txt{transform:translateZ(28px)}
+.why-cards article{position:relative;display:flex;gap:20px;height:100%;min-height:184px;padding:26px 22px;border-radius:var(--r-lg);border:1px solid rgba(110,231,249,.22);background:linear-gradient(150deg,#1C3270,#0D1A42 72%);transform-style:preserve-3d;
+  transform:translateY(var(--lift,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s var(--ease),border-color .3s,box-shadow .35s}
+.why-cards article::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(110,231,249,.18);background:#16306E;transform:translateZ(-6px)}
+.why-ico{position:relative;flex:none;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3F7BFF,#14307A);box-shadow:0 18px 24px -12px #000;transform:translateZ(18px)}
+.why-ico svg{position:relative;z-index:1;width:40px;height:40px;color:#fff}
+/* the active card's icon turns orange: a layer that fades in (a gradient itself can't be transitioned) */
+.why-ico::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 30% 25%,#FFB066,#C4500F);opacity:0;transition:opacity .35s}
+.why-txt{transform:translateZ(10px)}
 .why-txt h3{margin-bottom:8px;font:600 18px/1.35 var(--head);letter-spacing:-.02em}
 .why-txt p{color:var(--muted);font-size:14.5px;line-height:1.65}
 .why-txt::after{content:"";display:block;width:28px;height:3px;margin-top:14px;border-radius:3px;background:var(--accent)}
-.why-cards article.near{border-color:var(--glow)}
-.why-cards article.near .why-ico{background:radial-gradient(circle at 30% 25%,#FFB066,#C4500F)}
+.why-cards article.near{--lift:-12px;border-color:var(--glow);box-shadow:0 26px 44px -22px rgba(110,231,249,.5)}
+.why-cards article.near .why-ico::after{opacity:1}
+.why-txt::after{transition:width .35s var(--ease)}.why-cards article.near .why-txt::after{width:48px}
 @media(max-width:1099px){.why-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
 @media(max-width:899px){.why-plane{display:none}}
 @media(max-width:699px){.why-cards{grid-template-columns:1fr;max-width:440px;margin:0 auto}.why-cards article{gap:16px;min-height:0;padding:22px 18px}.why-ico{width:60px;height:60px}.why-ico svg{width:32px;height:32px}}
@@ -516,7 +503,7 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 .flip-view{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--bg);color:var(--ink);transition:background .6s var(--ease);display:grid;grid-template-rows:auto 1fr auto;padding:92px var(--pad) 32px;gap:16px}
 .flip-top,.flip-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
 .flip h2{font:600 18px/1.4 var(--head);letter-spacing:-.02em}
-.flip-count{font:600 24px/1 var(--head);font-variant-numeric:tabular-nums}
+.flip-count{flex:none;white-space:nowrap;font:600 24px/1 var(--head);font-variant-numeric:tabular-nums}
 .flip-stage{--w:min(300px,24vw,36svh);position:relative;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--w) + 24px) minmax(0,1fr);align-items:center;perspective:1400px}
 .word{font:600 var(--fs,10vw)/1 var(--head);letter-spacing:-.06em;white-space:nowrap;text-transform:uppercase;transform:scale(var(--wk,1));transition:transform .55s var(--ease)}
 .word.l{justify-self:stretch;text-align:right;transform-origin:100% 50%}.word.r{justify-self:stretch;text-align:left;transform-origin:0 50%}
@@ -553,7 +540,7 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 </style>
 <section class="flip" id="flip" aria-labelledby="h-flip">
   <div class="flip-view">
-    <div class="flip-top"><div><span class="kicker">Scroll to flip</span><h2 id="h-flip">Destination flip</h2></div><p class="flip-count" id="flipCount">01 / 05</p></div>
+    <div class="flip-top"><div><span class="kicker">Top study destinations</span><h2 id="h-flip">Where will your degree take you?</h2></div><p class="flip-count" id="flipCount">01 / 05</p></div>
     <div class="flip-stage" id="flipStage">
       <span class="word l" aria-hidden="true">U</span>
       <div class="book" id="book" aria-hidden="true">
@@ -738,8 +725,6 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 .ticket-sec.has3d{cursor:pointer}.ticket-sec.has3d .tk-copy{cursor:auto}
 .ticket-sec.has3d .tk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .ticket-sec.has3d .terms{margin-top:24px}
-.replay{margin-top:20px;cursor:pointer}
-.replay[hidden]{display:none}
 @media(min-width:900px) and (max-width:1199px){.tk-copy{max-width:420px}.ticket-sec .tk-copy h2{font-size:40px}}
 @media(max-width:899px){.ticket-sec{align-items:flex-end;padding-top:420px}#jetgl{height:420px;top:32px}.jet-fallback{top:12%;right:25%}}
 </style>
@@ -750,7 +735,6 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
       <p>Your dream destination is now closer than ever. We not only help you reach your goals, we take you there.</p>
       <div class="tk" data-tilt><div><small>Free flight ticket</small><p class="route"><span>IND</span><i></i><span>Your dream country</span></p><span>Your journey begins here!</span></div><div class="tk-stub">GoAbroadly</div></div>
       <p class="terms">Every student who receives visa approval through GoAbroadly is eligible for a complimentary economy flight ticket to their study destination, subject to our terms and partner airline availability.</p>
-      <button type="button" class="btn btn-s replay" id="giftReplay" hidden>Open the gift again</button>
     </div>
   </div>
 </section>
@@ -1353,9 +1337,13 @@ $$("#ticker div").forEach((row, i) => { const t = lines[i].repeat(i ? 1 : 4); ro
 // Language switch for the hero copy
 const COPY = {
   hi: { h: ["आपकी यात्रा।", "हमारी विशेषज्ञता।", "वैश्विक अवसर।"], fee: "कोई कंसल्टेंसी फीस नहीं", free: "हमारे ज़रिए प्लेस होने वाले हर छात्र को मुफ़्त फ़्लाइट टिकट ✈",
-    book: "मुफ़्त परामर्श बुक करें", drag: "पन्ना पलटने के लिए खींचें", name: "पासपोर्ट पर आपका नाम", stamp: "मुहर लगाएँ" },
+    book: "मुफ़्त परामर्श बुक करें", drag: "पन्ना पलटने के लिए खींचें",
+    lede: "यूनिवर्सिटी की पहली शॉर्टलिस्ट से लेकर वीज़ा और उड़ान तक, अहमदाबाद की एक टीम विदेश में पढ़ाई, काम या बसने के हर कदम पर आपके साथ।",
+    elig: "अपनी पात्रता जाँचें", p1: "10 अध्ययन देश", p2: "12 सेवाएँ, शुरू से अंत तक", p3: "वीज़ा के साथ मुफ़्त फ्लाइट टिकट" },
   gu: { h: ["તમારી સફર.", "અમારી નિપુણતા.", "વૈશ્વિક તકો."], fee: "કોઈ કન્સલ્ટન્સી ફી નહીં", free: "અમે પ્લેસ કરેલા દરેક વિદ્યાર્થીને મફત ફ્લાઇટ ટિકિટ ✈",
-    book: "મફત કન્સલ્ટેશન બુક કરો", drag: "પાનું ફેરવવા ખેંચો", name: "પાસપોર્ટ પર તમારું નામ", stamp: "સ્ટેમ્પ લગાવો" }
+    book: "મફત કન્સલ્ટેશન બુક કરો", drag: "પાનું ફેરવવા ખેંચો",
+    lede: "યુનિવર્સિટીની પ્રથમ શોર્ટલિસ્ટથી લઈને વિઝા અને ફ્લાઇટ સુધી, અમદાવાદની એક ટીમ વિદેશમાં અભ્યાસ, કામ કે સ્થાયી થવાના દરેક પગલે તમારી સાથે.",
+    elig: "તમારી પાત્રતા તપાસો", p1: "10 અભ્યાસ દેશો", p2: "12 સેવાઓ, શરૂઆતથી અંત સુધી", p3: "વિઝા સાથે મફત ફ્લાઇટ ટિકિટ" }
 };
 COPY.en = { h: $$("#h1 .ln").map(l => l.textContent) };
 $$("[data-t]").forEach(el => COPY.en[el.dataset.t] = el.textContent);
@@ -1363,7 +1351,7 @@ $("#lang").addEventListener("change", e => {
   const c = COPY[e.target.value];
   $("#copy").lang = e.target.value;
   splitHeadline(c.h);
-  $$("[data-t]").forEach(el => el.textContent = c[el.dataset.t]);
+  $$("[data-t]").forEach(el => el.textContent = c[el.dataset.t] ?? COPY.en[el.dataset.t]);
   fitHeadline();
 });
 
@@ -1642,22 +1630,18 @@ function stampMark(i) {
   markCache.set(i, c); return c;
 }
 /* ═══════════════════════════ THE PASSPORT: state + controls ═══════════════════════════ */
-const stage = $("#stage"), dock = $("#dock"), hero = $("#home"), nameInput = $("#ppName"), hint = $("#ppHint"),
-  stampBtn = $("#stampBtn"), playBtn = $("#play");
+const stage = $("#stage"), hero = $("#home"), hint = $("#ppHint"), playBtn = $("#play");
 const P = { sel: 0, stamped: new Set(), mine: new Set(), auto: !REDUCED, interacted: false, close: 0, seen: true, over: false, scrollIdx: -1 };
 let view = null;                                       // set once the 3D booklet (or the flat pages) is ready
-const who = () => nameInput.value.trim().replace(/\s+/g, " ");
+const who = () => "";                                // the passport is made out to "You"
 
 
 const paintPlay = () => { playBtn.textContent = P.auto ? "❚❚" : "▶"; playBtn.setAttribute("aria-label", P.auto ? "Pause the page turning" : "Start the page turning"); playBtn.hidden = REDUCED; };
 paintPlay();
 function paint(say) {
   const i = P.sel, [country, , city] = DEST[i], visas = VISAS[i].join(", ");
-  $("#ppCity").textContent = city; $("#ppVisa").textContent = `${country}: ${visas}`;
   $("#tourCity").textContent = city; $("#tourMon").textContent = LANDMARK[i];
   $("#tourVisa").textContent = `${country} visas: ${visas}`;
-  const count = `${P.stamped.size} of ${N} stamped`; $("#tourCount").textContent = count; $("#ppCount").textContent = count;
-  stampBtn.classList.toggle("again", P.stamped.has(i));
   if (say) $("#ppSay").textContent = `${city}, ${country}. Visa options: ${visas}.${P.stamped.has(i) ? " Stamped." : ""}`;
 }
 function go(to, dir, say) {
@@ -1671,8 +1655,6 @@ function stampIt(mine) {
 }
 function touched() { P.auto = false; P.interacted = true; paintPlay(); hint.classList.add("off"); view?.openNow(); }
 
-$$("[data-step]", hero).forEach(b => b.addEventListener("click", () => { touched(); go(P.sel + +b.dataset.step, +b.dataset.step, true); }));
-stampBtn.addEventListener("click", () => { touched(); stampIt(true); });
 playBtn.addEventListener("click", () => { P.auto = !P.auto; paintPlay(); });
 stage.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); touched(); const d = e.key === "ArrowRight" ? 1 : -1; go(P.sel + d, d, true); }
@@ -1708,10 +1690,8 @@ function drop(e, cancelled) {
 }
 stage.addEventListener("pointerup", e => drop(e, false));
 stage.addEventListener("pointercancel", e => drop(e, true));
-[stage, dock].forEach(el => { el.addEventListener("pointerenter", () => P.over = true); el.addEventListener("pointerleave", () => P.over = false); });
+stage.addEventListener("pointerenter", () => P.over = true); stage.addEventListener("pointerleave", () => P.over = false);
 
-let nameTimer = 0;
-nameInput.addEventListener("input", () => { P.interacted = true; clearTimeout(nameTimer); nameTimer = setTimeout(() => DEST.forEach((_, i) => view?.refresh(i)), 160); });
 
 // left alone, it turns a page and stamps it
 setInterval(() => {
@@ -2277,7 +2257,7 @@ function choreograph() {
     .from("#h1 .w>span", { yPercent: 115, duration: .9, ease: "expo.out", stagger: .06 }, .3)
     .from(".intro", { y: 24, autoAlpha: 0, duration: .7, ease: "power3.out", stagger: .07 }, .6)
     .from(".pp-stage", { autoAlpha: 0, duration: 1.1, ease: "power2.out" }, .3)
-    .from("#dock", { y: 40, autoAlpha: 0, duration: .9, ease: "back.out(1.4)" }, 1)
+    .from("#play", { autoAlpha: 0, duration: .6 }, 1.2)
     .from(".pp .stats,.pp>.cue", { y: 24, autoAlpha: 0, duration: .6, ease: "power3.out" }, 1.4)
     .fromTo(n, { v: 0 }, { v: 1, duration: 1.4, ease: "power2.out", onUpdate: paintStats }, 1.6);
   paintStats();
@@ -3040,54 +3020,27 @@ async function bootHero() {
   board.innerHTML = WHY.map(([n, i, t]) => `<li><article><div class="why-ico">${icon(ICO[i])}</div><div class="why-txt"><h3>${n}</h3><p>${t}</p></div></article></li>`).join("");
   inView(whySec, v => { if (v) whySec.classList.add("in"); }, .15);
 
-  /* the board and each card follow the cursor; cards ripple gently when there is no cursor */
+  /* one card at a time is the active one, as in "support" below: it lifts and lights up through CSS transitions (so it
+     moves smoothly on phones as well as with a mouse). Hover or a tap picks a card; left alone, the next one lights up
+     every 2.6 s; with a mouse the active card also leans a little toward the pointer. */
   if (!REDUCED) {
-    const spot = $(".why-spot", whySec), planes = $$(".why-plane", whySec);
-    const cards = $$("li", board).map(li => ({ li, el: li.firstElementChild, lift: 0, rx: 0, ry: 0 }));
-    let tx = 0, ty = 0, cx = 0, cy = 0, px = 0, py = 0, held = false, frame = 0;
-    const point = e => {
-      const r = whySec.getBoundingClientRect(), s = stage.getBoundingClientRect();
-      held = true; tx = clamp((e.clientX - r.left) / r.width) - .5; ty = clamp((e.clientY - r.top) / r.height) - .5;
-      px = e.clientX - s.left; py = e.clientY - s.top;
-    };
-    const release = () => held = false;
-    whySec.addEventListener("pointermove", point); whySec.addEventListener("pointerdown", point);
-    whySec.addEventListener("pointerleave", release); whySec.addEventListener("pointercancel", release);
-    whySec.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") release(); });
-    // card centres and sizes don't change while the cards tilt (transforms leave the layout alone): measure them
-    // once per layout instead of six times a frame, which made Chrome redo the layout dozens of times per frame
-    const geo = { gen: -1 };
-    const sizes = () => {
-      if (geo.gen !== layoutGen) Object.assign(geo, { gen: layoutGen, wide: innerWidth >= 900, w: whySec.offsetWidth, h: whySec.offsetHeight,
-        cards: cards.map(({ li }) => ({ w: li.offsetWidth, h: li.offsetHeight, x: li.offsetLeft + li.offsetWidth / 2, y: li.offsetTop + li.offsetHeight / 2 })) });
-      return geo;
-    };
-    const move = now => {
-      const g = sizes();
-      if (!held) { tx = Math.sin(now / 2100) * .2; ty = Math.sin(now / 2900) * .14; }
-      cx += (tx - cx) * .08; cy += (ty - cy) * .08;
-      setStyle(board, "transform", `rotateY(${(cx * (g.wide ? 16 : 6)).toFixed(2)}deg) rotateX(${(-cy * (g.wide ? 14 : 3)).toFixed(2)}deg)`);
-      cards.forEach((c, i) => {
-        const { w, h, x, y } = g.cards[i];
-        const dx = px - x, dy = py - y;
-        const near = held ? clamp(1 - Math.hypot(dx, dy) / (w * 1.05)) : 0;
-        const wave = held ? 0 : (Math.sin(now / 700 - i * .9) + 1) * 11;
-        c.lift += (near * 80 + wave - c.lift) * .12;
-        c.ry += (clamp(dx / w, -.6, .6) * near * 26 - c.ry) * .12;
-        c.rx += (clamp(-dy / h, -.6, .6) * near * 26 - c.rx) * .12;
-        setStyle(c.el, "transform", `translateZ(${c.lift.toFixed(1)}px) rotateY(${c.ry.toFixed(2)}deg) rotateX(${c.rx.toFixed(2)}deg)`);
-        const isNear = near > .55; if (c.near !== isNear) { c.near = isNear; c.el.classList.toggle("near", isNear); }
+    const cards = $$("article", board);
+    let active = -1, held = false, seen = false;
+    const show = i => { active = i; cards.forEach((el, k) => el.classList.toggle("near", k === i)); };
+    cards.forEach((el, i) => {
+      const li = el.parentElement;
+      li.addEventListener("pointerenter", () => { held = true; if (i !== active) show(i); });
+      li.addEventListener("pointerdown", () => { held = true; if (i !== active) show(i); });
+      li.addEventListener("pointerleave", () => { held = false; el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); });
+      if (FINE) li.addEventListener("pointermove", e => {
+        const r = li.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        el.style.setProperty("--ry", (x * 10).toFixed(2) + "deg"); el.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg");
       });
-      setStyle(spot, "transform", `translate(${(cx * g.w).toFixed(1)}px, ${(cy * g.h).toFixed(1)}px)`);
-      planes.forEach((p, i) => setStyle(p, "transform", `translate(${(cx * (i ? 70 : -70)).toFixed(1)}px, ${(cy * -60).toFixed(1)}px)`));
-      frame = requestAnimationFrame(move);
-    };
-    inView(whySec, v => {
-      if (v && !frame) frame = requestAnimationFrame(move);
-      else if (!v && frame) { cancelAnimationFrame(frame); frame = 0; }
-    }, .05);
+    });
+    show(0);
+    inView(whySec, v => { seen = v; }, .2);
+    setInterval(() => { if (seen && !held && !document.hidden) show((active + 1) % cards.length); }, 2600);
   }
-
   /* ── support: six steps along one route, each with a 3D object ── */
   const STEPS = [
     ["Profile Evaluation", "profile", "/free-assessment", "We assess your academic background, goals & eligibility to create the best plan.", "#2F6BFF"],
@@ -3527,10 +3480,10 @@ async function bootHero() {
   $$(".sec-head, .st-head, .tk-copy, .book-intro, #h-elig, .flip-top > div").forEach(el => { el.classList.add("rv"); rise.observe(el); });
 
   /* ── free ticket: a gift opens, the ticket spins out and the airliner circles it ── */
-  const ticket = $("#ticket"), canvas = $("#jetgl"), replay = $("#giftReplay");
+  const ticket = $("#ticket"), canvas = $("#jetgl");
   let failed = false;
   const fallback = () => {
-    if (failed) return; failed = true; ticket.classList.remove("has3d"); replay.hidden = true;
+    if (failed) return; failed = true; ticket.classList.remove("has3d");
     canvas.replaceWith(Object.assign(document.createElement("div"), { className: "jet-fallback", innerHTML: '<svg viewBox="0 0 96 64" aria-hidden="true"><path fill="currentColor" d="M48 2 54 26 94 46 94 52 54 42 52 54 62 61 62 63 48 59 34 63 34 61 44 54 42 42 2 52 2 46 42 26Z"/></svg>' }));
   };
   async function buildGift() {
@@ -3735,17 +3688,16 @@ async function bootHero() {
     if (renderer.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});
     ticket.classList.add("has3d");
     new ResizeObserver(resize).observe(canvas); resize();
-    // opens when mostly on screen; closes again once it has left, so it replays next visit
+    // opens by itself once a third of it is on screen (on any screen size); closes again once it has left, so it
+    // opens again on the next visit
     new IntersectionObserver(([en]) => {
       visible = en.isIntersecting;
-      if (!visible) since = null; else if (en.intersectionRatio >= .55 && since === null) since = time;
+      if (!visible) since = null; else if (en.intersectionRatio >= .3 && since === null) since = time;
       run();
-    }, { threshold: [0, .55] }).observe(canvas);
+    }, { threshold: [0, .3] }).observe(canvas);
     document.addEventListener("visibilitychange", run);
     if (!REDUCED) {
-      replay.hidden = false;
       const again = () => since = time;
-      replay.addEventListener("click", e => { e.stopPropagation(); again(); if (innerWidth < 900) canvas.scrollIntoView({ block: "center", behavior: "smooth" }); });
       ticket.addEventListener("click", e => { if (!e.target.closest(".tk-copy, a, button")) again(); });
       ticket.addEventListener("pointermove", e => {
         const r = ticket.getBoundingClientRect(); held = true;
@@ -4141,9 +4093,11 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
 @media(max-width:600px){:root[data-ga-theme="light"] header{background-image:linear-gradient(rgba(217,228,250,.97) 0,rgba(217,228,250,.93) 72%,transparent)}}
 :root[data-ga-theme="light"] .hero.pp{background:radial-gradient(46% 44% at 67% 36%,rgba(255,255,255,.95),transparent 72%),radial-gradient(40% 40% at 90% 20%,rgba(255,190,130,.35),transparent 75%),linear-gradient(180deg,#EDF2FC 0%,#D9E4FA 58%,#D9E4FA 100%)}
 :root[data-ga-theme="light"] .grad .w>span{background-image:linear-gradient(100deg,#1D4ED8 0%,#07788C 30%,#C2500A 55%,#07788C 78%,#1D4ED8 100%)}
-:root[data-ga-theme="light"] .pp-field{background:#fff;border-color:var(--field)}
-:root[data-ga-theme="light"] .pp-field input::placeholder{color:#56618A}
-:root[data-ga-theme="light"] .pp-bar{background:var(--card);border-color:var(--edge);box-shadow:var(--lift)}
+:root[data-ga-theme="light"] .pp-lede{color:var(--muted)}
+:root[data-ga-theme="light"] .pp-points{border-top-color:var(--edge)}
+:root[data-ga-theme="light"] .pp-points li{color:var(--text)}
+:root[data-ga-theme="light"] .pp-points svg{stroke:#D9631A}
+:root[data-ga-theme="light"] .pp-play{background:rgba(255,255,255,.85);border-color:var(--edge);color:var(--text)}
 :root[data-ga-theme="light"] .pp-arrow{background:#E6EDFD;border-color:var(--field);color:#0B1736}
 :root[data-ga-theme="light"] .pp-play{color:#0B1736}
 :root[data-ga-theme="light"] .pp .stats{background:var(--card);border-color:var(--edge);box-shadow:var(--lift)}
@@ -4291,7 +4245,7 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
      right, left, right…, so every leg is a sweep right across the screen. L: in the margin left of a centred heading,
      or just above the start of a left-aligned one (dx/dy adjust that spot); R: in the open space right of the heading. */
   const STOPS = [
-    ["home", "#copy h1", "the start", { side: "L", dy: -96 }],
+    ["home", "#copy h1", "the start", { side: "L", dy: -96, phone: "#h1 .ln" }],
     ["services", "#h-svc", "Services", { side: "R" }],
     ["why", "#h-why", "Why GoAbroadly", { side: "L", loop: true }],
     ["flip", "#h-flip", "Destinations", { side: "R" }],
@@ -4387,7 +4341,7 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
         const c = mix(light ? [217, 99, 26] : [255, 160, 90], light ? [29, 78, 216] : [110, 231, 249], Math.min(1, age * 1.3));
         g.strokeStyle = `rgba(${c.map(Math.round)},${(pass ? .9 : .22) * life})`;
         g.lineWidth = (pass ? 2.2 : 9) * (.35 + .65 * life) * (narrow ? .7 : 1);
-        g.beginPath(); g.moveTo(x0, y0 - scrollY); g.lineTo(x1, y1 - scrollY); g.stroke();
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
       }
     }
     g.restore();
@@ -4399,7 +4353,7 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 12 * dt;
       const a = p.life / p.max, tw = .6 + .4 * Math.sin(p.life * 30 + p.seed);
       g.fillStyle = p.cool ? `rgba(${light ? "29,78,216" : "110,231,249"},${a * tw})` : `rgba(${light ? "217,99,26" : "255,190,120"},${a * tw})`;
-      g.beginPath(); g.arc(p.x, p.y - scrollY, p.r * (.5 + a * .5), 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(p.x, p.y, p.r * (.5 + a * .5), 0, Math.PI * 2); g.fill();
     }
     g.restore();
   }
@@ -4410,7 +4364,7 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
       if (t > 2.2) { stamps.splice(j, 1); continue; }
       const pop = t < .25 ? 1.5 - .5 * smooth(t / .25) : 1, a = t < .1 ? t / .1 : t > 1.6 ? 1 - (t - 1.6) / .6 : 1;
       const col = light ? `rgba(180,74,8,${a * .9})` : `rgba(255,170,110,${a * .92})`;
-      g.save(); g.translate(s.x, s.y - scrollY); g.rotate(-.12); g.scale(pop, pop);
+      g.save(); g.translate(s.x, s.y); g.rotate(-.12); g.scale(pop, pop);
       g.font = `700 ${narrow ? 9 : 10.5}px Sora, Inter, sans-serif`;
       const top = "ARRIVED", name = s.name.toUpperCase(), w = Math.max(g.measureText(name).width, g.measureText(top).width) + 26, h = narrow ? 34 : 40;
       g.strokeStyle = col; g.lineWidth = 2; g.setLineDash([]);
@@ -4424,13 +4378,12 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
 
   /* ── where the plane rests for a stop, from its heading's live box (sticky sections included) ── */
   // where the plane waits for a stop: x, y on screen, which way it faces, and which side its arrival stamp goes (sx)
-  function restAt(s) {
-    const r = s.head.getBoundingClientRect(), a = s.at, L = a.side === "L", mid = r.top + Math.min(r.height, 60) / 2;
-    if (narrow) return { x: L ? 34 : W - 34, y: r.top - 30, face: L ? 1 : -1, sx: 0 };   // phones: the corners above the heading
-    if (L && r.left - 70 > 90) return { x: Math.max(70, r.left - 70 - W * .04), y: mid, face: 1, sx: -1 };
-    if (L) return { x: r.left + (a.dx ?? 30), y: r.top + (a.dy ?? -46), face: 1, sx: 0 };
-    return { x: Math.min(W - 70, Math.max(r.right + 70, W * .68)), y: mid, face: -1, sx: 1 };
-  }
+  /* the route: a dashed flight path down the right edge of the screen, from Ahmedabad (AMD) at the top to "YOU" at the
+     bottom, with one stop per section, evenly spaced. It stays out of the page's content. */
+  const rail = () => narrow
+    ? { x: W - 15, top: 96, bot: H - 104, orx: 7, ory: 4, loop: 13 }
+    : { x: W - 48, top: 116, bot: H - 124, orx: 12, ory: 6, loop: 28 };
+  const stopY = (R, j) => R.top + (R.bot - R.top) * Math.min(j, STOPS.length - 1) / (STOPS.length - 1);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = k => k * k * (3 - 2 * k);
   const docTop = el => el.getBoundingClientRect().top + scrollY;
 
@@ -4446,6 +4399,35 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     // fly during the last stretch before the next section arrives (at most one screen, at least a third of one)
     const end = tops[i + 1], span = end - tops[i], fly = clamp(span * .5, H * .35, H * .9);
     return { i, k: smooth(clamp((y - (end - fly)) / fly, 0, 1)) };
+  }
+
+  /* ── the route on screen: dashed ahead, a glowing line where the plane has flown, a dot per stop ── */
+  let pulse = null;
+  function drawRail(light, R, cur, along) {
+    const ink = light ? "29,78,216" : "110,231,249", orange = light ? "217,99,26" : "255,138,61";
+    g.save(); g.lineCap = "round";
+    g.setLineDash([3, 7]); g.lineWidth = 2; g.strokeStyle = `rgba(${ink},${light ? .4 : .32})`;
+    g.beginPath(); g.moveTo(R.x, R.top); g.lineTo(R.x, R.bot); g.stroke();
+    g.setLineDash([]);
+    const gr = g.createLinearGradient(0, R.top, 0, R.bot); gr.addColorStop(0, `rgb(${ink})`); gr.addColorStop(1, `rgb(${orange})`);
+    g.strokeStyle = gr; g.lineWidth = 2.6; g.shadowColor = `rgba(${orange},.6)`; g.shadowBlur = light ? 0 : 8;
+    g.beginPath(); g.moveTo(R.x, R.top); g.lineTo(R.x, clamp(along, R.top, R.bot)); g.stroke(); g.shadowBlur = 0;
+    STOPS.forEach((_, j) => {
+      const y = stopY(R, j), r = narrow ? 2.6 : 3.6;
+      g.beginPath(); g.arc(R.x, y, r, 0, Math.PI * 2);
+      if (j <= cur) { g.fillStyle = `rgb(${orange})`; g.fill(); }
+      else { g.fillStyle = light ? "#EEF3FF" : "#0B132F"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = `rgba(${ink},.7)`; g.stroke(); }
+    });
+    if (pulse) {                                                      // a ring spreads from the stop just reached
+      const u = (time - pulse.t0) / 1.1;
+      if (u >= 1) pulse = null;
+      else { g.beginPath(); g.arc(R.x, stopY(R, pulse.j), 4 + u * 18, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = `rgba(${orange},${1 - u})`; g.stroke(); }
+    }
+    if (!narrow) {                                                    // the ends: from Ahmedabad, to wherever you are going
+      g.font = "600 10px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillStyle = `rgba(${ink},.85)`;
+      g.fillText("AMD", R.x, R.top - 12); g.fillStyle = `rgba(${orange},.95)`; g.fillText("YOU", R.x, R.bot + 20);
+    }
+    g.restore();
   }
 
   /* ── motion ── */
@@ -4467,32 +4449,29 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     setTimeout(() => { if (takeoff && takeoff.t0 == null) { takeoff.t0 = time; burst(); } }, 2500);   // no "fly": go anyway
     takeoff = { t0: null, x0: +d.x, y0: +d.y, dx: m > .5 ? d.vx / m : 1, dy: m > .5 ? d.vy / m : 0, size: +d.size || 40 };
     st.x = takeoff.x0; st.y = takeoff.y0; st.vx = takeoff.dx * 300; st.vy = takeoff.dy * 300; st.seen = true;
-    st.yaw = takeoff.dx >= 0 ? 0 : Math.PI;
+    st.yaw = 0; st.pitch = Math.atan2(-takeoff.dy, takeoff.dx);
     waiting = false; ack = true;
   });
   function burst() {
     for (let j = 0; j < 26; j++) { const an = Math.random() * Math.PI * 2, sp = 50 + Math.random() * 120;
-      sparks.push({ x: st.x, y: st.y + scrollY, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, r: 1 + Math.random() * 2, life: 1, max: 1, seed: j, cool: j % 3 === 0 }); }
+      sparks.push({ x: st.x, y: st.y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, r: 1 + Math.random() * 2, life: 1, max: 1, seed: j, cool: j % 3 === 0 }); }
   }
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; time += dt;
     const { i, k } = leg(), A = STOPS[i], B = STOPS[Math.min(i + 1, STOPS.length - 1)];
-    const a = restAt(A), b = restAt(B), fly = Math.sin(Math.PI * k), rest = 1 - fly;
+    const fly = Math.sin(Math.PI * k), rest = 1 - fly, R = rail();
     nextStop = Math.min(i + (k > .5 ? 2 : 1), STOPS.length - 1);
-    // the target: the rest spot, or a point on the arc between two of them
-    let tx = a.x + (b.x - a.x) * smooth(k), ty = a.y + (b.y - a.y) * k;
-    ty += fly * Math.min(150, H * .16) * (i % 2 ? 1 : -1);             // the sweeps bow up and down in turn: a wave down the page
-    // a loop-the-loop in the middle of the legs that ask for one
+    const ya = stopY(R, i), yb = stopY(R, i + 1), along = ya + (yb - ya) * smooth(k);   // where it is on the route
+    // waiting at a stop: it circles the stop, as the loader's plane circles its globe (bigger on the near side)
+    const orb = time * 2.1;
+    let tx = R.x + Math.cos(orb) * R.orx * rest, ty = along + Math.sin(orb) * R.ory * rest, depth = 1 + Math.sin(orb) * .1 * rest;
+    // between stops: a loop-the-loop out to the left of the route, halfway
     let loopAng = 0;
-    if (B.at.loop && k > .3 && k < .7) {
+    if (k > .3 && k < .7) {
       loopAng = Math.PI * 2 * smooth((k - .3) / .4);
-      const R = narrow ? 34 : 70;
-      tx += R * Math.sin(loopAng) * (b.x >= a.x ? 1 : -1); ty -= R * (1 - Math.cos(loopAng));
+      tx -= R.loop * (1 - Math.cos(loopAng)); ty += R.loop * Math.sin(loopAng) * .9;
     }
-    // waiting by a heading: a slow figure of eight
-    tx += Math.sin(time * 1.05) * (narrow ? 6 : 16) * rest; ty += Math.sin(time * 2.1) * (narrow ? 4 : 8) * rest;
-    tx = clamp(tx, 30, W - 30); ty = clamp(ty, 96, H - 44);             // stay on screen, below the site's header
     if (waiting) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); hit.style.visibility = "hidden"; return; }
     hit.style.visibility = "";
     if (!st.seen) { st.x = tx - 320; st.y = ty + 160; st.seen = true; } // first appearance: glides in from the lower left
@@ -4518,51 +4497,50 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     const vx = (st.x - px) / dt, vy = (st.y - py) / dt;
     if (!takeoff || takeoff.t0 != null) { st.vx += (vx - st.vx) * .2; st.vy += (vy - st.vy) * .2; }  // parked: keeps the loader's heading
     const speed = Math.hypot(st.vx, st.vy), moving = speed > 60;
-    // face the way it flies; while waiting, face the page's content
-    const faceRight = moving && !loopAng ? st.vx > -20 : (k > .5 ? b.face : a.face) > 0;
-    st.yaw += ((faceRight ? 0 : Math.PI) - st.yaw) * (1 - Math.exp(-dt * 3.2));
-    const dir = Math.cos(st.yaw) >= 0 ? 1 : -1;
-    let wantPitch = moving ? clamp(Math.atan2(-st.vy, Math.abs(st.vx) + 60), -.75, .75) : Math.sin(time * 2.1 + .8) * .12;
-    if (loopAng) wantPitch = loopAng * dir;                             // nose round the loop
-    st.pitch += (wantPitch - st.pitch) * (1 - Math.exp(-dt * (loopAng ? 14 : 5)));
-    const wantBank = clamp(st.vy / 800, -.55, .55) + Math.cos(time * 1.05) * .22 * rest;  // leans into the eight
-    st.bank += (wantBank - st.bank) * (1 - Math.exp(-dt * 4));
+    // seen from above, like a plane on a flight tracker: the nose turns in the screen's plane to wherever it flies
+    // (yaw stays 0 once the take-off is over), and it leans into its turns
+    st.yaw += (0 - st.yaw) * (1 - Math.exp(-dt * 6));
+    const dir = 1;
+    const prevPitch = st.pitch;
+    if (speed > 8) { const want = Math.atan2(-st.vy, st.vx), d = Math.atan2(Math.sin(want - st.pitch), Math.cos(want - st.pitch)); st.pitch += d * (1 - Math.exp(-dt * (loopAng ? 16 : 8))); }
+    const turn = Math.atan2(Math.sin(st.pitch - prevPitch), Math.cos(st.pitch - prevPitch)) / dt;
+    st.bank += (clamp(-turn * .12, -.6, .6) - st.bank) * (1 - Math.exp(-dt * 5));
     const roll = B.at.roll && k > .15 && k < .85 ? Math.PI * 2 * smooth((k - .15) / .7) : 0;   // the barrel roll
 
     // arrival: the stamp, and a burst of sparks
     if (k < .02 && i !== arrived && Math.hypot(st.x - tx, st.y - ty) < 40) {
       if (arrived !== -1 || i > 0) {
-        // beside the plane, on the side away from the heading; phones have no margin to spare, so only the sparks there
-        const off = a.sx < 0 ? [-118, 6] : a.sx > 0 ? [120, 6] : [0, -58];
-        if (!narrow) stamps.push({ x: clamp(st.x + off[0], 90, W - 90), y: st.y + off[1] + scrollY, name: A.name, t0: time });
+        // to the left of the stop, beside the route; phones have no room for it, so only the sparks there
+        if (!narrow) stamps.push({ x: R.x - 112, y: ya, name: A.name, t0: time });
+        pulse = { j: i, t0: time };
         for (let j = 0; j < 18; j++) { const an = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 90;
-          sparks.push({ x: st.x, y: st.y + scrollY, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, r: 1 + Math.random() * 1.8, life: .8, max: .8, seed: j, cool: j % 3 === 0 }); }
+          sparks.push({ x: R.x, y: ya, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, r: 1 + Math.random() * 1.8, life: .8, max: .8, seed: j, cool: j % 3 === 0 }); }
       }
       arrived = i;
     } else if (k > .1) arrived = -2;
 
     const light = root.getAttribute("data-ga-theme") === "light";
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const scale = narrow ? 19 : 36;
+    const scale = (narrow ? 13 : 24) * depth;
     // the trail starts at the tail; sparks shed while flying (a few while waiting)
     const tailX = st.x - Math.cos(st.yaw) * Math.cos(st.pitch) * scale * .9, tailY = st.y + Math.sin(st.pitch) * scale * .9 * dir;
-    if (speed > 25) trail.push([tailX, tailY + scrollY, time]);
+    if (speed > 25) trail.push([tailX, tailY, time]);
     while (trail.length && time - trail[0][2] > TRAIL_LIFE) trail.shift();
     sparkAcc += dt * (moving ? 40 : 3);
-    while (sparkAcc > 1) { sparkAcc--; sparks.push({ x: tailX + (Math.random() - .5) * 6, y: tailY + scrollY + (Math.random() - .5) * 6,
+    while (sparkAcc > 1) { sparkAcc--; sparks.push({ x: tailX + (Math.random() - .5) * 6, y: tailY + (Math.random() - .5) * 6,
       vx: (Math.random() - .5) * 30 - st.vx * .05, vy: (Math.random() - .5) * 30, r: .8 + Math.random() * 1.6, life: .6 + Math.random() * .6, max: 1.2, seed: Math.random() * 9, cool: Math.random() < .35 }); }
     if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
-    drawTrail(light, time); drawSparks(light, dt); drawStamps(light, time);
+    drawRail(light, R, i, along); drawTrail(light, time); drawSparks(light, dt); drawStamps(light, time);
     // the base roll shows the wings from above at three quarters (it follows the yaw, so the top of the paper faces the
     // viewer whichever way the plane points); bank, the barrel roll and a little flutter go on top
     const flutter = Math.sin(time * 9) * .025 * (moving ? 1 : .4);
-    drawPlane(st.x, st.y, scale * grow * (hover ? 1.12 : 1), Math.cos(st.yaw) * (.95 + st.bank) + roll + flourish + flutter, st.yaw, st.pitch, light);
+    drawPlane(st.x, st.y, scale * grow * (hover ? 1.15 : 1), Math.cos(st.yaw) * (.95 + st.bank) + roll + flourish + flutter, st.yaw, st.pitch, light);
     if (ack) { ack = false; parent.postMessage({ ga: "took-off" }, location.origin); }   // drawn where the loader's plane is: it can go
 
     hit.style.transform = `translate(${st.x}px,${st.y}px)`;
     if (hover) {
-      const tw = tip.offsetWidth, left = st.x + 44 + tw > W - 8;
-      tip.style.transform = `translate(${left ? st.x - 44 - tw : st.x + 44}px,${st.y - 14}px)`;
+      const tw = tip.offsetWidth;                                        // to the left: the route is at the right edge
+      tip.style.transform = `translate(${Math.max(8, st.x - 40 - tw)}px,${st.y - 14}px)`;
     }
   }
   /* the plane as a button: the next stop */
