@@ -41,6 +41,8 @@ export const CACHE_TAGS = {
   whatsapp: "whatsapp",
   // the phone number and email shown across the site
   contact: "contact",
+  // the Google reviews on /student-reviews
+  reviews: "reviews",
 } as const;
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 export const ALL_CACHE_TAGS: readonly CacheTag[] = Object.values(CACHE_TAGS);

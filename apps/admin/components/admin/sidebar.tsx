@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, BookOpen, CalendarCheck, ChartColumn, ClipboardList, FileQuestion, Globe2, History, Image, Inbox, LayoutDashboard, MessageCircle, Phone, Tags, Users, Wrench } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarCheck, ChartColumn, ClipboardList, FileQuestion, Globe2, History, Image, Inbox, LayoutDashboard, MessageCircle, Phone, Star, Tags, Users, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { withBase } from "@/lib/base-path";
 
@@ -17,6 +17,7 @@ const NAV = [
   { href: "/blog", label: "Blog posts", icon: BookOpen },
   { href: "/blog/topics", label: "Blog topics & stages", icon: Tags },
   { href: "/faqs", label: "Home page FAQs", icon: FileQuestion },
+  { href: "/google-reviews", label: "Google reviews", icon: Star },
   { href: "/contact-details", label: "Contact details", icon: Phone },
   { href: "/whatsapp", label: "WhatsApp button", icon: MessageCircle },
   { href: "/forms", label: "Website forms", icon: ClipboardList },

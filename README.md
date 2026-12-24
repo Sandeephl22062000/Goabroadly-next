@@ -88,6 +88,11 @@ Why things are the way they are: [DECISIONS.md](DECISIONS.md).
   came from, browsers and systems. Counted by the site itself, without cookies or stored IPs; bots are left out.
 - **Website forms.** The consultation time slots. The enquiry form's countries and services are the published ones,
   shown there; the site's API accepts only what the forms offer.
+- **Google reviews.** The reviews from the GoAbroadly Google Business Profile, shown on /student-reviews with
+  Google's own rating and review count. A super admin connects the Google account once (and picks the business
+  location if it manages several); after that, **Sync now** copies every review, and a scheduled sync can keep
+  them current (see [Google reviews](#google-reviews)). Each review can be hidden from the site, and replies typed
+  here are posted publicly on Google. Reviews with no written comment count toward the rating but aren't shown.
 - **Activity log.** Who changed what and when, with before/after values.
 - **Sign-in protection.** After 5 wrong passwords for an account (or 30 from one connection) sign-in pauses for 15
   minutes.
@@ -173,6 +178,28 @@ Content that is still kept in code: visa types and legal pages (`apps/web/data`)
    both apps.
 
 Back up the PostgreSQL database (`pg_dump`) and the uploads folder.
+
+## Google reviews
+
+The admin reads the reviews through the **Google Business Profile API** with the owner's sign-in (OAuth), so it gets
+every review, not only the five a public listing shows. Visitors never call Google: the site reads the copies in the
+database.
+
+1. **Ask Google for access.** In Google Cloud Console, create a project with the account that manages the GoAbroadly
+   profile, then send Google the *Business Profile API access request*. Until it's approved the APIs answer 403.
+2. **Enable the APIs:** My Business Account Management API, My Business Business Information API and Google My
+   Business API (reviews are still on its v4 endpoints).
+3. **Create the sign-in client:** APIs & Services → Credentials → OAuth client ID, type *Web application*. Its
+   authorised redirect URI is the admin's address plus `/api/google/callback`, e.g.
+   `https://admin.goabroadly.in/api/google/callback` (the Google reviews screen shows the exact one). Put the client
+   ID and secret in the admin's env as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and restart it.
+4. **Connect:** Google reviews → Connect Google account (super admins), then Sync now.
+5. **Optional, keep it current:** set `GOOGLE_SYNC_SECRET` (32+ random characters) and have a scheduler call
+   `curl -X POST https://admin.goabroadly.in/api/google/sync -H "Authorization: Bearer <secret>"` every few hours
+   (cron, Windows Task Scheduler or the host's scheduler).
+
+The sign-in is stored encrypted with a key derived from `AUTH_SECRET`; if that secret changes, connect again.
+Disconnecting signs the app out of Google; the copied reviews stay on the site until *Remove copied reviews*.
 
 ## Troubleshooting
 

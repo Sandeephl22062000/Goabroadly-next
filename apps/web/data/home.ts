@@ -31,9 +31,6 @@ export const PROOF_STATS: { value: number; suffix: string; label: string; note?:
 ];
 export const PROOF_STATS_TODO = true; // TODO_CONFIRM: set to false once the owner confirms the four values above
 
-/** The Google rating badge. TODO_CONFIRM the numbers; TODO_GOOGLE_URL: the business profile link. */
-export const GOOGLE = { rating: "4.9", reviews: "2,000+", url: "TODO_GOOGLE_URL" };
-
 /** Partner university logos: placeholders until real, permitted logos are supplied (TODO_LOGO). */
 export const PARTNER_LOGOS: { name: string; src?: string }[] = Array.from({ length: 6 }, (_, i) => ({ name: `TODO_LOGO ${i + 1}` }));
 

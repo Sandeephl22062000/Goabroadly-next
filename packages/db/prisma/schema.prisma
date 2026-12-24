@@ -311,6 +311,33 @@ model Setting {
   updatedAt DateTime @updatedAt
 }
 
+// ───────────── Google reviews ─────────────
+
+// reviews from the business's Google profile, copied by the admin's sync (apps/admin/lib/google/sync.ts) through the
+// Google Business Profile API. The sync adds new ones, updates edited ones and removes those deleted on Google; only
+// `hidden` is ours, so hiding a review survives every sync.
+model GoogleReview {
+  id          String    @id @default(cuid())
+  // Google's review id (the last part of its resource name)
+  googleId    String    @unique
+  authorName  String
+  // the reviewer's Google profile photo (googleusercontent.com), when they have one
+  authorPhoto String?
+  // 1 to 5
+  rating      Int
+  // as the reviewer wrote it (Google's translation removed); may be empty for a rating alone
+  comment     String    @default("")
+  // the business's public reply, if any
+  reply       String?
+  replyAt     DateTime?
+  postedAt    DateTime
+  editedAt    DateTime
+  hidden      Boolean   @default(false)
+  syncedAt    DateTime  @default(now())
+
+  @@index([hidden, postedAt])
+}
+
 // ───────────── media library ─────────────
 
 model Media {

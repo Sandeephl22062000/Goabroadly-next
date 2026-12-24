@@ -2,7 +2,14 @@
 // A missing row means the default below, so a fresh database works before anyone has saved a setting.
 import { z } from "zod";
 
-export const SETTING_KEYS = { consultationTimes: "consultationTimes", whatsapp: "whatsapp", contactDetails: "contactDetails" } as const;
+export const SETTING_KEYS = {
+  consultationTimes: "consultationTimes", whatsapp: "whatsapp", contactDetails: "contactDetails",
+  // the Google profile's rating, review count and links, written by each reviews sync (google-reviews.ts); public
+  googleReviews: "googleReviews",
+  // the admin's link to Google: the encrypted refresh token, the chosen location, the last sync. Admin only: the site
+  // never reads it (apps/admin/lib/google/connection.ts)
+  googleConnection: "googleConnection",
+} as const;
 
 // ── consultation time slots (the booking forms on / and /free-assessment) ──
 

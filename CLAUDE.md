@@ -74,5 +74,12 @@
 - The phone number and email shown on the site are one setting (admin → Contact details, `@ga/shared/contact`), read by
   `lib/data/contact.ts` (cache tag "contact"): the Footer (via the root layout), the Contact page, the enquiry form's
   thank-you message, the home page footer (`withContact`) and the PDF reports' footer. Don't hard-code them again.
+- Google reviews: the admin's Google reviews screen connects the business's Google account (OAuth, refresh token
+  encrypted in the `googleConnection` setting) and syncs its reviews through the Business Profile API into the
+  `GoogleReview` table (`apps/admin/lib/google/`: `api.ts` calls Google, `sync.ts` fetches then writes in one
+  transaction; parsing in `@ga/shared/google-reviews`). The site's /student-reviews reads them through
+  `lib/data/reviews.ts` (cache tag "reviews"), with Google's own rating and count (the `googleReviews` setting). Show
+  reviews as Google has them; never add or edit reviews by hand. `GOOGLE_API_BASE` points the admin at a stand-in
+  server for testing.
 - `scripts/parity.mjs` compares two running builds page by page (HTML, meta, screenshots in both themes).
 - Open tasks: port the home page; optionally convert the remaining JSX components to TypeScript.

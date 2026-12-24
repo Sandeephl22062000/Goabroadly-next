@@ -42,6 +42,8 @@ export async function mutate<S extends z.ZodType, T = null>(opts: {
   input: unknown;
   tags: readonly CacheTag[];
   run: (data: z.output<S>, ctx: { tx: Tx; user: CurrentUser }) => Promise<RunResult<T>>;
+  /** the transaction's time limit in ms (Prisma's default is 5 s; a long write such as a reviews sync needs more) */
+  timeout?: number;
 }, sessionOpts: { allowPasswordChange?: boolean } = {}): Promise<ActionResult<T>> {
   try {
     const user = await assertUser(opts.role, sessionOpts);
@@ -59,7 +61,7 @@ export async function mutate<S extends z.ZodType, T = null>(opts: {
         })),
       });
       return r;
-    });
+    }, opts.timeout ? { timeout: opts.timeout } : undefined);
 
     const refreshed = await revalidateWeb([...opts.tags, ...(result.tags ?? [])]);
     return {
