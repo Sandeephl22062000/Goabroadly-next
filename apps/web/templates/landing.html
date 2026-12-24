@@ -278,10 +278,6 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 .pp-stage .pp-hint.off{opacity:0;visibility:hidden;transition-delay:0s}
 
 /* pause / play for the page turning, in the passport's top corner */
-.pp-play{position:absolute;z-index:5;top:10px;right:10px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer;
-  border:1px solid rgba(255,255,255,.2);background:rgba(6,12,32,.55);color:#DCE3F7;font-size:12px;transition:border-color .3s,background .3s}
-.pp-play:hover,.pp-play:focus-visible{border-color:var(--glow);background:rgba(6,12,32,.8)}
-.pp-play[hidden]{display:none}
 .pp-scrollcue{display:none}
 .pp-scrollcue span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{50%{translate:0 4px}}
@@ -371,7 +367,6 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
       <canvas id="gl" aria-hidden="true"></canvas>
       <p class="pp-hint" id="ppHint"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M2 8h26M7 3 2 8l5 5M23 3l5 5-5 5" fill="none" stroke="#6EE7F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="drag">Drag a page to turn it</span></p>
       <p class="sr" id="ppSay" aria-live="polite"></p>
-      <button type="button" class="pp-play" id="play" aria-label="Pause the page turning">❚❚</button>
     </div>
 
     <div class="pp-tour pp-tour-l" id="tourL" inert>
@@ -1630,14 +1625,12 @@ function stampMark(i) {
   markCache.set(i, c); return c;
 }
 /* ═══════════════════════════ THE PASSPORT: state + controls ═══════════════════════════ */
-const stage = $("#stage"), hero = $("#home"), hint = $("#ppHint"), playBtn = $("#play");
+const stage = $("#stage"), hero = $("#home"), hint = $("#ppHint");
 const P = { sel: 0, stamped: new Set(), mine: new Set(), auto: !REDUCED, interacted: false, close: 0, seen: true, over: false, scrollIdx: -1 };
 let view = null;                                       // set once the 3D booklet (or the flat pages) is ready
 const who = () => "";                                // the passport is made out to "You"
 
 
-const paintPlay = () => { playBtn.textContent = P.auto ? "❚❚" : "▶"; playBtn.setAttribute("aria-label", P.auto ? "Pause the page turning" : "Start the page turning"); playBtn.hidden = REDUCED; };
-paintPlay();
 function paint(say) {
   const i = P.sel, [country, , city] = DEST[i], visas = VISAS[i].join(", ");
   $("#tourCity").textContent = city; $("#tourMon").textContent = LANDMARK[i];
@@ -1653,9 +1646,10 @@ function stampIt(mine) {
   const i = P.sel; if (mine) P.mine.add(i);
   view.stamp(i, () => { P.stamped.add(i); paint(false); if (mine) $("#ppSay").textContent = `${DEST[i][2]} stamped.`; });
 }
-function touched() { P.auto = false; P.interacted = true; paintPlay(); hint.classList.add("off"); view?.openNow(); }
+function touched() { P.auto = false; P.interacted = true; hint.classList.add("off"); view?.openNow(); }
 
-playBtn.addEventListener("click", () => { P.auto = !P.auto; paintPlay(); });
+// the pages turn by themselves (not with reduced motion); they wait while the passport is pointed at or anything in
+// the hero has keyboard focus, and stop for good once someone turns or stamps a page themselves
 stage.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); touched(); const d = e.key === "ArrowRight" ? 1 : -1; go(P.sel + d, d, true); }
   else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); touched(); stampIt(true); }
@@ -1752,7 +1746,7 @@ function onTour(now) {
   if (p > .14) {
     const idx = Math.min(N - 1, Math.floor((p - .14) / .82 * N));
     if (idx !== P.scrollIdx) {
-      P.scrollIdx = idx; P.auto = false; paintPlay(); hint.classList.add("off"); view.openNow();
+      P.scrollIdx = idx; P.auto = false; hint.classList.add("off"); view.openNow();
       go(idx); stampIt(false);
     }
   } else P.scrollIdx = -1;
@@ -2257,7 +2251,6 @@ function choreograph() {
     .from("#h1 .w>span", { yPercent: 115, duration: .9, ease: "expo.out", stagger: .06 }, .3)
     .from(".intro", { y: 24, autoAlpha: 0, duration: .7, ease: "power3.out", stagger: .07 }, .6)
     .from(".pp-stage", { autoAlpha: 0, duration: 1.1, ease: "power2.out" }, .3)
-    .from("#play", { autoAlpha: 0, duration: .6 }, 1.2)
     .from(".pp .stats,.pp>.cue", { y: 24, autoAlpha: 0, duration: .6, ease: "power3.out" }, 1.4)
     .fromTo(n, { v: 0 }, { v: 1, duration: 1.4, ease: "power2.out", onUpdate: paintStats }, 1.6);
   paintStats();
@@ -4097,9 +4090,7 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
 :root[data-ga-theme="light"] .pp-points{border-top-color:var(--edge)}
 :root[data-ga-theme="light"] .pp-points li{color:var(--text)}
 :root[data-ga-theme="light"] .pp-points svg{stroke:#D9631A}
-:root[data-ga-theme="light"] .pp-play{background:rgba(255,255,255,.85);border-color:var(--edge);color:var(--text)}
 :root[data-ga-theme="light"] .pp-arrow{background:#E6EDFD;border-color:var(--field);color:#0B1736}
-:root[data-ga-theme="light"] .pp-play{color:#0B1736}
 :root[data-ga-theme="light"] .pp .stats{background:var(--card);border-color:var(--edge);box-shadow:var(--lift)}
 :root[data-ga-theme="light"] .pp .stats em{color:#9A5B00}
 :root[data-ga-theme="light"] .usp{background:var(--card);border-color:var(--edge);box-shadow:var(--lift)}
