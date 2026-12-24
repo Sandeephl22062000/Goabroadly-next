@@ -18,6 +18,10 @@
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ga-nav .gl-overlay{display:grid;animation:gl-in .3s .3s both}
 .gl.is-done{opacity:0;visibility:hidden;pointer-events:none}
+/* the home page's hand-off (components/HomeFrame.jsx): the plane flies on in the page as the loader fades, so the
+   loader's own plane and its trail go at once instead of fading with the rest */
+.gl-full.is-done .gl-plane,.gl-full.is-done .gl-tail{visibility:hidden;transition:none}
+.gl-hold .gl-spin,.gl-hold .gl-globe,.gl-hold .gl-world *{animation-play-state:paused!important}
 
 .gl-stage{position:relative;width:calc(var(--s)*1.9);height:calc(var(--s)*1.55);display:grid;place-items:center;perspective:900px}
 .gl-world{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:rotateX(-14deg) rotateZ(-9deg)}

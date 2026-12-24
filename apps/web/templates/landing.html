@@ -4324,7 +4324,8 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
   const V = { n: [1.2, 0, 0], t: [-1, .07, 0], k: [-.8, -.36, 0], lo: [-1.04, .18, .86], li: [-1, .11, .32], ro: [-1.04, .18, -.86], ri: [-1, .11, -.32] };
   // orange wing tips: a triangle cut from each wing's trailing corner
   V.la = mix(V.n, V.lo, .74); V.lb = mix(V.lo, V.li, .42); V.ra = mix(V.n, V.ro, .74); V.rb = mix(V.ro, V.ri, .42);
-  const PAPER = [250, 251, 255], FOLD = [222, 229, 250], TIP = [255, 138, 61], KEEL = [255, 150, 80], KEEL2 = [226, 104, 34];
+  // the loader's plane (app/loader.css): orange paper lightening to peach, a darker keel; the tips catch the light
+  const PAPER = [255, 146, 76], FOLD = [255, 196, 152], TIP = [255, 226, 198], KEEL = [214, 104, 38], KEEL2 = [186, 84, 26];
   const TRIS = [
     ["n", "la", "lb", PAPER], ["n", "lb", "li", PAPER], ["la", "lo", "lb", TIP], ["n", "t", "li", FOLD],    // left wing
     ["n", "rb", "ra", PAPER], ["n", "ri", "rb", PAPER], ["ra", "rb", "ro", TIP], ["n", "ri", "t", FOLD],    // right wing
@@ -4364,7 +4365,7 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
       g.beginPath(); g.moveTo(f.pts[0].x, f.pts[0].y); g.lineTo(f.pts[1].x, f.pts[1].y); g.lineTo(f.pts[2].x, f.pts[2].y); g.closePath();
       g.fillStyle = `rgb(${f.col})`; g.fill();
       g.shadowColor = "transparent";
-      g.strokeStyle = light ? "rgba(11,23,54,.32)" : "rgba(255,255,255,.4)"; g.stroke();
+      g.strokeStyle = light ? "rgba(120,45,8,.45)" : "rgba(255,226,198,.55)"; g.stroke();
     }
     g.restore();
     return P.t;                                            // the tail, where the trail starts
@@ -4448,6 +4449,29 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
   /* ── motion ── */
   const st = { x: -60, y: H * .3, vx: 0, vy: 0, yaw: 0, pitch: 0, bank: 0, seen: false };
   let last = performance.now(), time = 0, raf = 0, nextStop = 1, hover = false, arrived = -1, sparkAcc = 0;
+  /* the take-off: inside the site (?embed=1) the site's loader covers this page while it loads, with its own paper
+     plane circling a globe. When the page is ready, the site sends where that plane is and which way it flies
+     ("takeoff"); this plane appears right there, at its size, answers "took-off" (the loader then goes) and flies on:
+     out along the loader's heading, a barrel roll as it grows to full size, and a swoop down to the first stop.
+     Without a message (the page on its own, or no loader) it glides in from the lower left as before. */
+  let waiting = root.classList.contains("embed") && parent !== window, takeoff = null, ack = false;
+  setTimeout(() => { waiting = false; }, 8000);
+  addEventListener("message", e => {
+    const d = e.data;
+    if (e.source !== parent || e.origin !== location.origin) return;
+    if (d?.ga === "fly" && takeoff && takeoff.t0 == null) { takeoff.t0 = time; burst(); return; }
+    if (d?.ga !== "takeoff" || !waiting) return;
+    const m = Math.hypot(d.vx, d.vy) || 1;
+    setTimeout(() => { if (takeoff && takeoff.t0 == null) { takeoff.t0 = time; burst(); } }, 2500);   // no "fly": go anyway
+    takeoff = { t0: null, x0: +d.x, y0: +d.y, dx: m > .5 ? d.vx / m : 1, dy: m > .5 ? d.vy / m : 0, size: +d.size || 40 };
+    st.x = takeoff.x0; st.y = takeoff.y0; st.vx = takeoff.dx * 300; st.vy = takeoff.dy * 300; st.seen = true;
+    st.yaw = takeoff.dx >= 0 ? 0 : Math.PI;
+    waiting = false; ack = true;
+  });
+  function burst() {
+    for (let j = 0; j < 26; j++) { const an = Math.random() * Math.PI * 2, sp = 50 + Math.random() * 120;
+      sparks.push({ x: st.x, y: st.y + scrollY, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, r: 1 + Math.random() * 2, life: 1, max: 1, seed: j, cool: j % 3 === 0 }); }
+  }
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; time += dt;
@@ -4467,12 +4491,30 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     // waiting by a heading: a slow figure of eight
     tx += Math.sin(time * 1.05) * (narrow ? 6 : 16) * rest; ty += Math.sin(time * 2.1) * (narrow ? 4 : 8) * rest;
     tx = clamp(tx, 30, W - 30); ty = clamp(ty, 96, H - 44);             // stay on screen, below the site's header
+    if (waiting) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); hit.style.visibility = "hidden"; return; }
+    hit.style.visibility = "";
     if (!st.seen) { st.x = tx - 320; st.y = ty + 160; st.seen = true; } // first appearance: glides in from the lower left
-    // follow the target like a light aircraft: quick but never teleporting
-    const px = st.x, py = st.y, ease = 1 - Math.exp(-dt * 7);
-    st.x += (tx - st.x) * ease; st.y += (ty - st.y) * ease;
+    const px = st.x, py = st.y;
+    let grow = 1, flourish = 0;
+    if (takeoff) {
+      // a curve from the loader's plane, out along its heading, then down to the first stop
+      const u = takeoff.t0 == null ? 0 : Math.min(1, (time - takeoff.t0) / 1.9), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      const { x0, y0, dx, dy } = takeoff, reach = Math.min(260, W * .22);
+      const p1x = x0 + dx * reach, p1y = y0 + dy * reach - 70, p2x = tx - (tx > x0 ? 140 : -140), p2y = ty - 190;
+      const q = 1 - e;
+      st.x = q * q * q * x0 + 3 * q * q * e * p1x + 3 * q * e * e * p2x + e * e * e * tx;
+      st.y = q * q * q * y0 + 3 * q * q * e * p1y + 3 * q * e * e * p2y + e * e * e * ty;
+      const k0 = clamp(takeoff.size / ((narrow ? 19 : 36) * 2.3), .35, 1);   // the loader's plane is smaller
+      grow = k0 + (1 - k0) * smooth(Math.min(1, u * 1.6));
+      flourish = Math.PI * 2 * smooth(clamp((u - .15) / .5, 0, 1));          // a barrel roll as it climbs away
+      if (u >= 1) takeoff = null;
+    } else {
+      // follow the target like a light aircraft: quick but never teleporting
+      const ease = 1 - Math.exp(-dt * 7);
+      st.x += (tx - st.x) * ease; st.y += (ty - st.y) * ease;
+    }
     const vx = (st.x - px) / dt, vy = (st.y - py) / dt;
-    st.vx += (vx - st.vx) * .2; st.vy += (vy - st.vy) * .2;
+    if (!takeoff || takeoff.t0 != null) { st.vx += (vx - st.vx) * .2; st.vy += (vy - st.vy) * .2; }  // parked: keeps the loader's heading
     const speed = Math.hypot(st.vx, st.vy), moving = speed > 60;
     // face the way it flies; while waiting, face the page's content
     const faceRight = moving && !loopAng ? st.vx > -20 : (k > .5 ? b.face : a.face) > 0;
@@ -4512,7 +4554,8 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     // the base roll shows the wings from above at three quarters (it follows the yaw, so the top of the paper faces the
     // viewer whichever way the plane points); bank, the barrel roll and a little flutter go on top
     const flutter = Math.sin(time * 9) * .025 * (moving ? 1 : .4);
-    drawPlane(st.x, st.y, scale * (hover ? 1.12 : 1), Math.cos(st.yaw) * (.95 + st.bank) + roll + flutter, st.yaw, st.pitch, light);
+    drawPlane(st.x, st.y, scale * grow * (hover ? 1.12 : 1), Math.cos(st.yaw) * (.95 + st.bank) + roll + flourish + flutter, st.yaw, st.pitch, light);
+    if (ack) { ack = false; parent.postMessage({ ga: "took-off" }, location.origin); }   // drawn where the loader's plane is: it can go
 
     hit.style.transform = `translate(${st.x}px,${st.y}px)`;
     if (hover) {
