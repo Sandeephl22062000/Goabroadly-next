@@ -71,8 +71,13 @@ export default function Header({ services, visas, countries, regions }) {
     <header className={`${stuck || path === "/" ? "stuck" : ""} ${menu ? "solid" : ""}`}>
       <div className="bar">
         <Link className="logo" href="/" aria-label="GoAbroadly home">
-          <img className="lg-d" src="/logo-d.webp" width="480" height="106" alt="" loading="lazy" />
-          <img className="lg-l" src="/logo-l.webp" width="480" height="106" alt="" loading="lazy" />
+          {/* the logo without its cap, and the cap on top of the "o", floating up and down (app/globals.css .lg-cap) */}
+          {["d", "l"].map(t => (
+            <span key={t} className={`lg-wrap lg-${t}`}>
+              <img src={`/logo-${t}-base.webp`} width="480" height="106" alt="" />
+              <img className="lg-cap" src={`/logo-${t}-cap.webp`} width="75" height="50" alt="" />
+            </span>
+          ))}
         </Link>
         <nav className={`mnav${menu ? " open" : ""}`} id="mnav" aria-label="Main" ref={navRef}>
           <ul>

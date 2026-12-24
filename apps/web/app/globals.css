@@ -34,6 +34,14 @@ header.stuck .bar,header.solid .bar{background:rgba(5,11,31,.78);-webkit-backdro
 .logo img{height:34px;width:auto}
 .lg-l{display:none}
 :root[data-ga-theme="light"] .lg-d{display:none}:root[data-ga-theme="light"] .lg-l{display:block}
+/* the header logo: the letters, and the graduation cap (cut from the same artwork, public/logo-*-cap.webp) laid back
+   exactly where it was over the "o" (its box in the 480 × 106 artwork: 256, 3, 75 × 50), floating up and down */
+.lg-wrap{position:relative;display:block}.lg-wrap>img{display:block}
+.lg-wrap.lg-l{display:none}:root[data-ga-theme="light"] .lg-wrap.lg-d{display:none}:root[data-ga-theme="light"] .lg-wrap.lg-l{display:block}
+.logo .lg-wrap .lg-cap{position:absolute;left:53.333%;top:2.83%;width:15.625%;height:auto;
+  animation:lg-cap 2.6s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
+@keyframes lg-cap{0%,100%{transform:translateY(0)}50%{transform:translateY(-24%)}}
+@media (prefers-reduced-motion:reduce){.logo .lg-wrap .lg-cap{animation:none}}
 .mnav{margin:0 auto}
 .mnav>ul{display:flex;align-items:center;gap:6px;list-style:none}
 .mnav>ul>li{position:relative}
