@@ -1,13 +1,16 @@
 import type { NextAuthConfig } from "next-auth";
 import type {} from "next-auth/jwt";
 import type { Role } from "@ga/db";
+import { withBase } from "@/lib/base-path";
 
 // The part of the Auth.js setup that also runs in middleware (no database, no bcrypt here).
 // Sessions are JWTs in an httpOnly cookie; lib/session.ts re-checks the user in the database on every request.
 export const SESSION_HOURS = 8;
 
 export const authConfig = {
-  pages: { signIn: "/login" },
+  // the Auth.js routes and pages carry the admin's base path, if it has one (lib/base-path.ts)
+  basePath: withBase("/api/auth"),
+  pages: { signIn: withBase("/login") },
   session: { strategy: "jwt", maxAge: SESSION_HOURS * 60 * 60 },
   trustHost: true,
   providers: [],
@@ -16,7 +19,7 @@ export const authConfig = {
     authorized({ auth, request }) {
       const signedIn = !!auth?.user;
       const onLogin = request.nextUrl.pathname === "/login";
-      if (onLogin) return signedIn ? Response.redirect(new URL("/", request.nextUrl)) : true;
+      if (onLogin) return signedIn ? Response.redirect(new URL(withBase("/"), request.nextUrl)) : true;
       // API calls get an answer they can read, not a redirect to the login page
       if (!signedIn && request.nextUrl.pathname.startsWith("/api/")) return Response.json({ error: "Not signed in" }, { status: 401 });
       return signedIn;

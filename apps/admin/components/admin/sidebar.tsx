@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, BookOpen, CalendarCheck, ChartColumn, ClipboardList, FileQuestion, Globe2, History, Image, Inbox, LayoutDashboard, MessageCircle, Phone, Tags, Users, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { withBase } from "@/lib/base-path";
 
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -33,8 +34,8 @@ export type NavProps = { role: "SUPER_ADMIN" | "EDITOR"; unread: Unread; webUrl:
 export function Logo({ className, badge = true }: { className?: string; badge?: boolean }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
-      <img src="/brand/logo-d.webp" alt="GoAbroadly" width={480} height={106} className="lg-d h-7 w-auto" />
-      <img src="/brand/logo-l.webp" alt="GoAbroadly" width={480} height={106} className="lg-l h-7 w-auto" />
+      <img src={withBase("/brand/logo-d.webp")} alt="GoAbroadly" width={480} height={106} className="lg-d h-7 w-auto" />
+      <img src={withBase("/brand/logo-l.webp")} alt="GoAbroadly" width={480} height={106} className="lg-l h-7 w-auto" />
       {badge && <span className="rounded-full border border-brand/40 bg-brand/10 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-brand-ink">Admin</span>}
     </span>
   );

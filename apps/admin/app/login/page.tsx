@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BookOpen, Globe2, Inbox, Wrench } from "lucide-react";
 import { ThemeToggle } from "@/components/admin/theme";
 import { LoginForm } from "./login-form";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -26,8 +27,8 @@ export default function LoginPage() {
 
       <div className="relative w-full max-w-[420px] rounded-3xl border bg-card/80 p-8 shadow-lift backdrop-blur-xl sm:p-10">
         <div className="flex items-center justify-between gap-3">
-          <img src="/brand/logo-d.webp" alt="GoAbroadly" width={480} height={106} className="lg-d h-8 w-auto" />
-          <img src="/brand/logo-l.webp" alt="GoAbroadly" width={480} height={106} className="lg-l h-8 w-auto" />
+          <img src={withBase("/brand/logo-d.webp")} alt="GoAbroadly" width={480} height={106} className="lg-d h-8 w-auto" />
+          <img src={withBase("/brand/logo-l.webp")} alt="GoAbroadly" width={480} height={106} className="lg-l h-8 w-auto" />
           <span className="rounded-full border border-brand/40 bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-brand-ink">Admin</span>
         </div>
         <h1 className="mt-8 text-2xl font-semibold">Sign in to the admin</h1>

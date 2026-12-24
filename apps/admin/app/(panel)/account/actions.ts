@@ -5,9 +5,10 @@ import { ActionError, mutate, type ActionResult } from "@/lib/actions";
 import { signOut } from "@/lib/auth";
 import { changePasswordSchema } from "@/lib/passwords";
 import { assertUser } from "@/lib/session";
+import { withBase } from "@/lib/base-path";
 
 export async function logout(): Promise<void> {
-  await signOut({ redirectTo: "/login" });
+  await signOut({ redirectTo: withBase("/login") });
 }
 
 /** Changes your own password. Every session (this one too) ends, so you sign in again with the new one. */
@@ -26,6 +27,6 @@ export async function changeOwnPassword(input: z.input<typeof changePasswordSche
       return { data: null, message: "Password changed. Please sign in again.", audit: { action: "password", entityType: "User", entityId: me.id, summary: `${user.name} changed their password` } };
     },
   }, { allowPasswordChange: true });
-  if (r.ok) await signOut({ redirectTo: "/login?changed=1" });
+  if (r.ok) await signOut({ redirectTo: withBase("/login?changed=1") });
   return r;
 }

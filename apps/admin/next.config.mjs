@@ -27,6 +27,8 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // served under a path (e.g. "/admin") when it shares a domain with the site; see lib/base-path.ts
+  basePath: process.env.NEXT_PUBLIC_ADMIN_BASE_PATH || undefined,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
