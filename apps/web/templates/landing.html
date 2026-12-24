@@ -4271,7 +4271,7 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
 <style>
 .gp{position:fixed;inset:0;z-index:50;pointer-events:none}
 .gp canvas{position:absolute;inset:0;width:100%;height:100%}
-.gp-hit{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border:0;border-radius:50%;background:none;pointer-events:auto;cursor:pointer;will-change:transform}
+.gp-hit{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border:0;border-radius:50%;background:none;pointer-events:auto;cursor:pointer;will-change:transform}
 .gp-hit:focus-visible{outline:2px solid var(--glow,#6EE7F9);outline-offset:2px}
 .gp-tip{position:absolute;left:0;top:0;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(11,23,54,.94);color:var(--text);font:600 12.5px/1 var(--body,Inter,sans-serif);white-space:nowrap;
   opacity:0;translate:0 4px;transition:opacity .2s,translate .2s;pointer-events:none;will-change:transform}
@@ -4291,13 +4291,13 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
   const STOPS = [
     ["home", "#copy h1", "the start", { side: "above", dx: 40, dy: -96 }],
     ["services", "#h-svc", "Services", { side: "left" }],
-    ["why", "#h-why", "Why GoAbroadly", { side: "left" }],
+    ["why", "#h-why", "Why GoAbroadly", { side: "left", loop: true }],
     ["flip", "#h-flip", "Destinations", { side: "right" }],
     ["eligibility", "#h-elig", "Eligibility check", { side: "right" }],
     ["support", "#h-sup", "End-to-end support", { side: "left" }],
     ["ticket", "#h-ticket", "Your free flight ticket", { side: "right", roll: true }],
     ["journey", "#jtitle", "The world journey", { side: "right" }],
-    ["stories", "#h-stories", "Student stories", { side: "right" }],
+    ["stories", "#h-stories", "Student stories", { side: "right", loop: true }],
     ["blog", "#h-blog", "Guides", { side: "left" }],
     ["faq", "#h-faq", "Questions", { side: "left" }],
     ["contact", "#h-cta", "Talk to us", { side: "above", dx: -40, dy: -70 }],
@@ -4320,15 +4320,15 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
   size(); addEventListener("resize", size);
 
   /* ── the model: a folded paper plane, nose along +x, wings in the x–z plane, the keel hanging below (−y) ── */
-  const V = {
-    n: [1.15, 0, 0], t: [-1, .06, 0], k: [-.82, -.34, 0],
-    lo: [-1.02, .16, .82], li: [-1, .1, .3], ro: [-1.02, .16, -.82], ri: [-1, .1, -.3],
-  };
-  const PAPER = [245, 247, 255], FOLD = [214, 222, 245], KEEL = [255, 138, 61], KEEL2 = [229, 112, 38];
+  const mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
+  const V = { n: [1.2, 0, 0], t: [-1, .07, 0], k: [-.8, -.36, 0], lo: [-1.04, .18, .86], li: [-1, .11, .32], ro: [-1.04, .18, -.86], ri: [-1, .11, -.32] };
+  // orange wing tips: a triangle cut from each wing's trailing corner
+  V.la = mix(V.n, V.lo, .74); V.lb = mix(V.lo, V.li, .42); V.ra = mix(V.n, V.ro, .74); V.rb = mix(V.ro, V.ri, .42);
+  const PAPER = [250, 251, 255], FOLD = [222, 229, 250], TIP = [255, 138, 61], KEEL = [255, 150, 80], KEEL2 = [226, 104, 34];
   const TRIS = [
-    ["n", "li", "lo", PAPER], ["n", "t", "li", FOLD],      // left wing: outer panel, inner panel
-    ["n", "ro", "ri", PAPER], ["n", "ri", "t", FOLD],      // right wing
-    ["n", "k", "t", KEEL], ["n", "t", "k", KEEL2],         // the keel, both faces
+    ["n", "la", "lb", PAPER], ["n", "lb", "li", PAPER], ["la", "lo", "lb", TIP], ["n", "t", "li", FOLD],    // left wing
+    ["n", "rb", "ra", PAPER], ["n", "ri", "rb", PAPER], ["ra", "rb", "ro", TIP], ["n", "ri", "t", FOLD],    // right wing
+    ["n", "k", "t", KEEL], ["n", "t", "k", KEEL2],                                                     // keel
   ];
   const LIGHT = (() => { const l = [-.35, .8, .55], m = Math.hypot(...l); return l.map(v => v / m); })();
   // R = Rz(pitch) · Ry(yaw) · Rx(roll): roll about the nose, yaw turns it left/right in depth, pitch tips it up/down
@@ -4349,20 +4349,74 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     }
     const faces = TRIS.map(([a, b, c, col]) => {
       const n = cross(sub(P[b].w, P[a].w), sub(P[c].w, P[a].w)), m = Math.hypot(...n) || 1;
-      const lit = .58 + .42 * Math.abs((n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / m);
-      return { pts: [P[a], P[b], P[c]], z: (P[a].z + P[b].z + P[c].z) / 3, col: col.map(v => Math.round(v * lit)) };
+      const d = (n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / m;
+      const lit = .6 + .4 * Math.abs(d), spec = Math.pow(Math.abs(d), 12) * 40;  // a glint where the paper catches the light
+      return { pts: [P[a], P[b], P[c]], z: (P[a].z + P[b].z + P[c].z) / 3, col: col.map(v => Math.min(255, Math.round(v * lit + spec))) };
     }).sort((p, q) => p.z - q.z);
+    // its shadow and the glow around it
     g.save();
-    g.shadowColor = light ? "rgba(20,45,115,.35)" : "rgba(0,0,0,.45)"; g.shadowBlur = 14 * dpr; g.shadowOffsetY = 8 * dpr;
+    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, scale * 2.4);
+    glow.addColorStop(0, light ? "rgba(255,138,61,.20)" : "rgba(255,138,61,.28)"); glow.addColorStop(1, "rgba(255,138,61,0)");
+    g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, scale * 2.4, 0, Math.PI * 2); g.fill();
+    g.shadowColor = light ? "rgba(20,45,115,.38)" : "rgba(0,0,0,.55)"; g.shadowBlur = 18 * dpr; g.shadowOffsetY = 12 * dpr;
     g.lineJoin = "round"; g.lineWidth = 1;
     for (const f of faces) {
       g.beginPath(); g.moveTo(f.pts[0].x, f.pts[0].y); g.lineTo(f.pts[1].x, f.pts[1].y); g.lineTo(f.pts[2].x, f.pts[2].y); g.closePath();
       g.fillStyle = `rgb(${f.col})`; g.fill();
       g.shadowColor = "transparent";
-      g.strokeStyle = light ? "rgba(11,23,54,.35)" : "rgba(255,255,255,.25)"; g.stroke();
+      g.strokeStyle = light ? "rgba(11,23,54,.32)" : "rgba(255,255,255,.4)"; g.stroke();
     }
     g.restore();
     return P.t;                                            // the tail, where the trail starts
+  }
+
+  /* ── the trail: a tapering ribbon of light, orange at the plane cooling to cyan, with sparks ── */
+  const trail = [], sparks = [], stamps = [];
+  const TRAIL_LIFE = 1.6;
+  function drawTrail(light, now) {
+    if (trail.length < 3) return;
+    g.save(); g.lineCap = "round"; g.lineJoin = "round";
+    if (!light) g.globalCompositeOperation = "lighter";
+    for (let pass = 0; pass < 2; pass++) {               // a wide soft glow, then a bright thin core
+      for (let j = 1; j < trail.length; j++) {
+        const [x0, y0, t0] = trail[j - 1], [x1, y1] = trail[j], age = (now - t0) / TRAIL_LIFE, life = Math.max(0, 1 - age);
+        if (!life) continue;
+        const c = mix(light ? [217, 99, 26] : [255, 160, 90], light ? [29, 78, 216] : [110, 231, 249], Math.min(1, age * 1.3));
+        g.strokeStyle = `rgba(${c.map(Math.round)},${(pass ? .9 : .22) * life})`;
+        g.lineWidth = (pass ? 2.2 : 9) * (.35 + .65 * life) * (narrow ? .7 : 1);
+        g.beginPath(); g.moveTo(x0, y0 - scrollY); g.lineTo(x1, y1 - scrollY); g.stroke();
+      }
+    }
+    g.restore();
+  }
+  function drawSparks(light, dt) {
+    g.save(); if (!light) g.globalCompositeOperation = "lighter";
+    for (let j = sparks.length - 1; j >= 0; j--) {
+      const p = sparks[j]; p.life -= dt; if (p.life <= 0) { sparks.splice(j, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 12 * dt;
+      const a = p.life / p.max, tw = .6 + .4 * Math.sin(p.life * 30 + p.seed);
+      g.fillStyle = p.cool ? `rgba(${light ? "29,78,216" : "110,231,249"},${a * tw})` : `rgba(${light ? "217,99,26" : "255,190,120"},${a * tw})`;
+      g.beginPath(); g.arc(p.x, p.y - scrollY, p.r * (.5 + a * .5), 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+  /* ── the stamp it leaves on arrival: ARRIVED · <stop>, pressed in, then fading ── */
+  function drawStamps(light, now) {
+    for (let j = stamps.length - 1; j >= 0; j--) {
+      const s = stamps[j], t = now - s.t0;
+      if (t > 2.2) { stamps.splice(j, 1); continue; }
+      const pop = t < .25 ? 1.5 - .5 * smooth(t / .25) : 1, a = t < .1 ? t / .1 : t > 1.6 ? 1 - (t - 1.6) / .6 : 1;
+      const col = light ? `rgba(180,74,8,${a * .9})` : `rgba(255,170,110,${a * .92})`;
+      g.save(); g.translate(s.x, s.y - scrollY); g.rotate(-.12); g.scale(pop, pop);
+      g.font = `700 ${narrow ? 9 : 10.5}px Sora, Inter, sans-serif`;
+      const top = "ARRIVED", name = s.name.toUpperCase(), w = Math.max(g.measureText(name).width, g.measureText(top).width) + 26, h = narrow ? 34 : 40;
+      g.strokeStyle = col; g.lineWidth = 2; g.setLineDash([]);
+      g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 8); g.stroke();
+      g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.roundRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8, 5); g.stroke();
+      g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(top, 0, -h * .17); g.font = `600 ${narrow ? 8 : 9.5}px Inter, sans-serif`; g.fillText(name, 0, h * .2);
+      g.restore();
+    }
   }
 
   /* ── where the plane rests for a stop, from its heading's live box (sticky sections included) ── */
@@ -4392,62 +4446,78 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
   }
 
   /* ── motion ── */
-  const st = { x: -60, y: H * .3, vx: 0, vy: 0, yaw: 0, pitch: 0, bank: 0, roll: 0, seen: false };
-  const trail = [];                                        // [docX, docY, time]
-  let last = performance.now(), time = 0, raf = 0, nextStop = 1, hover = false;
+  const st = { x: -60, y: H * .3, vx: 0, vy: 0, yaw: 0, pitch: 0, bank: 0, seen: false };
+  let last = performance.now(), time = 0, raf = 0, nextStop = 1, hover = false, arrived = -1, sparkAcc = 0;
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; time += dt;
     const { i, k } = leg(), A = STOPS[i], B = STOPS[Math.min(i + 1, STOPS.length - 1)];
-    const a = restAt(A), b = restAt(B);
+    const a = restAt(A), b = restAt(B), fly = Math.sin(Math.PI * k), rest = 1 - fly;
     nextStop = Math.min(i + (k > .5 ? 2 : 1), STOPS.length - 1);
-    // the target: the rest spot, or a point on the arc between two of them; a gentle hover on top
-    let tx = a.x + (b.x - a.x) * k, ty = a.y + (b.y - a.y) * k;
-    ty -= Math.sin(Math.PI * k) * Math.min(150, H * .16);
-    tx += Math.sin(time * 1.3) * 5 * (1 - Math.sin(Math.PI * k)); ty += Math.sin(time * 2.1) * 6 * (1 - Math.sin(Math.PI * k));
-    tx = clamp(tx, 28, W - 28); ty = clamp(ty, 92, H - 40);          // stay on screen, below the site's header
-    if (!st.seen) { st.x = tx - 260; st.y = ty + 120; st.seen = true; } // first appearance: glides in from the lower left
+    // the target: the rest spot, or a point on the arc between two of them
+    let tx = a.x + (b.x - a.x) * smooth(k), ty = a.y + (b.y - a.y) * k;
+    ty -= fly * Math.min(170, H * .18);
+    // a loop-the-loop in the middle of the legs that ask for one
+    let loopAng = 0;
+    if (B.at.loop && k > .3 && k < .7) {
+      loopAng = Math.PI * 2 * smooth((k - .3) / .4);
+      const R = narrow ? 34 : 70;
+      tx += R * Math.sin(loopAng) * (b.x >= a.x ? 1 : -1); ty -= R * (1 - Math.cos(loopAng));
+    }
+    // waiting by a heading: a slow figure of eight
+    tx += Math.sin(time * 1.05) * (narrow ? 6 : 16) * rest; ty += Math.sin(time * 2.1) * (narrow ? 4 : 8) * rest;
+    tx = clamp(tx, 30, W - 30); ty = clamp(ty, 96, H - 44);             // stay on screen, below the site's header
+    if (!st.seen) { st.x = tx - 320; st.y = ty + 160; st.seen = true; } // first appearance: glides in from the lower left
     // follow the target like a light aircraft: quick but never teleporting
     const px = st.x, py = st.y, ease = 1 - Math.exp(-dt * 7);
     st.x += (tx - st.x) * ease; st.y += (ty - st.y) * ease;
     const vx = (st.x - px) / dt, vy = (st.y - py) / dt;
     st.vx += (vx - st.vx) * .2; st.vy += (vy - st.vy) * .2;
-    const speed = Math.hypot(st.vx, st.vy), moving = speed > 40;
-    // face the way it flies; at rest, face the rest spot's way (towards the page's content)
-    const faceRight = moving ? st.vx > -20 : (k > .5 ? b.face : a.face) > 0;
+    const speed = Math.hypot(st.vx, st.vy), moving = speed > 60;
+    // face the way it flies; while waiting, face the page's content
+    const faceRight = moving && !loopAng ? st.vx > -20 : (k > .5 ? b.face : a.face) > 0;
     st.yaw += ((faceRight ? 0 : Math.PI) - st.yaw) * (1 - Math.exp(-dt * 3.2));
-    const wantPitch = moving ? clamp(Math.atan2(-st.vy, Math.abs(st.vx) + 60), -.7, .7) : Math.sin(time * 1.7) * .05;
-    st.pitch += (wantPitch - st.pitch) * (1 - Math.exp(-dt * 5));
-    const wantBank = clamp(st.vy / 900, -.5, .5) + Math.sin(time * 1.1) * .05;
+    const dir = Math.cos(st.yaw) >= 0 ? 1 : -1;
+    let wantPitch = moving ? clamp(Math.atan2(-st.vy, Math.abs(st.vx) + 60), -.75, .75) : Math.sin(time * 2.1 + .8) * .12;
+    if (loopAng) wantPitch = loopAng * dir;                             // nose round the loop
+    st.pitch += (wantPitch - st.pitch) * (1 - Math.exp(-dt * (loopAng ? 14 : 5)));
+    const wantBank = clamp(st.vy / 800, -.55, .55) + Math.cos(time * 1.05) * .22 * rest;  // leans into the eight
     st.bank += (wantBank - st.bank) * (1 - Math.exp(-dt * 4));
-    // the barrel roll on the way into a stop that asks for one
-    const rollLeg = B.at.roll && k > 0 && k < 1 ? Math.PI * 2 * smooth(k) : 0;
-    st.roll = rollLeg;
+    const roll = B.at.roll && k > .15 && k < .85 ? Math.PI * 2 * smooth((k - .15) / .7) : 0;   // the barrel roll
 
-    // the trail: points on the page (so it scrolls with it), dashed, fading in a second and a half
+    // arrival: the stamp, and a burst of sparks
+    if (k < .02 && i !== arrived && Math.hypot(st.x - tx, st.y - ty) < 40) {
+      if (arrived !== -1 || i > 0) {
+        // beside the plane, on the side away from the heading; phones have no margin to spare, so only the sparks there
+        const side = A.at.side, off = side === "left" ? [-118, 6] : side === "right" ? [120, 6] : [0, -58];
+        if (!narrow) stamps.push({ x: st.x + off[0], y: st.y + off[1] + scrollY, name: A.name, t0: time });
+        for (let j = 0; j < 18; j++) { const an = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 90;
+          sparks.push({ x: st.x, y: st.y + scrollY, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, r: 1 + Math.random() * 1.8, life: .8, max: .8, seed: j, cool: j % 3 === 0 }); }
+      }
+      arrived = i;
+    } else if (k > .1) arrived = -2;
+
     const light = root.getAttribute("data-ga-theme") === "light";
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const scale = narrow ? 17 : 29;
-    if (moving) trail.push([st.x - Math.cos(st.yaw) * scale, st.y + scrollY, time]);
-    while (trail.length && time - trail[0][2] > 1.5) trail.shift();
-    if (trail.length > 2) {
-      g.save(); g.setLineDash([5, 7]); g.lineCap = "round"; g.lineWidth = narrow ? 1.6 : 2;
-      for (let j = 1; j < trail.length; j++) {
-        const [x0, y0, t0] = trail[j - 1], [x1, y1] = trail[j];
-        g.strokeStyle = `rgba(${light ? "217,99,26" : "255,138,61"},${(1 - (time - t0) / 1.5) * .75})`;
-        g.beginPath(); g.moveTo(x0, y0 - scrollY); g.lineTo(x1, y1 - scrollY); g.stroke();
-      }
-      g.restore();
-    }
+    const scale = narrow ? 19 : 36;
+    // the trail starts at the tail; sparks shed while flying (a few while waiting)
+    const tailX = st.x - Math.cos(st.yaw) * Math.cos(st.pitch) * scale * .9, tailY = st.y + Math.sin(st.pitch) * scale * .9 * dir;
+    if (speed > 25) trail.push([tailX, tailY + scrollY, time]);
+    while (trail.length && time - trail[0][2] > TRAIL_LIFE) trail.shift();
+    sparkAcc += dt * (moving ? 40 : 3);
+    while (sparkAcc > 1) { sparkAcc--; sparks.push({ x: tailX + (Math.random() - .5) * 6, y: tailY + scrollY + (Math.random() - .5) * 6,
+      vx: (Math.random() - .5) * 30 - st.vx * .05, vy: (Math.random() - .5) * 30, r: .8 + Math.random() * 1.6, life: .6 + Math.random() * .6, max: 1.2, seed: Math.random() * 9, cool: Math.random() < .35 }); }
+    if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
+    drawTrail(light, time); drawSparks(light, dt); drawStamps(light, time);
     // the base roll shows the wings from above at three quarters (it follows the yaw, so the top of the paper faces the
     // viewer whichever way the plane points); bank, the barrel roll and a little flutter go on top
     const flutter = Math.sin(time * 9) * .025 * (moving ? 1 : .4);
-    drawPlane(st.x, st.y, scale * (hover ? 1.12 : 1), Math.cos(st.yaw) * (.95 + st.bank) + st.roll + flutter, st.yaw, st.pitch, light);
+    drawPlane(st.x, st.y, scale * (hover ? 1.12 : 1), Math.cos(st.yaw) * (.95 + st.bank) + roll + flutter, st.yaw, st.pitch, light);
 
     hit.style.transform = `translate(${st.x}px,${st.y}px)`;
     if (hover) {
-      const tw = tip.offsetWidth, left = st.x + 34 + tw > W - 8;
-      tip.style.transform = `translate(${left ? st.x - 34 - tw : st.x + 34}px,${st.y - 14}px)`;
+      const tw = tip.offsetWidth, left = st.x + 44 + tw > W - 8;
+      tip.style.transform = `translate(${left ? st.x - 44 - tw : st.x + 44}px,${st.y - 14}px)`;
     }
   }
   /* the plane as a button: the next stop */
