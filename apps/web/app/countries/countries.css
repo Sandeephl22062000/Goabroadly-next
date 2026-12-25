@@ -56,28 +56,6 @@
 .wh-land .btn{height:46px;padding:0 20px;font-size:14px}
 .wh-again{margin-top:8px;min-height:36px;padding:0 12px;border:0;background:none;color:var(--glow);font:600 13.5px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 
-.wh-dock{position:relative;z-index:4;width:min(600px,100%);margin:0 auto}
-.wh-bar{display:flex;align-items:stretch;gap:8px;padding:8px;border-radius:var(--r-lg);background:rgba(10,21,52,.86)}
-.wh-bar button{border-radius:var(--r);cursor:pointer}
-.wh-field{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:4px 14px;border-radius:var(--r);border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);cursor:text}
-:root[data-ga-theme="light"] .wh-field{border-color:#6A7DB4;background:#fff}
-.wh-field:focus-within{border-color:var(--glow)}
-.wh-field span{font-size:11.5px;line-height:1.4;color:var(--muted)}
-.wh-field input{width:100%;border:0;background:transparent;color:var(--text);font:600 16px/1.5 var(--head);outline:0}
-.wh-field input::placeholder{color:#7F8BB0;font:400 13px var(--body)}
-:root[data-ga-theme="light"] .wh-field input::placeholder{color:#56618A}
-.wh-arrow,.wh-play{width:40px;flex:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#C9D1EA;font-size:20px;transition:border-color .3s}
-:root[data-ga-theme="light"] .wh-arrow,:root[data-ga-theme="light"] .wh-play{background:#E6EDFD;border-color:#6A7DB4;color:#0B1736}
-.wh-play{width:34px;font-size:11px;border-color:transparent;background:transparent}
-.wh-play[hidden]{display:none}
-.wh-arrow:hover,.wh-play:hover{border-color:var(--glow)}
-.wh-go{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-width:204px;min-height:52px;padding:0 20px;border:0;overflow:hidden;
-  background:linear-gradient(135deg,#FFA25C,var(--accent) 55%,#F5732A);color:#1D0B00;font-weight:600;font-size:15px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.wh-go i{position:absolute;inset:0;background:rgba(255,255,255,.55);transform-origin:left;transform:scaleX(var(--charge,0))}
-.wh-go svg,.wh-go span{position:relative}
-.wh-go svg{width:22px;height:22px;rotate:calc(var(--charge,0) * -35deg);translate:calc(var(--charge,0) * 5px) calc(var(--charge,0) * -4px)}
-.wh-go:disabled{opacity:.7;cursor:progress}
-.wh-go:focus-visible,.wh-arrow:focus-visible,.wh-play:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 
 .wh-stats{position:relative;z-index:3;display:grid;grid-template-columns:repeat(5,1fr);width:calc(100% - var(--pad) * 2);max-width:1432px;margin:4px auto 0;border-radius:var(--r-lg);list-style:none}
 .wh-stats li{padding:16px 24px;text-align:center;border-left:1px solid var(--line)}
@@ -106,7 +84,6 @@
   /* from the first paint, in CSS alone (it used to wait for the script to add .in): better LCP */
   .wh h1 .w>span{animation:wh-up .9s cubic-bezier(.16,1,.3,1) calc(.1s + var(--k,0) * .05s) both}
   .wh-intro{animation:wh-intro .8s var(--ease) var(--t,.3s) both}
-  .wh-dock.wh-intro{--t:.5s;--y:60px}
   .wh-stats.wh-intro{--t:.7s}
   @keyframes wh-up{from{translate:0 115%}}
   @keyframes wh-intro{from{opacity:.15;translate:0 var(--y,24px)}}
@@ -126,9 +103,6 @@
   .wh-actions{margin-top:18px}.wh-actions .btn{width:100%;height:50px}
   .wh-stage{flex:none;height:390px}
   .wh-hint{left:50%;top:auto;bottom:2px;translate:-50% 0;white-space:nowrap}
-  .wh-bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"field field play" "prev go next"}
-  .wh-field{grid-area:field}.wh-play{grid-area:play;width:44px}.wh-go{grid-area:go;min-width:0;padding:0 10px}
-  .wh-arrow{width:44px}.wh-arrow[data-step="-1"]{grid-area:prev}.wh-arrow[data-step="1"]{grid-area:next}
   .wh-stats{grid-template-columns:1fr 1fr}.wh-stats li{padding:12px 8px}
   .wh-stats li:nth-child(odd){border-left:0}.wh-stats li:nth-child(even){border-left:1px solid var(--line)}
   .wh-stats li:nth-child(n+3){border-top:1px solid var(--line)}.wh-stats li:nth-child(5){grid-column:1/-1}

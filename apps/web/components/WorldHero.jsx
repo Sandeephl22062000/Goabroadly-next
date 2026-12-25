@@ -5,9 +5,9 @@ import { Fragment, useEffect, useRef } from "react";
 import { detectSceneMode } from "@/hooks/useSceneMode";
 import { gateStage } from "./three/stageGate";
 
-// The /countries hero, ported from the landing page: a little world you spin to choose a destination. Type a name and
-// it flies on the banner behind the plane; hold the button to take off and land in the country at the top.
-// This file owns the state and the controls (drag, flick, tap, arrow keys, sideways trackpad, hold to take off,
+// The /countries hero, ported from the landing page: a little world you spin to choose a destination; the banner behind
+// the plane names the next stop, and Enter takes off and lands in the country at the top.
+// This file owns the state and the controls (drag, flick, tap, arrow keys, sideways trackpad, Enter to take off,
 // auto-spin); components/three/worldScene.js draws it, loaded only after the page is interactive. Without WebGL 2 a
 // flat dial of airport codes stands in. Everything here is also reachable as a link in the cards below the hero.
 //   items: [{ slug, name, short, city, code, ink, visa }] in wheel order; stats: [[value, suffix, label]]
@@ -23,12 +23,9 @@ export default function WorldHero({ items, stats }) {
     const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ac = new AbortController(), on = (t, ev, fn, o = {}) => t.addEventListener(ev, fn, { ...o, signal: ac.signal });
     const mod = k => ((k % N) + N) % N;
-    const W = { phi: 0, target: 0, vel: 0, sel: -1, drag: null, auto: !REDUCED, charge: 0, charging: false, flight: null, over: false, seen: false, say: false };
-    let view = null, dead = false, raf = 0, last = 0, pressedAt = 0, nudge = 0;
-    const { hero, stage, dock, play, go, input, card, hint } = $;
-    const who = () => input.value.trim().replace(/\s+/g, " ");
-    const HOLD = REDUCED ? "Take off" : "Hold to take off";
-    $.hold.textContent = HOLD;
+    const W = { phi: 0, target: 0, vel: 0, sel: -1, drag: null, auto: !REDUCED, charge: 0, flight: null, over: false, seen: false, say: false };
+    let view = null, dead = false, raf = 0, last = 0;
+    const { hero, stage, card, hint } = $;
     requestAnimationFrame(() => hero.classList.add("in"));
 
     // headline: shrink to fit, and one continuous gradient across the last line
@@ -43,10 +40,8 @@ export default function WorldHero({ items, stats }) {
     };
     fit(); on(window, "resize", fit); document.fonts?.ready.then(() => !dead && fit());
 
-    const paintPlay = () => { play.textContent = W.auto ? "❚❚" : "▶"; play.setAttribute("aria-label", W.auto ? "Pause the spinning" : "Start the spinning"); play.hidden = REDUCED; };
-    paintPlay();
-    const touched = () => { W.auto = false; paintPlay(); hint.classList.add("off"); };
-    const bannerText = () => who() ? `${who()}, next stop ${items[W.sel].city}!` : `Next stop: ${items[W.sel].city}`;
+    const touched = () => { W.auto = false; hint.classList.add("off"); };
+    const bannerText = () => `Next stop: ${items[W.sel].city}`;
     function paint(i, say) {
       W.sel = i;
       const { name, city } = items[i];
@@ -61,10 +56,6 @@ export default function WorldHero({ items, stats }) {
     const closeCard = () => { card.hidden = true; };
     const userTurn = fn => { if (W.flight) return; touched(); closeCard(); fn(); W.say = true; };
 
-    on(dock, "click", e => { const b = e.target.closest("[data-step]"); if (b) userTurn(() => stepBy(+b.dataset.step)); });
-    on(play, "click", () => { W.auto = !W.auto; paintPlay(); });
-    on(input, "input", () => { touched(); if (W.sel >= 0) view?.banner(bannerText()); view?.cheer(); });
-    on(input, "keydown", e => { if (e.key === "Enter") { e.preventDefault(); takeOff(); } });
 
     /* drag, flick, tap, arrow keys, sideways trackpad */
     on(stage, "pointerdown", e => {
@@ -105,50 +96,32 @@ export default function WorldHero({ items, stats }) {
       else if (e.key === "Enter") { e.preventDefault(); takeOff(); }
       else if (e.key === " ") {                             // Space pauses (or restarts) the auto-spin
         e.preventDefault(); if (REDUCED) return;
-        W.auto = !W.auto; paintPlay(); hint.classList.add("off");
+        W.auto = !W.auto; hint.classList.add("off");
         $.say.textContent = W.auto ? "Spinning resumed." : `Spinning paused on ${items[W.sel].name}.`;
       }
     });
-    [stage, dock].forEach(el => { on(el, "pointerenter", () => { W.over = true; }); on(el, "pointerleave", () => { W.over = false; }); });
+    on(stage, "pointerenter", () => { W.over = true; }); on(stage, "pointerleave", () => { W.over = false; });
     const auto = setInterval(() => {
       if (!W.auto || W.over || W.drag || W.flight || !card.hidden || !W.seen || document.hidden || scrollY > 80) return;
       if (hero.contains(document.activeElement)) return;
       stepBy(1); W.say = false;
     }, 3800);
 
-    /* hold to take off */
-    on(go, "pointerdown", e => {
-      if (e.button || W.flight || REDUCED) return;
-      touched(); closeCard(); W.charging = true; pressedAt = performance.now(); go.setPointerCapture?.(e.pointerId);
-    });
-    const stopCharge = () => {
-      if (!W.charging) return;
-      W.charging = false;
-      if (!W.flight && performance.now() - pressedAt < 450) {
-        clearTimeout(nudge); $.hold.textContent = "Keep holding…";
-        nudge = setTimeout(() => { $.hold.textContent = HOLD; }, 1400);
-      }
-    };
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => on(go, t, stopCharge));
-    on(go, "contextmenu", e => e.preventDefault());
-    on(go, "click", e => { if (e.detail === 0 || REDUCED) takeOff(); });   // keyboard and assistive tech: no holding needed
-
     function takeOff() {
       if (W.flight || W.sel < 0) return;
-      touched(); closeCard(); W.charging = false; W.charge = 0;
+      touched(); closeCard();
       const i = mod(Math.round(W.target / STEP)), end = Math.round(W.target / STEP) * STEP;
       if (REDUCED || !view?.flies) { W.phi = W.target = end; paint(i); return landed(i); }
-      go.disabled = true; go.style.setProperty("--charge", 1);
       const sr = stage.getBoundingClientRect();
       if (sr.top < 60 || sr.top > innerHeight * .5) scrollBy({ top: sr.top - 80, behavior: "smooth" });
       W.flight = { t: 0, at: performance.now(), from: W.phi, to: end + Math.PI * 2, i };
     }
     function landed(i) {
       const { slug, short, city, visa } = items[i];
-      $.landTitle.textContent = `Touchdown in ${city}${who() ? ", " + who() : ""}!`;
+      $.landTitle.textContent = `Touchdown in ${city}!`;
       $.landText.textContent = `That was the quick trip. Let's plan the real one, starting with your ${visa}.`;
       $.explore.href = `/countries/${slug}`; $.explore.textContent = `Explore ${short}`;
-      card.hidden = false; go.disabled = false; go.style.setProperty("--charge", 0);
+      card.hidden = false;
       view?.burst();
       if (hero.getBoundingClientRect().bottom > innerHeight * .5) $.landTitle.focus({ preventScroll: true });
       const r = card.getBoundingClientRect();
@@ -170,9 +143,6 @@ export default function WorldHero({ items, stats }) {
         if (REDUCED) W.phi = W.target;
         else { W.vel += ((W.target - W.phi) * 46 - W.vel * 11) * dt; W.phi += W.vel * dt; }   // a soft spring: a touch of overshoot
       }
-      if (W.charging && !W.flight) { W.charge = Math.min(1, (performance.now() - pressedAt) / 1100); if (W.charge >= 1) takeOff(); }
-      else if (!W.flight) W.charge = Math.max(0, W.charge - dt * 3);
-      if (!W.flight) go.style.setProperty("--charge", W.charge.toFixed(3));
       const top = mod(Math.round(W.phi / STEP));
       if (!W.flight && top !== W.sel) paint(top, W.say && !W.drag);
       view?.draw(dt);
@@ -188,7 +158,7 @@ export default function WorldHero({ items, stats }) {
     /* flat fallback: a dial of airport codes (no WebGL 2, or the GPU dropped the context) */
     function flatWorld() {
       view?.dispose?.(); view = null;
-      $.gl.hidden = true; W.flight = null; go.disabled = false;
+      $.gl.hidden = true; W.flight = null;
       const el = document.createElement("div"); el.className = "wh-fb"; el.setAttribute("aria-hidden", "true");
       el.innerHTML = `<p></p><div class="disc"></div>` + items.map(it => `<b style="--c:${it.ink}">${it.code}</b>`).join("");
       stage.prepend(el);
@@ -219,7 +189,7 @@ export default function WorldHero({ items, stats }) {
       .catch(err => { console.warn("Hero: using the flat world.", err); if (!dead) flatWorld(); });
 
     return () => {
-      dead = true; ac.abort(); ungate(); clearInterval(auto); clearTimeout(nudge); cancelAnimationFrame(raf);
+      dead = true; ac.abort(); ungate(); clearInterval(auto); cancelAnimationFrame(raf);
       view?.dispose?.(); view = null;
     };
   }, [items]);
@@ -267,19 +237,6 @@ export default function WorldHero({ items, stats }) {
             <button type="button" className="wh-again" ref={ref("again")}>Keep exploring</button>
           </div>
           <p className="sr" aria-live="polite" ref={ref("say")} />
-        </div>
-
-        <div className="wh-dock wh-intro" ref={ref("dock")}>
-          <div className="wh-bar wh-glass">
-            <button type="button" className="wh-arrow" data-step="-1" aria-label="Previous destination">‹</button>
-            <label className="wh-field"><span>Your name</span>
-              <input ref={ref("input")} type="text" maxLength={18} autoComplete="given-name" spellCheck={false} placeholder="It flies behind the plane" /></label>
-            <button type="button" className="wh-go" ref={ref("go")}><i aria-hidden="true" />
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3ZM10 13l5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span ref={ref("hold")}>Hold to take off</span></button>
-            <button type="button" className="wh-arrow" data-step="1" aria-label="Next destination">›</button>
-            <button type="button" className="wh-play" ref={ref("play")} aria-label="Pause the spinning">❚❚</button>
-          </div>
         </div>
       </div>
 

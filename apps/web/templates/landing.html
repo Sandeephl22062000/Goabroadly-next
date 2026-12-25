@@ -522,10 +522,12 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 .segs button::before{width:100%;background:rgba(11,23,54,.18)}
 .segs button::after{width:calc(var(--f,0)*100%);background:var(--ink)}
 .flip .btn{background:var(--ink);color:#fff;height:48px}
+.flip-ctas{display:flex;flex-direction:column;align-items:flex-end;gap:16px}
+.fl-short{display:none}
 .flip :focus-visible{outline-color:var(--ink)}
 @media(max-width:767px){
-  .flip-view{padding:80px 16px 24px}
-  .flip-stage{--w:min(220px,56vw,32svh);grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;align-content:center;row-gap:24px}
+  .flip-view{padding:76px 16px 18px;gap:10px}
+  .flip-stage{--w:min(210px,52vw,25svh);grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;align-content:center;row-gap:24px}
   .word{grid-column:1;grid-row:1;justify-self:stretch!important;text-align:center!important;transform-origin:50% 50%!important}
   .word.r{display:none}
   .book{grid-column:1;grid-row:2}
@@ -550,8 +552,8 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
       <p class="flip-text" id="flipText" aria-live="polite"></p>
       <div class="flip-side">
         <div class="segs" id="segs" role="group" aria-label="Featured destinations"></div>
-        <a class="btn" id="flipGo" href="/countries/uk">Explore UK</a>
-        <a class="btn" href="#jfinal">See all 10 countries</a>
+        <div class="flip-ctas"><a class="btn" id="flipGo" href="/countries/uk">Explore UK</a>
+        <a class="btn" href="#jfinal"><span class="fl-long">See all 10 countries</span><span class="fl-short">All countries</span></a></div>
       </div>
     </div>
   </div>
@@ -3941,10 +3943,19 @@ bootHero();
 @media(max-width:899px){
   .wa{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
   .wa-fab{width:54px;height:54px}.wa-tip{display:none}
-  .flip-side .btn{align-self:stretch;width:auto;justify-content:center;margin-right:64px}   /* beside the button, not under it */
+  .flip-ctas{align-self:stretch;align-items:stretch;margin-right:62px}.flip-ctas .btn{justify-content:center}   /* beside the button, not under it */
+}
+@media(max-width:767px){
+  /* phones: both buttons in one row, beside the WhatsApp button rather than under it, so the pinned screen fits them */
+  .flip-ctas{flex-direction:row;gap:8px}
+  .flip-ctas .btn{flex:1 1 auto;min-width:0;height:44px;padding:0 12px;font-size:14px;white-space:nowrap}
+  .fl-long{display:none}.fl-short{display:inline}
 }
 /* short phones: a smaller travel file keeps the countries button on screen */
-@media(max-width:767px) and (max-height:700px){.flip-stage{--w:min(220px,56vw,24svh)}}
+@media(max-width:767px) and (max-height:700px){.flip-stage{--w:min(200px,50vw,22svh);row-gap:14px}.flip-text{font-size:13.5px;line-height:1.45}}
+@media(max-width:767px) and (max-height:600px){.flip-view{padding-top:70px;gap:8px}.flip-stage{--w:min(170px,46vw,19svh);row-gap:10px}.flip-ctas .btn{font-size:13px;padding:0 10px}}
+@media(max-width:380px){.flip-ctas .btn{font-size:13px;padding:0 9px}}
+@media(max-width:340px){.flip-ctas{gap:6px;margin-right:60px}.flip-ctas .btn{font-size:11.5px;padding:0 6px}}
 </style>
 <div class="wa">
   <a class="wa-fab" id="waLink" href="https://wa.me/917096177568?text=Hi%20GoAbroadly%2C%20I'd%20like%20to%20make%20an%20enquiry%20about%20studying%20abroad." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">

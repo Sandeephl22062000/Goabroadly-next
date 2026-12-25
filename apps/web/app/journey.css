@@ -447,12 +447,15 @@
   .srail-plane svg{width:100%;height:100%}
 }
 @media(max-width:1099px){
-  .srail{position:sticky;top:122px;z-index:19;margin:0 calc(var(--pad) * -1) 16px;padding:4px var(--pad);background:color-mix(in srgb,var(--bg-deep) 92%,transparent);border-bottom:1px solid var(--line)}
+  .srail{position:sticky;top:142px;z-index:19;margin:0 calc(var(--pad) * -1) 16px;padding:4px var(--pad);background:color-mix(in srgb,var(--bg-deep) 92%,transparent);border-bottom:1px solid var(--line)}
   .srail ol{display:flex;justify-content:space-between;gap:8px;max-width:640px;margin:0 auto;position:relative}
   .srail ol::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:var(--line)}
   .srail li{position:relative;z-index:1;background:inherit}
   .srail a{gap:8px;padding-right:6px;background:var(--bg-deep)}
   .srail-plane{display:none}
+  /* below both sticky rails (header 72px + chips 70px + stages 53px) */
+  .jr-sec .sv{scroll-margin-top:206px}
+  .jr-sec .jr-item::before{top:206px}
 }
 @media(prefers-reduced-motion:reduce){.srail-plane{transition:none}}
 /* the service panels are tilt cards too: big, so they lean a third as far */
