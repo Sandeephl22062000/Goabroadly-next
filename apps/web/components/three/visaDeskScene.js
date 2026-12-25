@@ -1,303 +1,363 @@
-// The /visa-types hero in WebGL: the twelve visas as laminated visa cards standing on a turning carousel. One by one
-// each card tips back onto the desk, a rubber stamp presses APPROVED onto it, and it stands back up, so the whole set
-// gets approved in turn. Hover a card for its name, click it to jump to that visa, drag to turn the carousel.
-// Built on demand by VisaDesk.jsx.
+// The /visa-types hero in WebGL: a holographic visa inside three orbits. One laminated visa sticker floats in the middle
+// and leans towards the mouse, its hologram foil (globe, guilloche rosette, fine waves) shifting through the colours as
+// the angle changes. Around it, three rings turn like a gyroscope, one per category (Study, Work, Immigration), each
+// carrying its visas as glowing tokens. Every few seconds the next token lights up, a beam joins it to the card, the
+// card flips over to that visa and a scanner line runs down it, revealing the hologram. Hover a token for its name,
+// click it (or the card) to jump to that visa, drag to swing the whole thing. Built on demand by VisaDesk.jsx.
 import * as THREE from "three";
 import { TAU, clamp01, easeIO, easeBack, canvas2d, roundedBox, roundedRect, iconImage, texture, radialTexture, glowStops, discStops, fitView, runLoop, makeStage } from "./kit";
 
-const CW = .86, CH = 1.18, CD = .03;           // card size (a visa page, portrait)
-const RR = 1.9;                                // carousel radius; narrow stages pull it in
-const TILT = 1.05;                              // how far a card tips back to be stamped (radians)
-const CYCLE = 3.9;                              // seconds per card
-const INK = "#C93A16";
-const FACE = .108;                              // the stamp's rubber sits this far below its centre
+const CW = 1.72, CH = 1.16, CD = .034;          // the visa sticker (landscape, as a real one)
+const TOKEN = .16;                               // token radius
+const CYCLE = 4.8, FLIP = 1, SCAN0 = 1, SCAN1 = 2.3;
+const FW = 1024, FH = Math.round(FW * CH / CW);  // face artwork size
+// the three orbits: each tipped back (x) or turned (y), then rolled in the picture (z), so they cross in front of the
+// card and behind it while their outlines stay clear of its face
+// card and behind it while their outlines stay clear of its face; rx, ry: the orbit's radii (an ellipse hugging the card)
+const ORBITS = [
+  { e: new THREE.Euler(1.05, 0, .3, "ZYX"), rx: 1.5, ry: 1.3 },
+  { e: new THREE.Euler(1.05, 0, -.3, "ZYX"), rx: 1.5, ry: 1.3 },
+  { e: new THREE.Euler(0, 1.08, .1, "ZYX"), rx: 1.45, ry: 1.24 },
+];
 
 const PAL = light => light
-  ? { floor: "#2F6BFF", floorK: .2, ring: "#2F6BFF", ringK: .5, add: false, spark: .7, dust: false }
-  : { floor: "#2F6BFF", floorK: .5, ring: "#6EE7F9", ringK: .6, add: true, spark: 1, dust: true };
+  ? { add: false, holo: .5, glow: .32, ring: .62, beam: .75, dust: false, lighten: -.18 }
+  : { add: true, holo: .55, glow: .55, ring: .5, beam: .9, dust: true, lighten: .12 };
 
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 const fontVar = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
-/* ── card artwork, drawn once per card ── */
-function drawFace(s, i, n, icon, HEAD, BODY) {
-  const W = 512, H = 704, c = canvas2d(W, H), g = c.getContext("2d");
-  g.fillStyle = "#F8F5EC"; g.fillRect(0, 0, W, H);
-  g.lineWidth = 1.6; g.strokeStyle = rgba(s.tint, .13);                      // security print: fine waves in the card colour
-  for (let k = 0; k < 20; k++) {
+/* ── artwork ── */
+function drawFace(c, s, i, n, icon, HEAD, BODY) {
+  const g = c.getContext("2d"), W = FW, H = FH;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.textBaseline = "middle";
+  g.fillStyle = "#F7F4EC"; g.fillRect(0, 0, W, H);
+  g.lineWidth = 1.4; g.strokeStyle = rgba(s.tint, .12);                       // security print
+  for (let k = 0; k < 22; k++) {
     g.beginPath();
-    for (let x = 0; x <= W; x += 8) { const y = 140 + k * 26 + Math.sin(x / 38 + k * .8) * 9; if (x) g.lineTo(x, y); else g.moveTo(x, y); }
+    for (let x = 0; x <= W; x += 8) { const y = 150 + k * 20 + Math.sin(x / 44 + k * .7) * 8; if (x) g.lineTo(x, y); else g.moveTo(x, y); }
     g.stroke();
   }
-  g.fillStyle = s.tint; g.fillRect(0, 0, W, 110);
-  g.fillStyle = "rgba(255,255,255,.13)";
-  for (let x = -110; x < W; x += 34) { g.beginPath(); g.moveTo(x, 110); g.lineTo(x + 110, 0); g.lineTo(x + 124, 0); g.lineTo(x + 14, 110); g.fill(); }
-  g.fillStyle = "#fff"; g.textBaseline = "middle"; g.font = `700 44px ${HEAD}`; g.fillText("VISA", 34, 57);
-  g.font = `600 22px ${BODY}`; g.textAlign = "right"; g.fillText(s.group.toUpperCase(), W - 34, 57);
-  g.textAlign = "center";
-  g.beginPath(); g.arc(256, 258, 90, 0, TAU); g.fillStyle = rgba(s.tint, .13); g.fill(); g.lineWidth = 3; g.strokeStyle = rgba(s.tint, .55); g.stroke();
-  if (icon) g.drawImage(icon, 256 - 66, 258 - 66, 132, 132);
-  g.fillStyle = "#0B1736"; g.font = `600 50px ${HEAD}`;                         // the name, on up to two lines
+  g.fillStyle = s.tint; g.fillRect(0, 0, W, 112);                                // header band
+  g.fillStyle = "rgba(255,255,255,.12)";
+  for (let x = -120; x < W; x += 36) { g.beginPath(); g.moveTo(x, 112); g.lineTo(x + 112, 0); g.lineTo(x + 128, 0); g.lineTo(x + 16, 112); g.fill(); }
+  g.fillStyle = "#fff"; g.textAlign = "left"; g.font = `700 50px ${HEAD}`; g.fillText("VISA", 44, 58);
+  g.font = `600 28px ${BODY}`; g.fillText(s.group.toUpperCase(), 196, 60);
+  g.textAlign = "right"; g.font = `600 30px ${HEAD}`; g.fillText("GoAbroadly", W - 44, 58);
+
+  g.fillStyle = rgba(s.tint, .1); g.strokeStyle = rgba(s.tint, .5); g.lineWidth = 3;   // "photo" box, with the visa's icon
+  g.beginPath(); g.roundRect(44, 150, 270, 330, 22); g.fill(); g.stroke();
+  if (icon) g.drawImage(icon, 44 + 135 - 92, 150 + 165 - 92, 184, 184);
+
+  g.textAlign = "left";
+  const label = (t, y) => { g.font = `600 22px ${BODY}`; g.fillStyle = "#56607E"; g.fillText(t.toUpperCase(), 360, y); };
+  label("Visa type", 168);
+  g.font = `700 60px ${HEAD}`; g.fillStyle = "#0B1736";
   const lines = [""];
-  s.name.split(" ").forEach(w => { const t = lines.at(-1) ? `${lines.at(-1)} ${w}` : w; if (g.measureText(t).width > 440 && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = t; });
-  lines.slice(0, 2).forEach((l, k) => g.fillText(l, 256, (lines.length > 1 ? 405 : 432) + k * 56, 460));
-  g.font = `500 21px ${BODY}`; g.fillStyle = "#56607E"; g.fillText(`GOABROADLY  ·  No. ${String(i + 1).padStart(2, "0")} / ${n}`, 256, 530);
-  g.fillStyle = "rgba(11,23,54,.06)"; g.fillRect(0, 578, W, 126);              // machine-readable lines, as decoration
-  g.font = `500 24px ui-monospace, "Cascadia Mono", Consolas, monospace`; g.fillStyle = "#6B7491"; g.textAlign = "left";
-  const pad = t => (t + "<".repeat(40)).slice(0, 31);
-  g.fillText(pad("V<IND" + s.name.toUpperCase().replace(/[^A-Z]+/g, "<")), 28, 618);
-  g.fillText(pad("GOABROADLY<<" + String(i + 1).padStart(2, "0") + "<" + s.group.toUpperCase()), 28, 662);
-  return c;
+  s.name.split(" ").forEach(w => { const t = lines.at(-1) ? `${lines.at(-1)} ${w}` : w; if (g.measureText(t).width > 600 && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = t; });
+  lines.slice(0, 2).forEach((l, k) => g.fillText(l, 360, 222 + k * 66, 620));
+  const y2 = lines.length > 1 ? 352 : 296;
+  label("Category", y2); g.font = `600 34px ${BODY}`; g.fillStyle = s.tint; g.fillText(s.group, 360, y2 + 40);
+  label("Pathway", y2 + 96); g.font = `600 34px ${BODY}`; g.fillStyle = "#0B1736"; g.fillText(`${String(i + 1).padStart(2, "0")} of ${n}`, 360, y2 + 136);
+
+  g.fillStyle = "rgba(11,23,54,.06)"; g.fillRect(0, H - 150, W, 150);               // machine-readable lines, as decoration
+  g.font = `500 30px ui-monospace, "Cascadia Mono", Consolas, monospace`; g.fillStyle = "#5E6787";
+  const pad = t => (t + "<".repeat(60)).slice(0, 44);
+  g.fillText(pad("V<IND" + s.name.toUpperCase().replace(/[^A-Z]+/g, "<")), 44, H - 102);
+  g.fillText(pad("GOABROADLY<<" + String(i + 1).padStart(2, "0") + "<" + s.group.toUpperCase()), 44, H - 52);
 }
 
-function drawBack(tint, group, HEAD, BODY) {
-  const W = 512, H = 704, c = canvas2d(W, H), g = c.getContext("2d");
-  g.fillStyle = tint; g.fillRect(0, 0, W, H);
-  const sh = g.createLinearGradient(0, 0, W, H); sh.addColorStop(0, "rgba(255,255,255,.16)"); sh.addColorStop(1, "rgba(5,11,31,.4)");
-  g.fillStyle = sh; g.fillRect(0, 0, W, H);
-  g.strokeStyle = "rgba(255,255,255,.11)"; g.lineWidth = 2;
-  for (let r = 40; r < 520; r += 26) { g.beginPath(); g.arc(W / 2, H / 2, r, 0, TAU); g.stroke(); }
-  g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3; g.beginPath(); g.roundRect(26, 26, W - 52, H - 52, 22); g.stroke();
-  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 52px ${HEAD}`; g.fillText("GoAbroadly", W / 2, H / 2 - 14);
-  g.font = `600 22px ${BODY}`; g.fillStyle = "rgba(255,255,255,.78)"; g.fillText(`${group.toUpperCase()} VISA`, W / 2, H / 2 + 40);
+// the hologram foil, white on transparent: the shader colours it by viewing angle
+function drawFoil() {
+  const W = FW, H = FH, c = canvas2d(W, H), g = c.getContext("2d");
+  g.strokeStyle = "#fff"; g.fillStyle = "#fff";
+  g.globalAlpha = .1; g.lineWidth = 1.2;                                          // fine waves over the whole card
+  for (let k = 0; k < 34; k++) {
+    g.beginPath();
+    for (let x = 0; x <= W; x += 6) { const y = 120 + k * 17 + Math.sin(x / 30 + k * .55) * 6; if (x) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.stroke();
+  }
+  const cx = W - 190, cy = 300;                                                   // a guilloche rosette around a globe
+  g.globalAlpha = .9; g.lineWidth = 1.6;
+  for (let k = 0; k < 36; k++) {
+    g.beginPath();
+    for (let t = 0; t <= TAU + .01; t += .03) {
+      const r = 118 + 30 * Math.sin(7 * t + k * TAU / 36);
+      const x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
+      if (t) g.lineTo(x, y); else g.moveTo(x, y);
+    }
+    g.globalAlpha = .35; g.stroke();
+  }
+  g.globalAlpha = 1; g.lineWidth = 4;
+  g.beginPath(); g.arc(cx, cy, 70, 0, TAU); g.stroke();
+  g.lineWidth = 2.4;
+  for (const k of [-.66, -.33, 0, .33, .66]) { g.beginPath(); g.ellipse(cx, cy, 70 * Math.abs(Math.cos(k * 1.4)) + 1, 70, 0, 0, TAU); g.stroke(); }
+  for (const k of [-.5, 0, .5]) { const y = cy + k * 70, w = Math.sqrt(1 - k * k) * 70; g.beginPath(); g.moveTo(cx - w, y); g.lineTo(cx + w, y); g.stroke(); }
+  g.save(); g.translate(cx + 96, cy - 96); g.rotate(-.5);                            // a paper plane leaving the globe
+  g.beginPath(); g.moveTo(-26, 4); g.lineTo(30, -14); g.lineTo(6, 22); g.lineTo(0, 8); g.closePath(); g.fill(); g.restore();
+  g.font = `700 22px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";   // microtext ring
+  for (let k = 0; k < 40; k++) {
+    const a = k / 40 * TAU; g.save(); g.translate(cx + Math.cos(a) * 160, cy + Math.sin(a) * 160); g.rotate(a + Math.PI / 2);
+    g.globalAlpha = .55; g.fillText("GA"[k % 2], 0, 0); g.restore();
+  }
+  g.globalAlpha = .8;                                                             // a band of stars by the header
+  for (let k = 0; k < 9; k++) star(g, 400 + k * 52, 132, 9);
   return c;
 }
+function star(g, x, y, r) {
+  g.beginPath();
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  g.closePath(); g.fill();
+}
 
-function drawMark(HEAD, BODY) {                  // the APPROVED stamp, with worn ink
+function drawToken(tint, icon) {
   const c = canvas2d(256, 256), g = c.getContext("2d");
-  g.translate(128, 128); g.strokeStyle = g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle";
-  g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 112, 0, TAU); g.stroke();
-  g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 94, 0, TAU); g.stroke();
-  g.font = `600 19px ${BODY}`; g.fillText("GOABROADLY", 0, -52);
-  g.fillRect(-80, -27, 160, 4); g.fillRect(-80, 25, 160, 4);
-  g.font = `700 36px ${HEAD}`; g.fillText("APPROVED", 0, 0, 164);
-  g.font = `600 19px ${BODY}`; g.fillText("★  VISA  ★", 0, 52);
-  g.globalCompositeOperation = "destination-out";
-  for (let k = 0; k < 900; k++) { g.globalAlpha = Math.random() * .55; g.beginPath(); g.arc((Math.random() - .5) * 250, (Math.random() - .5) * 250, Math.random() * 2.3, 0, TAU); g.fill(); }
+  const grad = g.createRadialGradient(100, 90, 10, 128, 128, 124);
+  grad.addColorStop(0, tint); grad.addColorStop(1, rgba(tint, 1));
+  g.fillStyle = grad; g.beginPath(); g.arc(128, 128, 120, 0, TAU); g.fill();
+  const sh = g.createLinearGradient(0, 0, 256, 256); sh.addColorStop(0, "rgba(255,255,255,.35)"); sh.addColorStop(.5, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(0,0,0,.25)");
+  g.fillStyle = sh; g.beginPath(); g.arc(128, 128, 120, 0, TAU); g.fill();
+  g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 112, 0, TAU); g.stroke();
+  if (icon) g.drawImage(icon, 128 - 66, 128 - 66, 132, 132);
   return c;
 }
 
-/* ── the rubber stamp: handle up (+y), rubber face down ── */
-function buildStamp(keep) {
-  const g = new THREE.Group();
-  const mat = (color, extra) => keep(new THREE.MeshPhysicalMaterial({ color, roughness: .32, metalness: .1, clearcoat: .6, clearcoatRoughness: .25, ...extra }));
-  const add = (geo, m, y) => { const o = new THREE.Mesh(keep(geo), m); o.position.y = y; g.add(o); return o; };
-  const knob = [[0, .1], [.09, .1], [.06, .14], [.07, .24], [.12, .3], [.16, .38], [.15, .44], [.1, .49], [0, .5]];
-  add(new THREE.LatheGeometry(knob.map(([r, y]) => new THREE.Vector2(r, y)), 32), mat(0xFF8A3D), 0);
-  add(new THREE.CylinderGeometry(.13, .15, .05, 32), mat(0xFFC45A, { metalness: .7, roughness: .28 }), .085);
-  add(roundedBox(.46, .46, .15, .07), mat(0x16285C), 0).rotation.x = Math.PI / 2;
-  add(roundedBox(.42, .42, .035, .06), keep(new THREE.MeshStandardMaterial({ color: 0xB8361A, roughness: .85 })), -.09).rotation.x = Math.PI / 2;
-  return g;
-}
+const HOLO_VERT = `
+varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+void main() {
+  vUv = uv;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vN = normalize(mat3(modelMatrix) * normal);
+  vV = normalize(cameraPosition - wp.xyz);
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}`;
+const HOLO_FRAG = `
+uniform sampler2D uFoil; uniform float uTime, uReveal, uScan, uK;
+varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+vec3 rainbow(float t) { return .42 + .5 * cos(6.2832 * (t + vec3(0., .33, .67))); }
+void main() {
+  float m = texture2D(uFoil, vUv).a;
+  float f = dot(vN, vV);
+  float t = vUv.x * .9 + vUv.y * .6 + (1. - f) * 2.6 + vV.x * 1.4 + vV.y * .8 + uTime * .05;
+  vec3 c = rainbow(t);
+  float y = 1. - vUv.y, edge = uReveal * 1.08;                       // revealed from the top down
+  float rev = 1. - smoothstep(edge - .05, edge, y);
+  float line = exp(-pow((y - edge + .015) * 70., 2.)) * uScan;
+  float glint = pow(max(0., 1. - abs(vUv.x - (.5 + vV.x * 1.2)) * 3.), 6.) * .35;   // a bright band that follows the eye
+  float a = clamp(m * rev * uK * (.75 + glint * 2.) + line, 0., 1.);
+  gl_FragColor = vec4(mix(c, vec3(.75, .97, 1.), clamp(line, 0., 1.)), a);
+}`;
 
 /**
- * items: [{ slug, name, group, icon, tint }]. Callbacks: onCaption({ name, group }) for the card at the front,
- * onHover(index or -1), onTip(x, y) while a card is hovered, onPick(slug), onLost(). Returns { focus(i), dispose }.
+ * items: [{ slug, name, group, icon, tint }]. Callbacks: onCaption({ name, group }) for the visa on the card,
+ * onHover(index or -1), onTip(x, y) while a token is hovered, onPick(slug), onLost(). Returns { focus(i), dispose }.
  */
-export async function createVisaDesk(canvas, { items, reduced = false, onCaption, onHover, onTip, onPick, onLost }) {
+export async function createVisaDesk(canvas, { items, reduced = false, lite = false, onCaption, onHover, onTip, onPick, onLost }) {
   const stage = await makeStage(canvas), { renderer, scene, keep } = stage;
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 80);
-  const key = new THREE.DirectionalLight(0xFFF1E0, 1.5); key.position.set(-3, 5, 4);
-  scene.add(new THREE.HemisphereLight(0xE4ECFF, 0x1B2B66, 1.05), key);
-  const rig = new THREE.Group(); scene.add(rig);                                // leans towards the mouse
+  const key = new THREE.DirectionalLight(0xFFF1E0, 1.1); key.position.set(-3, 4, 5);
+  scene.add(new THREE.HemisphereLight(0xE4ECFF, 0x1B2B66, .8), key);
+  const rig = new THREE.Group(); scene.add(rig);
   const glowTex = radialTexture(keep, glowStops), discTex = radialTexture(keep, discStops);
-  const glow = color => new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  const glow = () => new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false })));
 
   const HEAD = fontVar("--font-sora", "Sora, sans-serif"), BODY = fontVar("--font-inter", "Inter, sans-serif");
-  await Promise.race([Promise.all([`700 44px ${HEAD}`, `600 50px ${HEAD}`, `600 22px ${BODY}`].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
-  const icons = await Promise.all(items.map(s => iconImage(s.icon, s.tint)));
+  await Promise.race([Promise.all([`700 50px ${HEAD}`, `600 54px ${HEAD}`, `600 24px ${BODY}`].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+  const n = items.length;
+  const [faceIcons, tokenIcons] = await Promise.all([Promise.all(items.map(s => iconImage(s.icon, s.tint))), Promise.all(items.map(s => iconImage(s.icon, "#fff")))]);
 
-  /* ── the cards ── */
-  const n = items.length, step = TAU / n, floorY = -CH / 2 - .02;
-  const ring = new THREE.Group(); rig.add(ring);
-  const cardGeo = keep(roundedBox(CW, CH, CD, .07)), faceGeo = keep(roundedRect(CW - .02, CH - .02, .06)), markGeo = keep(new THREE.PlaneGeometry(.44, .44));
-  const edge = keep(new THREE.MeshStandardMaterial({ color: 0xEDE6D3, roughness: .6 }));
-  const markTex = texture(drawMark(HEAD, BODY), keep), backs = {};
-  const cards = items.map((s, i) => {
-    const slot = new THREE.Group(); slot.rotation.y = i * step; ring.add(slot);
-    const pivot = new THREE.Group(); slot.add(pivot);                          // the card's bottom edge: it tips back around this
-    const card = new THREE.Group(); card.position.y = CH / 2; pivot.add(card);
-    const body = new THREE.Mesh(cardGeo, edge); card.add(body);
-    const front = new THREE.Mesh(faceGeo, keep(new THREE.MeshPhysicalMaterial({ map: texture(drawFace(s, i, n, icons[i], HEAD, BODY), keep), roughness: .42, clearcoat: .55, clearcoatRoughness: .3 })));
-    front.position.z = CD / 2 + .002; card.add(front);
-    const backTex = backs[s.group] || (backs[s.group] = texture(drawBack(s.tint, s.group, HEAD, BODY), keep));
-    const back = new THREE.Mesh(faceGeo, keep(new THREE.MeshStandardMaterial({ map: backTex, roughness: .5 })));
-    back.rotation.y = Math.PI; back.position.z = -CD / 2 - .002; card.add(back);
-    const mark = new THREE.Mesh(markGeo, keep(new THREE.MeshBasicMaterial({ map: markTex, transparent: true, opacity: 0, depthWrite: false })));
-    mark.position.set(.17, -.34, CD / 2 + .005); card.add(mark);
-    [body, front, back].forEach(m => { m.userData.i = i; });
-    return { s, pivot, card, front, mark, body, focus: 0, tilt: 0, hoverK: 0, scale: 0, ink: 0, inkT: 9 };
+  /* ── the card: two faces (one shows while the other is redrawn), each with its hologram ── */
+  const card = new THREE.Group(), flipper = new THREE.Group(); card.add(flipper); rig.add(card);
+  flipper.add(new THREE.Mesh(keep(roundedBox(CW, CH, CD, .08)), keep(new THREE.MeshPhysicalMaterial({ color: 0xE9E3D2, roughness: .5, clearcoat: .6 }))));
+  const faceGeo = keep(roundedRect(CW - .02, CH - .02, .07)), foilTex = texture(drawFoil(), keep);
+  const faces = [0, 1].map(k => {
+    const cv = canvas2d(FW, FH), tex = texture(cv, keep);
+    const mesh = new THREE.Mesh(faceGeo, keep(new THREE.MeshStandardMaterial({ map: tex, roughness: .62, envMapIntensity: .35 })));
+    const holo = new THREE.Mesh(faceGeo, keep(new THREE.ShaderMaterial({
+      uniforms: { uFoil: { value: foilTex }, uTime: { value: 0 }, uReveal: { value: 0 }, uScan: { value: 0 }, uK: { value: 1 } },
+      vertexShader: HOLO_VERT, fragmentShader: HOLO_FRAG, transparent: true, depthWrite: false,
+    })));
+    const side = new THREE.Group(); side.rotation.y = k * Math.PI; flipper.add(side);
+    mesh.position.z = CD / 2 + .002; holo.position.z = CD / 2 + .004; side.add(mesh, holo);
+    mesh.userData.card = true;
+    return { cv, tex, mesh, holo, u: holo.material.uniforms };
+  });
+  const paintFace = (f, i) => { drawFace(f.cv, items[i], i, n, faceIcons[i], HEAD, BODY); f.tex.needsUpdate = true; };
+
+  /* ── the orbits and their tokens ── */
+  const groups = [...new Set(items.map(s => s.group))];
+  const orbits = groups.map((name, g) => {
+    const { e, rx, ry } = ORBITS[g % ORBITS.length], q = new THREE.Quaternion().setFromEuler(e);
+    const tint = new THREE.Color(items.find(s => s.group === name).tint);
+    const line = new THREE.Mesh(keep(new THREE.TorusGeometry(1, .004, 6, 200)), keep(new THREE.MeshBasicMaterial({ color: tint, transparent: true, depthWrite: false })));
+    line.scale.set(rx, ry, 1); line.quaternion.copy(q); rig.add(line);
+    return { name, q, rx, ry, line, tint, members: items.map((s, i) => (s.group === name ? i : -1)).filter(i => i >= 0), spin: (g % 2 ? -1 : 1) * (.16 + g * .03), phase: g * 1.3 };
+  });
+  const tokenGeo = keep(new THREE.CircleGeometry(TOKEN, 48));
+  const tokens = items.map((s, i) => {
+    const o = orbits.find(ob => ob.name === s.group);
+    const mesh = new THREE.Mesh(tokenGeo, keep(new THREE.MeshBasicMaterial({ map: texture(drawToken(s.tint, tokenIcons[i]), keep), transparent: true })));
+    mesh.userData.i = i; rig.add(mesh);
+    const halo = glow(); halo.material.color.set(s.tint); halo.scale.setScalar(.9); rig.add(halo);
+    return { mesh, halo, o, slot: o.members.indexOf(i), k: 0, hoverK: 0, pop: 0 };
   });
 
-  /* ── the desk: a pool of light, a dotted track and some drifting dust ── */
-  const floor = new THREE.Mesh(keep(new THREE.CircleGeometry(RR + 1.3, 64)), keep(new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false })));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = floorY - .01; rig.add(floor);
-  const trackPts = [];
-  for (let k = 0; k < 150; k++) { const a = k / 150 * TAU; trackPts.push(Math.sin(a), 0, Math.cos(a)); }
-  const track = new THREE.Points(keep(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(trackPts, 3))),
-    keep(new THREE.PointsMaterial({ size: .07, map: discTex, transparent: true, depthWrite: false })));
-  track.position.y = floorY; rig.add(track);
-  const dustPos = new Float32Array(110 * 3);
-  for (let k = 0; k < 110; k++) { const a = Math.random() * TAU, r = Math.random() * 3.2; dustPos.set([Math.sin(a) * r, floorY + Math.random() * 2.6, Math.cos(a) * r], k * 3); }
+  /* ── light: a glow behind the card, the beam, the scanner's light, some dust ── */
+  const back = glow(); back.scale.setScalar(5.4); back.position.z = -1.2; rig.add(back);
+  const beamGeo = keep(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(6), 3)));
+  const beam = new THREE.Line(beamGeo, keep(new THREE.LineBasicMaterial({ transparent: true, depthWrite: false })));
+  rig.add(beam);
+  const scanGlow = glow(); scanGlow.material.color.set(0x9FF3FF); scanGlow.scale.set(2.2, .35, 1); rig.add(scanGlow);
+  const DUST = lite ? 0 : 120, dustPos = new Float32Array(DUST * 3);
+  for (let k = 0; k < DUST; k++) { const a = Math.random() * TAU, r = 1 + Math.random() * 2.4; dustPos.set([Math.cos(a) * r, (Math.random() - .5) * 3, Math.sin(a) * r * .6 - .4], k * 3); }
   const dustGeo = keep(new THREE.BufferGeometry()); dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, keep(new THREE.PointsMaterial({ size: .06, map: discTex, transparent: true, depthWrite: false, color: 0x9FD8FF, opacity: .6 })));
+  const dust = new THREE.Points(dustGeo, keep(new THREE.PointsMaterial({ size: .045, map: discTex, transparent: true, depthWrite: false, color: 0x9FD8FF, opacity: .55 })));
   rig.add(dust);
-
-  /* ── the stamp, its ink burst and flash ── */
-  const stamp = buildStamp(keep); rig.add(stamp);
-  const burst = new THREE.Mesh(keep(new THREE.RingGeometry(.22, .26, 48)), keep(new THREE.MeshBasicMaterial({ color: 0xFF8A3D, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })));
-  rig.add(burst);
-  const flash = glow(0xFFB27A); flash.scale.setScalar(1.1); flash.material.opacity = 0; rig.add(flash);
 
   /* ── light or dark ── */
   let pal;
+  const additive = [back, scanGlow, ...tokens.map(t => t.halo)].map(s => s.material).concat(beam.material, ...orbits.map(o => o.line.material));
   function applyTheme() {
-    const p = pal = PAL(document.documentElement.dataset.gaTheme === "light"), blend = p.add ? THREE.AdditiveBlending : THREE.NormalBlending;
-    floor.material.color.set(p.floor); floor.material.opacity = p.floorK; floor.material.blending = blend;
-    track.material.color.set(p.ring); track.material.opacity = p.ringK;
-    flash.material.blending = blend; dust.visible = p.dust;
-    [floor.material, flash.material].forEach(m => { m.needsUpdate = true; });
+    pal = PAL(document.documentElement.dataset.gaTheme === "light");
+    additive.forEach(m => { m.blending = pal.add ? THREE.AdditiveBlending : THREE.NormalBlending; m.needsUpdate = true; });
+    orbits.forEach(o => o.line.material.color.copy(o.tint).offsetHSL(0, 0, pal.lighten));
+    dust.visible = pal.dust && DUST > 0;
     if (reduced) frame(0);
   }
 
-  /* ── size: keep the carousel and the waiting stamp inside the stage ── */
-  let rr = RR;
+  /* ── size: the card, every orbit and its tokens inside the stage ── */
   const probes = [];
-  const setRadius = r => {
-    rr = r; track.scale.set(r + .45, 1, r + .45); probes.length = 0;
-    for (let k = 0; k < 48; k++) {                                            // the ring of cards and the dotted track on the desk
-      const a = k / 48 * TAU;
-      for (const y of [floorY, CH / 2 + .1]) probes.push(new THREE.Vector3(Math.sin(a) * (r + .14), y, Math.cos(a) * (r + .14)));
-      probes.push(new THREE.Vector3(Math.sin(a) * (r + .45), floorY, Math.cos(a) * (r + .45)));
-    }
-    for (const x of [-.5, .5]) for (const y of [floorY, CH / 2 + .2]) probes.push(new THREE.Vector3(x, y, r + .4));   // the front card, stepped forward
-    probes.push(new THREE.Vector3(0, CH / 2 + 1.45, r + .55));                 // the stamp waiting above it
-  };
+  for (const o of orbits) for (let k = 0; k < 40; k++) { const a = k / 40 * TAU; probes.push(new THREE.Vector3(Math.cos(a) * (o.rx + TOKEN), Math.sin(a) * (o.ry + TOKEN), 0).applyQuaternion(o.q)); }
+  for (const x of [-1, 1]) for (const y of [-1, 1]) probes.push(new THREE.Vector3(x * CW * .56, y * CH * .58, .2));
   function fit() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    setRadius(w / h < 1 ? 1.78 : RR);
-    fitView(camera, w, h, probes, { elevation: .26 });
+    fitView(camera, w, h, probes, { elevation: .1 });
     if (reduced) frame(0);
   }
 
   /* ── pointer: hover, click, drag, lean ── */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), lean = new THREE.Vector2();
-  const pickables = cards.flatMap(c => [c.body, c.front]);
-  let hover = -1, inside = false, drag = null, hold = 0;
+  const pickables = [...tokens.map(t => t.mesh), ...faces.map(f => f.mesh)];
+  let hover = -1, inside = false, drag = null, hold = 0, yaw = 0, yawV = 0;
   const aim = e => { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); };
-  const pick = () => { ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(pickables, false)[0]; return hit ? hit.object.userData.i : -1; };
+  const pick = () => {
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(pickables, false)[0];
+    return !hit ? -1 : hit.object.userData.card ? cur : hit.object.userData.i;
+  };
   const setHover = i => { if (i === hover) return; hover = i; if (!drag) canvas.style.cursor = i >= 0 ? "pointer" : "grab"; onHover?.(i); };
   const onWindowMove = e => { if (e.pointerType === "mouse") lean.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); };
   const onMove = e => {
     aim(e); inside = true;
     if (drag) {
       if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
-      theta += (e.clientX - drag.lx) * .006; thetaT = theta; drag.lx = e.clientX; hold = time + 1.2;
+      const dx = (e.clientX - drag.lx) * .006; yaw += dx; yawV = dx * 30; drag.lx = e.clientX; hold = time + 1.5;
+      if (reduced) frame(0);
     }
     if (reduced) { setHover(pick()); frame(0); }
   };
   const onDown = e => { if (e.button) return; aim(e); drag = { x: e.clientX, y: e.clientY, lx: e.clientX, moved: false }; canvas.setPointerCapture?.(e.pointerId); canvas.style.cursor = "grabbing"; };
   const onUp = e => {
-    if (drag?.moved) { setFront(Math.round(-theta / step)); }                  // let go: settle on the nearest card
-    else if (drag) { aim(e); const i = pick(); if (i >= 0) onPick?.(items[i].slug); }
+    if (drag && !drag.moved) { aim(e); const i = pick(); if (i >= 0) onPick?.(items[i].slug); }
     drag = null; canvas.style.cursor = hover >= 0 ? "pointer" : "grab";
     if (reduced) frame(0);
   };
   const onLeave = () => { inside = false; setHover(-1); if (reduced) frame(0); };
-  const onCancel = () => { if (drag?.moved) setFront(Math.round(-theta / step)); drag = null; };
+  const onCancel = () => { drag = null; };
   canvas.style.cursor = "grab";
   canvas.addEventListener("pointermove", onMove); canvas.addEventListener("pointerdown", onDown); canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointerleave", onLeave); canvas.addEventListener("pointercancel", onCancel);
   addEventListener("pointermove", onWindowMove, { passive: true });
 
-  /* ── the animation ── */
-  const P = new THREE.Vector3(), N = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3(), v3 = new THREE.Vector3();
-  const qRig = new THREE.Quaternion(), qWorld = new THREE.Quaternion(), qIdle = new THREE.Quaternion(), qPress = new THREE.Quaternion(), m4 = new THREE.Matrix4();
-  const idle = new THREE.Vector3(), pre = new THREE.Vector3(), contact = new THREE.Vector3(), eIdle = new THREE.Euler();
-  let time = 0, intro = reduced ? 1 : 0, cycle = 0, fu = 0, front = 0, theta = reduced ? 0 : step * 3, thetaT = 0, struck = false;
-  function setFront(k) {
-    fu = k; front = ((k % n) + n) % n; thetaT = -fu * step; cycle = 0; struck = false;
-    onCaption?.({ name: items[front].name, group: items[front].group });
+  /* ── the sequence: light a token, flip the card to its visa, scan the hologram in ── */
+  let time = 0, intro = reduced ? 1 : 0, cycle = reduced ? SCAN1 + 1 : 0, flips = 0, cur = 0, first = true, spinT = 0;
+  const backTint = new THREE.Color(items[0].tint), tint = new THREE.Color(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), qInv = new THREE.Quaternion();
+  function setFront(i) {
+    if (!first && i === cur) return;
+    if (!first) {                                         // draw the visa on the hidden side, then turn the card over
+      const hidden = faces[(flips + 1) % 2]; paintFace(hidden, i); hidden.u.uReveal.value = 0; flips++;
+    }
+    first = false; cur = i; cycle = reduced ? SCAN1 + 1 : 0;
+    onCaption?.({ name: items[i].name, group: items[i].group });
   }
-  setFront(0);
-  if (reduced) { cards[0].ink = 1; cards[0].mark.material.opacity = .92; cards[0].mark.rotation.z = -.22; }
+  paintFace(faces[0], 0); setFront(0);
+
+  function tokenPos(t, out) {                             // a token's place on its orbit, in the rig's space
+    const m = t.o.members.length, a = t.slot / m * TAU + t.o.phase + spinT * t.o.spin;
+    return out.set(Math.cos(a) * t.o.rx, Math.sin(a) * t.o.ry, 0).applyQuaternion(t.o.q);
+  }
 
   function frame(dt) {
-    time += dt;
-    intro = Math.min(1, intro + dt / 1.7);
-    const ki = 1 - Math.pow(1 - intro, 3);
-
+    time += dt; intro = Math.min(1, intro + dt / 1.6);
+    const ki = easeBack(clamp01(intro * 1.2)), kf = 1 - Math.pow(1 - intro, 3);
     if (!reduced && !drag && time > hold) {
       cycle += dt;
-      if (cycle > CYCLE) { if (hover < 0) setFront(fu + 1); else cycle = CYCLE; }   // wait while a card is pointed at
+      if (cycle > CYCLE) { if (hover < 0) setFront((cur + 1) % n); else cycle = CYCLE; }   // wait while something is pointed at
     }
     const c = cycle;
-    theta += (thetaT - theta) * (dt ? 1 - Math.exp(-dt * 4.2) : 1);
-    ring.rotation.y = theta;
 
-    // the card at the front steps forward, tips back to be stamped, then stands up again
-    const tiltK = reduced ? 0 : easeIO(clamp01((c - 1) / .6)) * (1 - easeIO(clamp01((c - 2.6) / .6)));
-    cards.forEach((cd, i) => {
-      const on = i === front, k = dt ? 1 - Math.exp(-dt * 6) : 1;
-      cd.focus += ((on ? 1 : 0) - cd.focus) * k;
-      cd.tilt = on ? tiltK : cd.tilt * (dt ? Math.exp(-dt * 6) : 0);
-      cd.hoverK += ((i === hover && !on ? 1 : 0) - cd.hoverK) * k;
-      cd.pivot.position.set(0, -CH / 2 + cd.focus * .05, rr + cd.focus * .32);
-      cd.pivot.rotation.x = -cd.tilt * TILT;
-      const target = easeBack(clamp01(intro * 2.2 - i * .07)) * (1 + cd.focus * .06 + cd.hoverK * .06);
-      cd.scale += (target - cd.scale) * (dt ? 1 - Math.exp(-dt * 10) : 1);
-      cd.card.scale.setScalar(Math.max(1e-4, cd.scale));
-      // last round's stamp fades as the card comes back to the front
-      if (on && c < 1 && cd.ink > 0 && !reduced) cd.ink = Math.max(0, cd.ink - dt * 1.6);
-      cd.inkT += dt;
-      const pop = easeIO(clamp01(cd.inkT / .22));
-      cd.mark.material.opacity = cd.ink * .92;
-      cd.mark.scale.setScalar(cd.inkT < .22 ? 1.3 - .3 * pop : 1);
+    // the card: flips over, floats, leans towards the pointer (which is what makes the hologram move)
+    const p = flips ? easeIO(clamp01(c / FLIP)) : 1;
+    flipper.rotation.y = (flips - 1 + p) * Math.PI;
+    const hop = Math.sin(Math.PI * p) * (flips ? 1 : 0);
+    card.position.set(0, (reduced ? 0 : Math.sin(time * .9) * .045) + hop * .08, hop * .35);
+    card.scale.setScalar(Math.max(1e-4, ki * (1 - hop * .05)));
+    const kl = dt ? 1 - Math.exp(-dt * 3) : 1;
+    const tx = reduced ? -.06 : lean.y * .22 + Math.sin(time * .6) * .04 - hop * .15, ty = reduced ? .18 : lean.x * .34 + Math.sin(time * .45) * .1;
+    card.rotation.x += (tx - card.rotation.x) * kl; card.rotation.y += (ty - card.rotation.y) * kl;
+    card.rotation.z = reduced ? 0 : Math.sin(time * .7) * .02 + hop * .06;
+
+    // the scanner reveals the hologram on the side facing us
+    const fFront = faces[flips % 2], s = clamp01((c - SCAN0) / (SCAN1 - SCAN0)), sk = easeIO(s);
+    fFront.u.uReveal.value = Math.max(fFront.u.uReveal.value, sk);
+    fFront.u.uScan.value = s > 0 && s < 1 ? Math.min(1, s * 8, (1 - s) * 8) : 0;
+    faces.forEach(f => { f.u.uTime.value = time; f.u.uK.value = pal.holo; });
+    const scanY = CH / 2 - sk * 1.08 * CH + .02;
+    fFront.mesh.parent.localToWorld(v3.set(0, scanY, CD / 2 + .03)); rig.worldToLocal(v3);
+    scanGlow.position.copy(v3); scanGlow.material.opacity = fFront.u.uScan.value * pal.glow * 1.4;
+
+    // orbits turn; each token faces the camera and the visa on the card glows on its ring
+    if (!reduced) spinT += dt * (1 + Math.abs(yawV) * .6);
+    rig.getWorldQuaternion(qInv).invert();
+    tokens.forEach((t, i) => {
+      const on = i === cur, k = dt ? 1 - Math.exp(-dt * 6) : 1;
+      t.k += ((on ? 1 : 0) - t.k) * k; t.hoverK += ((i === hover ? 1 : 0) - t.hoverK) * k;
+      t.pop = easeBack(clamp01(intro * 2.4 - .5 - i * .06));
+      tokenPos(t, t.mesh.position); t.mesh.quaternion.copy(qInv).multiply(camera.quaternion);
+      t.mesh.scale.setScalar(Math.max(1e-4, t.pop * (1 + t.k * .3 + t.hoverK * .2)));
+      t.halo.position.copy(t.mesh.position); t.halo.material.opacity = (t.k * (.7 + Math.sin(time * 5) * .15) + t.hoverK * .4) * pal.glow * t.pop;
+      t.halo.scale.setScalar(.7 + t.k * .5);
+    });
+    orbits.forEach(o => {
+      const lit = items[cur].group === o.name;
+      o.line.material.opacity = kf * pal.ring * (lit ? 1 : .55);
     });
 
-    // where the stamp waits, and where it presses (the mark on the front card, along the card's face normal)
-    rig.updateMatrixWorld(true);
-    rig.getWorldQuaternion(qRig).invert();
-    const fc = cards[front];
-    fc.mark.getWorldPosition(P); rig.worldToLocal(P);
-    fc.front.getWorldQuaternion(qWorld).premultiply(qRig);
-    N.set(0, 0, 1).applyQuaternion(qWorld); X.set(1, 0, 0).applyQuaternion(qWorld); Z.crossVectors(X, N);
-    qPress.setFromRotationMatrix(m4.makeBasis(X, N, Z));
-    idle.set(Math.sin(time * .8) * .06, CH / 2 + .82 + Math.sin(time * 1.6) * .05, rr + .55);
-    qIdle.setFromEuler(eIdle.set(.32, Math.sin(time * .7) * .35, Math.sin(time * 1.1) * .06));
-    pre.copy(P).addScaledVector(N, .62); contact.copy(P).addScaledVector(N, FACE + .004);
-    const toPre = easeIO(clamp01((c - 1.55) / .45)), down = clamp01((c - 2) / .14) ** 2, up = clamp01((c - 2.26) / .12), back = easeIO(clamp01((c - 2.38) / .42));
-    if (reduced || back >= 1 || c < 1.55) { stamp.position.copy(idle); stamp.quaternion.copy(qIdle); }
-    else if (back > 0) { stamp.position.lerpVectors(pre, idle, back); stamp.quaternion.slerpQuaternions(qPress, qIdle, back); }
-    else if (up > 0) { stamp.position.lerpVectors(contact, pre, up); stamp.quaternion.copy(qPress); }
-    else if (down > 0) { stamp.position.lerpVectors(pre, contact, down); stamp.quaternion.copy(qPress); }
-    else { stamp.position.lerpVectors(idle, pre, toPre); stamp.quaternion.slerpQuaternions(qIdle, qPress, toPre); }
-    const pressed = !reduced && c >= 2.14 && c < 2.26;
-    stamp.scale.set(1, pressed ? .86 : 1, 1);
-    stamp.visible = ki > .3;
-    if (pressed && !struck) {                                                  // ink on the card, a ring of ink and a flash
-      struck = true; fc.ink = 1; fc.inkT = 0; fc.mark.rotation.z = (Math.random() - .5) * .7;
-      burst.position.copy(P).addScaledVector(N, .01); burst.quaternion.setFromUnitVectors(v3.set(0, 0, 1), N); burst.userData.t = 0;
-      flash.position.copy(P).addScaledVector(N, .05); flash.userData.t = 0;
-    }
-    const bt = burst.userData.t = (burst.userData.t ?? 9) + dt, ft = flash.userData.t = (flash.userData.t ?? 9) + dt;
-    burst.scale.setScalar(1 + bt * 4); burst.material.opacity = Math.max(0, .85 - bt * 1.6);
-    flash.material.opacity = Math.max(0, .9 - ft * 3) * pal.spark;
+    // the beam joins the lit token to the card while it flips and scans
+    const bk = reduced ? 0 : Math.min(clamp01(c / .25), 1 - clamp01((c - SCAN1) / .5));
+    tokenPos(tokens[cur], v4); card.getWorldPosition(v3); rig.worldToLocal(v3);
+    beamGeo.attributes.position.setXYZ(0, v4.x, v4.y, v4.z); beamGeo.attributes.position.setXYZ(1, v3.x, v3.y, v3.z); beamGeo.attributes.position.needsUpdate = true;
+    beam.material.color.set(items[cur].tint).offsetHSL(0, 0, pal.add ? .2 : -.05); beam.material.opacity = bk * pal.beam;
 
-    track.rotation.y = -time * .05; track.material.opacity = pal.ringK * ki; floor.material.opacity = pal.floorK * ki;
+    backTint.lerp(tint.set(items[cur].tint), dt ? 1 - Math.exp(-dt * 2) : 1);
+    back.material.color.copy(backTint); back.material.opacity = pal.glow * kf;
+
     if (dust.visible && dt) {
-      for (let k = 0; k < 110; k++) { let y = dustPos[k * 3 + 1] + dt * (.05 + (k % 7) * .012); if (y > floorY + 2.6) y = floorY; dustPos[k * 3 + 1] = y; }
+      for (let k = 0; k < DUST; k++) { let y = dustPos[k * 3 + 1] + dt * (.04 + (k % 7) * .01); if (y > 1.6) y = -1.6; dustPos[k * 3 + 1] = y; }
       dustGeo.attributes.position.needsUpdate = true;
     }
 
-    if (!reduced) { const kl = 1 - Math.exp(-dt * 3); rig.rotation.x += (lean.y * .07 - rig.rotation.x) * kl; rig.rotation.y += (lean.x * .12 - rig.rotation.y) * kl; }
+    // drag swings the rig round, and it eases back
+    if (!drag) { yaw *= dt ? Math.exp(-dt * 2.2) : 0; yawV *= dt ? Math.exp(-dt * 3) : 0; }
+    rig.rotation.y = yaw + (reduced ? 0 : lean.x * .08);
+    rig.rotation.x = reduced ? 0 : lean.y * .05;
 
     if (inside && !reduced) setHover(drag?.moved ? -1 : pick());
     if (hover >= 0) {
-      cards[hover].card.localToWorld(v3.set(0, CH / 2, 0)).project(camera);
-      onTip?.((v3.x * .5 + .5) * canvas.clientWidth, (-v3.y * .5 + .5) * canvas.clientHeight + 26);
+      tokens[hover].mesh.getWorldPosition(v3).project(camera);
+      onTip?.((v3.x * .5 + .5) * canvas.clientWidth, (-v3.y * .5 + .5) * canvas.clientHeight + 30);
     }
     renderer.render(scene, camera);
   }
@@ -312,12 +372,8 @@ export async function createVisaDesk(canvas, { items, reduced = false, onCaption
   stopLoop = runLoop(canvas, renderer, frame, reduced);
 
   return {
-    /** Turn the carousel (the shorter way) so card i faces the camera, and keep it there for a while. */
-    focus(i) {
-      const d = ((i - front) % n + n + n / 2) % n - n / 2;   // -n/2 .. n/2 steps from the card at the front
-      setFront(fu + Math.round(d)); hold = time + 6;   // the next automatic turn waits a while
-      if (reduced) frame(0);
-    },
+    /** Turn the card over to visa i, and keep it there for a while. */
+    focus(i) { setFront(i); hold = time + 6; if (reduced) frame(0); },
     dispose() {
       stopLoop(); resizer.disconnect(); mo.disconnect();
       removeEventListener("pointermove", onWindowMove);
