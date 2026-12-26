@@ -20,7 +20,7 @@ export default function Journey({ stages, noun, stageWord = "Stage", railLabel }
           {stages.map(st => (
             <Fragment key={st.name}>
               <li className="lbl">{st.name}</li>
-              {st.items.map(s => <li key={s.slug}><a href={`#${s.slug}`}>{s.name}</a></li>)}
+              {st.items.map(s => <li key={s.slug}><a href={`#${s.slug}`} style={{ "--tint": s.tint }}>{s.name}</a></li>)}
             </Fragment>
           ))}
         </ul>

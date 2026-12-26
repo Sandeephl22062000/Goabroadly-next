@@ -1,12 +1,13 @@
 "use server";
 import { AuthError } from "next-auth";
 import { signIn } from "@/lib/auth";
+import { withBase } from "@/lib/base-path";
 
 export type LoginState = { error: string | null };
 
 export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
   try {
-    await signIn("credentials", { email: String(form.get("email") ?? ""), password: String(form.get("password") ?? ""), redirectTo: "/" });
+    await signIn("credentials", { email: String(form.get("email") ?? ""), password: String(form.get("password") ?? ""), redirectTo: withBase("/") });
     return { error: null };
   } catch (err) {
     if (err instanceof AuthError) {

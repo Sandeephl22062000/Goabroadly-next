@@ -41,6 +41,8 @@ export const CACHE_TAGS = {
   whatsapp: "whatsapp",
   // the phone number and email shown across the site
   contact: "contact",
+  // the Google reviews on /student-reviews
+  reviews: "reviews",
 } as const;
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 export const ALL_CACHE_TAGS: readonly CacheTag[] = Object.values(CACHE_TAGS);
@@ -76,9 +78,10 @@ export function parsePostDate(label: string): Date {
 export const dayToDate = (day: string): Date => new Date(`${day}T00:00:00.000Z`);
 export const dateToDay = (d: Date): string => d.toISOString().slice(0, 10);
 
-/** Reading time at about 200 words a minute, at least one (the rule the blog has always used). */
+/** Reading time: words ÷ 200, rounded up (a 429-word guide is 3 minutes, not 2), at least one. */
 export function readingMinutes(parts: readonly string[]): number {
-  return Math.max(1, Math.round(parts.join(" ").split(/\s+/).length / 200));
+  const words = parts.join(" ").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
 }
 
 /** "Visa Guide" → "visa-guide" (the blog's topic filter keys) */

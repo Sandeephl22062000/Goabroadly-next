@@ -1,7 +1,6 @@
 import Hero from "@/components/Hero";
 import VisaDesk from "@/components/VisaDesk";
 import VisaJourney from "@/components/VisaJourney";
-import VisaFilter from "@/components/VisaFilter";
 import { Cta, Section, Stats, WhyGa } from "@/components/Blocks";
 import { VISAS, VISA_ICONS } from "@/lib/site";
 import { getVisa } from "@/lib/content-json";
@@ -24,8 +23,6 @@ export default function VisaTypes() {
         lead="Twelve visa pathways explained: who qualifies, which documents you need, and how we file them with you. Scroll to see them all."
         stage={<VisaDesk items={stages.flatMap(st => st.items.map(({ slug, name, group, icon, tint }) => ({ slug, name, group, icon, tint })))} />}
         facts={[["12", "visa pathways"], ["3", "categories"], ["5 steps", "from file to decision"]]} />
-      <VisaFilter groups={stages.map(st => st.name)}
-        items={stages.flatMap(st => st.items.map(({ slug, name, group, tag, icon, tint, elig, docs }) => ({ slug, name, group, tag, icon, tint, elig: elig.map(([t]) => t), docs: docs.map(([t]) => t) })))} />
       <VisaJourney stages={stages} />
       <Section id="why" title="Why choose GoAbroadly"><WhyGa /><div style={{ height: 28 }} /><Stats /></Section>
       <Cta />

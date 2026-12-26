@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { CACHE_TAGS, formatPostDate, readingMinutes } from "@ga/shared/constants";
+import { topicOf, type BlogTopic } from "@/data/blogTopics";
 import { blogSectionSchema, docTextParts, relatedLinkSchema, stringListSchema, type BlogSection } from "@ga/shared";
 import { prisma } from "../server/db";
 import { cached, uploadUrl } from "./cache";
@@ -10,6 +11,8 @@ export type PostView = {
   title: string;
   short: string;
   cat: string;
+  /** one of the four /blog topics (data/blogTopics.ts) */
+  topic: BlogTopic;
   stage: string;
   date: string;
   updatedAt: string;
@@ -44,7 +47,7 @@ export const getPosts = cached(
       // the same words as before: intro, each heading and its text, and the takeaways
       const words = [...intro, ...sections.flatMap(s => [s.heading, ...docTextParts(s.body)]), ...takeaways];
       return {
-        slug: r.slug, title: r.title, short: r.shortTitle, cat: r.category.name, stage: r.stage.name,
+        slug: r.slug, title: r.title, short: r.shortTitle, cat: r.category.name, topic: topicOf(r.slug, r.category.name), stage: r.stage.name,
         date: formatPostDate(r.publishedAt), updatedAt: r.updatedAt.toISOString(), excerpt: r.excerpt,
         intro, sections, takeaways,
         related: z.array(relatedLinkSchema).parse(r.related).map(l => [l.href, l.label]),

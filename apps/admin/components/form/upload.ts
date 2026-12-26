@@ -1,6 +1,7 @@
 "use client";
 import { toast } from "sonner";
 import type { MediaItem } from "@/app/(panel)/media/actions";
+import { withBase } from "@/lib/base-path";
 
 const MAX_MB = 5;
 
@@ -14,7 +15,7 @@ export async function uploadImage(file: File, alt = ""): Promise<MediaItem | und
   body.append("file", file);
   body.append("alt", alt);
   try {
-    const res = await fetch("/api/media", { method: "POST", body });
+    const res = await fetch(withBase("/api/media"), { method: "POST", body });
     const out = (await res.json().catch(() => ({}))) as { item?: MediaItem; error?: string };
     if (!res.ok || !out.item) {
       toast.error(out.error ?? "The upload failed. Please try again.");

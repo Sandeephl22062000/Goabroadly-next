@@ -3,8 +3,6 @@ import "./countries.css";
 import type { Metadata } from "next";
 import WorldHero from "@/components/WorldHero";
 import CountryAtlas from "@/components/CountryAtlas";
-import CompareGrid from "@/components/CompareGrid";
-import { TODO, WORK_VISA } from "@/data/home";
 import { Cta, Section, WhyGa } from "@/components/Blocks";
 import { REGION, STATS } from "@/lib/site";
 import { getCountries } from "@/lib/data/countries";
@@ -26,8 +24,6 @@ export default async function Countries() {
     <div className="svc ct">
       <div className="svc-bar" aria-hidden="true" />
       <WorldHero items={all.map(({ slug, name, short, city, code, ink, visa }) => ({ slug, name, short, city, code, ink, visa }))} stats={stats} />
-      <CompareGrid countries={all.map(c => ({ slug: c.slug, name: c.name, code: c.code, region: (REGION as Record<string, string>)[c.region] ?? c.region,
-        time: c.time || TODO, work: WORK_VISA[c.slug] ?? TODO, guide: c.guide }))} />
       <CountryAtlas regions={regions} />
       <Section id="why" title="Why choose GoAbroadly"><WhyGa /></Section>
       <Cta />

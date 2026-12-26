@@ -1,5 +1,6 @@
 import "server-only";
 import { env } from "./env";
+import { withBase } from "@/lib/base-path";
 
 // How a media library row is shown in the admin: preview URL (served by the admin), public URL (served by the site),
 // and how many pages use it as their share image.
@@ -20,7 +21,7 @@ type MediaRow = {
 export async function toMediaItem(m: MediaRow): Promise<MediaItem> {
   return {
     id: m.id, path: m.path, alt: m.alt, originalName: m.originalName, mimeType: m.mimeType, size: m.size, width: m.width, height: m.height,
-    createdAt: m.createdAt.toISOString(), url: `/uploads/${m.path}`, publicUrl: new URL(`/uploads/${m.path}`, env().WEB_URL).toString(),
+    createdAt: m.createdAt.toISOString(), url: withBase(`/uploads/${m.path}`), publicUrl: new URL(`/uploads/${m.path}`, env().WEB_URL).toString(),
     uses: m._count.countries + m._count.guides + m._count.posts,
   };
 }

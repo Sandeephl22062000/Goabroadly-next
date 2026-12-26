@@ -28,12 +28,19 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-/** A quadratic Bézier from a to b whose middle rises LIFT above the surface. */
+/** The great-circle route from a to b, rising LIFT above the surface at its middle. Routes longer than about 63° rise
+ *  less (they would leave the canvas over the pole) and hug the globe, passing behind it. A single Bézier, as before,
+ *  ballooned far past the far pin once the two places were more than a quarter of the globe apart. */
 function arcCurve(a, b) {
-  const A = xyz(a.lat, a.lon, 1.003), B = xyz(b.lat, b.lon, 1.003);
-  const peak = A.clone().add(B).normalize().multiplyScalar(1 + LIFT);
-  const C = peak.multiplyScalar(4).sub(A).sub(B).multiplyScalar(.5);   // so that the curve passes through the peak at t = 0.5
-  return new THREE.QuadraticBezierCurve3(A, C, B);
+  const A = xyz(a.lat, a.lon, 1).normalize(), B = xyz(b.lat, b.lon, 1).normalize();
+  const angle = A.angleTo(B), lift = LIFT * Math.min(1, (1.1 / Math.max(angle, .01)) ** 2), pts = [];
+  for (let k = 0; k <= 24; k++) {
+    const t = k / 24, w = Math.sin(angle) || 1;
+    const p = angle < 1e-4 ? A.clone()
+      : A.clone().multiplyScalar(Math.sin((1 - t) * angle) / w).add(B.clone().multiplyScalar(Math.sin(t * angle) / w));
+    pts.push(p.normalize().multiplyScalar(1.003 + lift * Math.sin(Math.PI * t)));
+  }
+  return new THREE.CatmullRomCurve3(pts);
 }
 
 /** A sheet of paper with lines (the application) and a round ink stamp (the visa), as sprite textures. */
@@ -70,9 +77,11 @@ function planeGeometry() {
  * /study-abroad hero, explore: every route to `places` drawn, no scroll story; focus(lat, lon) turns the globe to a
  * place in 900 ms. Returns { setProgress(p), focus(lat, lon), dispose() }.
  * @param {HTMLCanvasElement} canvas
- * @param {{ lite?: boolean, onLost?: () => void, explore?: boolean, places?: { name: string, lat: number, lon: number }[] }} [opts]
+ * Pins are one instanced mesh (Ahmedabad first, then `places`); in explore mode each pin pulses once as the globe appears.
+ * `orangePins` paints the cities' pins orange like Ahmedabad's (the /about hero).
+ * @param {{ lite?: boolean, onLost?: () => void, explore?: boolean, places?: { name: string, lat: number, lon: number }[], orangePins?: boolean }} [opts]
  */
-export async function createJourneyGlobe(canvas, { lite = false, onLost, explore = false, places = CITIES } = {}) {
+export async function createJourneyGlobe(canvas, { lite = false, onLost, explore = false, places = CITIES, orangePins = false } = {}) {
   const stage = await makeStage(canvas), { renderer, scene, keep } = stage;
   const camera = new THREE.PerspectiveCamera(35, 1, .1, 50);
   camera.position.set(0, 0, 3.6);
@@ -83,8 +92,8 @@ export async function createJourneyGlobe(canvas, { lite = false, onLost, explore
   const rig = new THREE.Group(); scene.add(rig);       // floats gently
   const globe = new THREE.Group(); rig.add(globe);     // turns to face the step's place
 
-  globe.add(new THREE.Mesh(keep(new THREE.SphereGeometry(1, lite ? 48 : 96, lite ? 32 : 64)),
-    keep(new THREE.MeshStandardMaterial({ color: 0x0B1736, roughness: .78, metalness: .05, envMapIntensity: .35 }))));
+  const oceanMat = keep(new THREE.MeshStandardMaterial({ color: 0x0B1736, roughness: .78, metalness: .05, envMapIntensity: .35 }));
+  globe.add(new THREE.Mesh(keep(new THREE.SphereGeometry(1, lite ? 48 : 96, lite ? 32 : 64)), oceanMat));
 
   /* land as dots (every other one on lite devices) */
   const bits = Uint8Array.from(atob(LAND), ch => ch.charCodeAt(0)), GA = Math.PI * (3 - Math.sqrt(5)), pts = [];
@@ -94,9 +103,19 @@ export async function createJourneyGlobe(canvas, { lite = false, onLost, explore
     pts.push(Math.cos(a) * r * 1.004, y * 1.004, Math.sin(a) * r * 1.004);
   }
   const dotGeo = keep(new THREE.BufferGeometry()); dotGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  globe.add(new THREE.Points(dotGeo, keep(new THREE.PointsMaterial({
+  const dotMat = keep(new THREE.PointsMaterial({
     color: 0x6EE7F9, size: lite ? .03 : .024, map: radialTexture(keep, discStops), transparent: true, opacity: .6, depthWrite: false, alphaTest: .05,
-  }))));
+  }));
+  globe.add(new THREE.Points(dotGeo, dotMat));
+  // the light theme: a mid-blue ocean with white land, instead of a near-black ball on the pale page
+  const applyTheme = () => {
+    const light = document.documentElement.dataset.gaTheme === "light";
+    oceanMat.color.set(light ? 0x1E3A8A : 0x0B1736);
+    dotMat.color.set(light ? 0xFFFFFF : 0x6EE7F9); dotMat.opacity = light ? 1 : .6;
+  };
+  const themeWatch = new MutationObserver(applyTheme);
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-ga-theme"] });
+  applyTheme();
 
   /* the atmosphere: a thin blue rim */
   rig.add(new THREE.Mesh(keep(new THREE.SphereGeometry(1.06, 64, 48)), keep(new THREE.ShaderMaterial({
@@ -106,17 +125,26 @@ export async function createJourneyGlobe(canvas, { lite = false, onLost, explore
 
   /* pins */
   const glowTex = radialTexture(keep, glowStops);
-  const pin = (place, color, size) => {
-    const g = new THREE.Group(); g.position.copy(xyz(place.lat, place.lon, 1.006)); globe.add(g);
-    const dot = new THREE.Mesh(keep(new THREE.SphereGeometry(size, 16, 12)), keep(new THREE.MeshBasicMaterial({ color })));
-    const glow = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
-    glow.scale.setScalar(size * 9); g.add(dot, glow);
-    return { g, dot, glow };
-  };
-  const home = pin(HOME, 0xFF8A3D, .022);
+  const pinAt = [HOME, ...places].map(c => xyz(c.lat, c.lon, 1.006));
+  const pinSize = pinAt.map((_, i) => i ? .014 : .022);
+  const pinColor = i => !i || orangePins ? 0xFF8A3D : 0xF5F7FF;
+  const dots = new THREE.InstancedMesh(keep(new THREE.SphereGeometry(1, 16, 12)), keep(new THREE.MeshBasicMaterial()), pinAt.length);
+  const tint = new THREE.Color();
+  pinAt.forEach((_, i) => dots.setColorAt(i, tint.set(pinColor(i))));
+  globe.add(dots);
+  const glows = pinAt.map((at, i) => {
+    const glow = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex, color: pinColor(i), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    glow.position.copy(at); glow.scale.setScalar(pinSize[i] * 9); globe.add(glow);
+    return glow;
+  });
+  const m4p = new THREE.Matrix4(), q0 = new THREE.Quaternion(), s3 = new THREE.Vector3();
+  /** Pin i at `k` times its size; its glow at `glow` (default: in step). */
+  const setPin = (i, k, glow = pinSize[i] * 9 * k) => { dots.setMatrixAt(i, m4p.compose(pinAt[i], q0, s3.setScalar(pinSize[i] * k))); glows[i].scale.setScalar(glow); };
+  pinAt.forEach((_, i) => setPin(i, 1));
+  // the pulse once the globe appears (explore mode): each pin swells and settles in turn
+  const born = i => explore ? 1 + 1.3 * Math.sin(Math.PI * clamp01((time - .35 - i * .09) / .55)) : 1;
   const ring = new THREE.Mesh(keep(new THREE.RingGeometry(.03, .036, 48)), keep(new THREE.MeshBasicMaterial({ color: 0xFF8A3D, transparent: true, depthWrite: false, side: THREE.DoubleSide })));
-  ring.lookAt(home.g.position.clone().multiplyScalar(2)); home.g.add(ring);   // the pulse, flat on the ground
-  const cities = places.map(c => pin(c, 0xF5F7FF, .014));
+  ring.position.copy(pinAt[0]); ring.lookAt(pinAt[0].clone().multiplyScalar(2)); globe.add(ring);   // the pulse, flat on the ground
 
   /* routes from Ahmedabad (drawn progressively with instanceCount) */
   const routes = places.map(c => {
@@ -186,7 +214,9 @@ export async function createJourneyGlobe(canvas, { lite = false, onLost, explore
     rig.position.y = Math.sin(time * Math.PI * 2 * .2) * .02;
     const beat = (time * .8) % 1;
     ring.scale.setScalar(1 + beat * 2.2); ring.material.opacity = (1 - beat) * .6;
-    cities.forEach((c, i) => { const on = i === picked; c.dot.scale.setScalar(on ? 1.8 : 1); c.glow.scale.setScalar(on ? .2 : .126); });
+    setPin(0, born(0));
+    places.forEach((_, i) => { const on = i === picked, b = born(i + 1); setPin(i + 1, (on ? 1.8 : 1) * b, (on ? .2 : .126) * b); });
+    dots.instanceMatrix.needsUpdate = true;
     renderer.render(scene, camera);
   }
   function frame(dt) {
@@ -201,7 +231,7 @@ export async function createJourneyGlobe(canvas, { lite = false, onLost, explore
     // step 1: Ahmedabad pulses (stronger while its step is on)
     const focus = p < .3 ? 1 : .35, beat = (time * .8) % 1;
     ring.scale.setScalar(1 + beat * 2.2 * focus); ring.material.opacity = (1 - beat) * .9 * focus;
-    home.glow.scale.setScalar(.2 + Math.sin(time * 4) * .02 * focus);
+    glows[0].scale.setScalar(.2 + Math.sin(time * 4) * .02 * focus);
 
     // step 2: the first arc draws; the document appears at London
     const k2 = clamp01((p - .27) / .2);
@@ -222,7 +252,8 @@ export async function createJourneyGlobe(canvas, { lite = false, onLost, explore
     if (p > .78) doc.visible = false;
     // step 4: every route draws
     for (let i = 1; i < routes.length; i++) routes[i].geo.instanceCount = Math.round(clamp01((p - .76 - i * .03) / .14) * SEG);
-    cities.forEach((c, i) => { const on = i === 0 ? p > .3 : p > .76 + i * .03; c.dot.scale.setScalar(on ? 1.3 : .8); c.glow.material.opacity = on ? 1 : .35; });
+    places.forEach((_, i) => { const on = i === 0 ? p > .3 : p > .76 + i * .03; setPin(i + 1, on ? 1.3 : .8, pinSize[i + 1] * 9); glows[i + 1].material.opacity = on ? 1 : .35; });
+    dots.instanceMatrix.needsUpdate = true;
 
     renderer.render(scene, camera);
   }
@@ -246,7 +277,7 @@ export async function createJourneyGlobe(canvas, { lite = false, onLost, explore
       tween = { from: { ...view }, to: { lat: lat * .6, lon, d: 3.6 }, t0: performance.now() };
     },
     dispose() {
-      stopLoop(); resizer.disconnect(); canvas.removeEventListener("webglcontextlost", lost);
+      stopLoop(); resizer.disconnect(); themeWatch.disconnect(); canvas.removeEventListener("webglcontextlost", lost);
       stage.dispose();
     },
   };

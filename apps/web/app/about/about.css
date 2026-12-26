@@ -1,0 +1,56 @@
+/* ═══ /about: the story as a passport page (year stamps thump in when it scrolls into view, via the .rv reveal) and
+   the counsellors' flip cards (components/about/TeamCards.tsx). ═══ */
+
+/* ── Our story: a passport visa page; each milestone is an entry stamp ── */
+.pp-page{position:relative;padding:28px 26px 26px 54px;border-radius:18px;color:#1E2A4A;
+  background:repeating-linear-gradient(0deg,transparent 0 35px,rgba(30,58,138,.08) 35px 36px),
+    radial-gradient(120% 90% at 85% 0%,rgba(47,107,255,.10),transparent 60%),var(--paper);
+  box-shadow:0 30px 50px -30px rgba(0,0,0,.7),inset 0 0 0 1px rgba(30,58,138,.15)}
+.pp-page::before{content:"VISAS · GOABROADLY";position:absolute;left:14px;top:26px;bottom:26px;writing-mode:vertical-rl;rotate:180deg;
+  color:rgba(30,58,138,.45);font:700 11px var(--body);letter-spacing:.28em;text-align:center}
+.pp-page ol{list-style:none;display:grid;gap:22px;margin:0;padding:0;border-left:2px dashed rgba(30,58,138,.3)}
+.pp-page li{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);gap:18px;align-items:center;padding-left:20px}
+.pp-page li::before{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--paper);border:2px solid #1E3A8A}
+.pp-stamp{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;border:3px double var(--sc,#1E3A8A);color:var(--sc,#1E3A8A);
+  font:700 22px/1 var(--head);text-align:center;rotate:-2deg;mix-blend-mode:multiply}
+.pp-stamp.long{font-size:17px}
+.pp-stamp small{display:block;margin-top:4px;font:700 9px var(--body);letter-spacing:.14em;text-transform:uppercase}
+.pp-page li:nth-child(2) .pp-stamp{--sc:#C62828;border-radius:16px;rotate:3deg}
+.pp-page li:nth-child(3) .pp-stamp{--sc:#0F6B57;border-style:solid;border-width:3px;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 6px #0F6B57}
+.pp-page p{margin:0;color:#1E2A4A;font-size:15.5px}
+@media(prefers-reduced-motion:no-preference){
+  .pp-page.rv:not(.shown) .pp-stamp{opacity:0}
+  .pp-page.rv.shown .pp-stamp{animation:pp-thump .28s cubic-bezier(.3,1.5,.5,1) calc(var(--i) * .22s + .25s) backwards}
+  @keyframes pp-thump{from{opacity:0;scale:1.15;rotate:-6deg}}
+}
+@media(max-width:520px){.pp-page{padding:22px 16px 20px 40px}.pp-page::before{left:8px}.pp-page li{grid-template-columns:84px minmax(0,1fr);gap:12px}.pp-stamp{width:80px;height:80px;font-size:17px}.pp-stamp.long{font-size:13.5px}}
+
+/* ── Meet your counsellors ── */
+.tm-grid{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0;padding:0}
+.tm{height:360px;perspective:1200px}
+.tm-in{position:relative;height:100%;transform-style:preserve-3d;transition:transform .5s var(--ease)}
+.tm.flip .tm-in{transform:rotateY(180deg)}
+.tm-face{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:var(--r-lg,20px);
+  border:1px solid var(--line);background:var(--card);color:var(--text);backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:left}
+button.tm-face{font:inherit;cursor:pointer;align-items:center;justify-content:center;text-align:center}
+.tm-photo{display:grid;place-items:center;width:112px;height:112px;margin-bottom:8px;border-radius:50%;overflow:hidden;
+  background:linear-gradient(160deg,#2F6BFF,#1E3A8A);box-shadow:0 0 0 4px var(--bg-deep),0 0 0 6px rgba(110,231,249,.5)}
+.tm-photo img{width:100%;height:100%;object-fit:cover}
+.tm-photo svg{width:70%;height:70%;fill:none;stroke:rgba(255,255,255,.85);stroke-width:3;stroke-linecap:round}
+.tm-name{font:600 20px var(--head)}
+.tm-role{color:var(--muted);font-size:14.5px}
+.tm-more{margin-top:auto;color:var(--accent);font-weight:600;font-size:13.5px}
+.tm-back{transform:rotateY(180deg);overflow:auto;gap:2px}
+.tm-back h3{font:600 18px var(--head);margin-bottom:4px}
+.tm-back h4{margin-top:8px;color:var(--glow);font:600 11.5px var(--body);letter-spacing:.12em;text-transform:uppercase}
+.tm-back ul{margin:2px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.tm-back-btn{align-self:flex-start;min-height:44px;margin-top:auto;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--text);font:600 13.5px var(--body);cursor:pointer}
+.tm-back-btn:hover,button.tm-face:hover{border-color:var(--glow)}
+:root[data-ga-theme="light"] .tm-face{border-color:var(--edge);box-shadow:var(--lift)}
+:root[data-ga-theme="light"] .tm-more{color:#9C3C03}
+@media(max-width:900px){.tm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tm-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){
+  .tm-in{transition:none}.tm.flip .tm-in{transform:none}
+  .tm-back{transform:none;opacity:0;transition:opacity .15s}.tm.flip .tm-back{opacity:1}.tm.flip .tm-front{opacity:0}
+}

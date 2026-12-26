@@ -18,18 +18,22 @@
 .cx .cinfo li.hit::after{animation:cx-hit 2.4s var(--ease) .4s both}             /* the card a hero tile jumped to */
 @keyframes cx-hit{0%,60%{opacity:1}100%{opacity:0}}
 
-/* ── sent: a 3D envelope seals itself and a paper plane leaves it ── */
-.env3{position:relative;width:96px;height:64px;margin:4px 0 22px;perspective:420px;transform-style:preserve-3d}
-.env3 i{position:absolute;font-style:normal}
-.env3 .b{inset:0;border-radius:8px;background:#FBF7EE;box-shadow:0 18px 30px -16px rgba(0,0,0,.6)}
-.env3 .l{inset:0;border-radius:8px;background:linear-gradient(to top right,#EDE5D1 50%,transparent 50.5%) left/50% 100% no-repeat,
-  linear-gradient(to top left,#EDE5D1 50%,transparent 50.5%) right/50% 100% no-repeat}
-.env3 .f{left:0;right:0;top:0;height:62%;background:#E3D8BE;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;backface-visibility:visible}
-.env3 .s{left:50%;top:62%;display:grid;place-items:center;width:22px;height:22px;margin:-13px 0 0 -11px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#FFB27A,#E2631B 60%,#A8420C);color:#fff;font:700 8.5px var(--head);box-shadow:0 3px 6px rgba(0,0,0,.3);transform:translateZ(2px)}
-.env3 .p{position:absolute;right:-34px;top:-24px;width:24px;height:24px;color:var(--accent);rotate:60deg}
-.env3 .p svg{width:100%;height:100%}
-:root[data-ga-theme="light"] .env3 .p{color:#D9631A}
+/* ── sent: the post box raises its flag (400 ms) and the letter drops into the slot (500 ms); without motion the panel
+   only fades in, showing the box with its flag up ── */
+.mbox{position:relative;width:112px;height:100px;margin:0 0 16px}
+.mbox i{position:absolute;display:block;font-style:normal}
+.mb-post{left:48px;bottom:0;width:16px;height:36px;border-radius:3px;background:linear-gradient(90deg,#16295F,#22408F)}
+.mb-body{left:8px;top:30px;width:96px;height:46px;border-radius:26px 26px 6px 6px;background:linear-gradient(160deg,#4A78FF,#2448C8);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 14px 22px -12px rgba(0,0,0,.6)}
+.mb-slot{left:24px;top:13px;width:48px;height:6px;border-radius:3px;background:#0B1736;box-shadow:inset 0 2px 2px rgba(0,0,0,.6)}
+.mb-name{left:0;right:0;top:26px;color:rgba(255,255,255,.85);font:600 8.5px var(--head);letter-spacing:.06em;text-align:center}
+.mb-letter{left:40px;top:12px;width:32px;height:22px;border-radius:3px;opacity:0;
+  background:linear-gradient(to bottom right,transparent 49%,#D9CDB2 50%,transparent 51%) 0 0/50% 60% no-repeat,
+    linear-gradient(to bottom left,transparent 49%,#D9CDB2 50%,transparent 51%) 100% 0/50% 60% no-repeat,#FBF8F1;
+  box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.mb-flag{left:104px;top:22px;width:4px;height:42px;border-radius:2px;background:#E2631B;transform-origin:50% 100%}
+.mb-flag::after{content:"";position:absolute;left:4px;top:0;width:16px;height:11px;border-radius:0 3px 3px 0;background:#FF8A3D}
+.reply24{margin:-2px 0 8px;color:var(--text);font:600 16px var(--head)}
 
 @media(prefers-reduced-motion:no-preference){
   /* the cards flip up one by one instead of rising as a block */
@@ -41,12 +45,8 @@
 
   .cx .form-done.on{animation:cx-done .8s var(--ease)}
   @keyframes cx-done{from{opacity:0;transform:perspective(1000px) rotateY(-24deg) translateX(-24px)}}
-  .env3{animation:env-in .6s var(--ease) backwards}
-  .env3 .f{animation:env-close .7s var(--ease) .35s backwards}
-  .env3 .s{animation:env-seal .45s var(--ease) 1s backwards}
-  .env3 .p{animation:env-fly 1.3s var(--ease) 1.25s backwards}
-  @keyframes env-in{from{opacity:0;transform:rotateY(-50deg) scale(.6)}}
-  @keyframes env-close{from{transform:rotateX(178deg)}}
-  @keyframes env-seal{from{transform:translateZ(30px) scale(2.2);opacity:0}}
-  @keyframes env-fly{from{translate:-80px 46px;opacity:0;scale:.5}}
+  .mb-flag{animation:mb-flag .4s cubic-bezier(.3,1.5,.5,1) .3s backwards}
+  .mb-letter{animation:mb-drop .5s cubic-bezier(.5,0,.75,0) .7s both}
+  @keyframes mb-flag{from{transform:rotate(90deg)}}
+  @keyframes mb-drop{0%{opacity:1;transform:translateY(-46px) rotate(-8deg)}70%{opacity:1;transform:translateY(-4px) rotate(0)}100%{opacity:0;transform:translateY(6px) scaleY(.4)}}
 }

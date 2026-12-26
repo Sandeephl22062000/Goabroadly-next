@@ -29,8 +29,12 @@ describe("post dates", () => {
 });
 
 describe("readingMinutes", () => {
-  it("is about 200 words a minute, at least one", () => {
+  it("is words ÷ 200, rounded up, at least one", () => {
+    expect(readingMinutes([])).toBe(1);
     expect(readingMinutes(["one two three"])).toBe(1);
+    expect(readingMinutes(["  " + "word ".repeat(200)])).toBe(1);
+    expect(readingMinutes(["word ".repeat(201)])).toBe(2);
+    expect(readingMinutes(["word ".repeat(429)])).toBe(3);
     expect(readingMinutes(Array.from({ length: 10 }, () => "word ".repeat(100).trim()))).toBe(5);
   });
 });

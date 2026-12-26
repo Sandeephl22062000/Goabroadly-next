@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { trackEvent } from "@/lib/client/track";
 
 /**
  * A boarding pass from Ahmedabad to your dream university, and a rubber stamp (CSS 3D) that comes down on it once
@@ -15,6 +16,7 @@ export default function StampPass() {
     const io = new IntersectionObserver(([e]) => {
       if (!e?.isIntersecting) return;
       io.disconnect(); el.classList.add("go");
+      trackEvent("passport_stamp", { path: location.pathname }, "passport_stamp");
     }, { threshold: .6 });
     io.observe(el);
     return () => io.disconnect();

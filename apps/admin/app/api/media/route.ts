@@ -14,6 +14,8 @@ export async function POST(req: Request) {
   } catch (e) {
     return NextResponse.json({ error: e instanceof AuthError ? e.message : "Not signed in" }, { status: 401 });
   }
+  // serverless hosting (the Vercel preview) has no lasting disk, so uploaded files would vanish: say so plainly
+  if (process.env.VERCEL) return NextResponse.json({ error: "Image uploads aren't available on this online preview (it has no permanent file storage). Everything else can still be edited." }, { status: 503 });
   const max = env().UPLOAD_MAX_BYTES;
   if (Number(req.headers.get("content-length") ?? "0") > max + 64 * 1024) return NextResponse.json({ error: `Files can be up to ${Math.round(max / 1048576)} MB.` }, { status: 413 });
 

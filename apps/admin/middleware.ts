@@ -6,6 +6,7 @@ import { authConfig } from "@/lib/auth.config";
 export const { auth: middleware } = NextAuth(authConfig);
 
 export const config = {
-  // public/brand holds the logos, which the login page shows before anyone has signed in
-  matcher: ["/((?!api/auth|_next/static|_next/image|favicon.ico|brand/).*)"],
+  // public/brand holds the logos, which the login page shows before anyone has signed in; api/google/sync is the
+  // scheduled reviews sync, which checks its own secret (app/api/google/sync/route.ts)
+  matcher: ["/((?!api/auth|api/google/sync|_next/static|_next/image|favicon.ico|brand/).*)"],
 };

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon, { Chevron } from "./Icon";
 
@@ -25,7 +25,6 @@ function ThemeToggle() {
 
 export default function Header({ services, visas, countries, regions }) {
   const path = usePathname();
-  const router = useRouter();
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(null);
   const [stuck, setStuck] = useState(false);
@@ -46,34 +45,24 @@ export default function Header({ services, visas, countries, regions }) {
     return () => { document.removeEventListener("click", out); removeEventListener("keydown", esc); };
   }, []);
 
-  // On the home page a hash link (/#service-...) scrolls the page without a reload (HomeFrame listens for ga:hash)
-  const homeHash = (e, hash) => {
-    setOpen(null); setMenu(false);
-    if (path !== "/") return;
-    e.preventDefault();
-    history.pushState(null, "", "/" + hash);
-    dispatchEvent(new CustomEvent("ga:hash", { detail: hash }));
-  };
   const section = path.split("/")[1] || "home";
   const curOf = { services: "services", "visa-types": "visa", countries: "countries", "study-abroad": "countries" }[section];
+  const close = () => { document.body.style.overflow = ""; setOpen(null); setMenu(false); };
   const link = (href, label, key) => (
     <li><Link href={href} aria-current={section === key ? "page" : undefined}>{label}</Link></li>
   );
-  // Desktop click on "Services": scroll to the landing section when on the home page, otherwise open /services
-  const svcClick = e => {
-    if (!FINE()) { setOpen(o => (o === "services" ? null : "services")); return; }
-    if (path === "/") homeHash(e, "#services");
-    else { setOpen(null); router.push("/services"); }
-  };
-  const drop = (key, label, cls, children, allHref, allLabel, onLabel) => (
-    <li
+  // A menu with a page of its own: the label is a link to that page (click or tap always goes there), the arrow beside
+  // it opens the list (on desktop hovering opens it too). Every item in a list links straight to its page or section.
+  const drop = (key, label, href, cls, children, allLabel) => (
+    <li className="dd"
       onPointerEnter={() => { if (FINE()) { clearTimeout(timer.current); setOpen(key); } }}
       onPointerLeave={() => { if (FINE()) timer.current = setTimeout(() => setOpen(o => (o === key ? null : o)), 180); }}>
-      <button type="button" aria-expanded={open === key} aria-controls={"dd-" + key} className={curOf === key ? "cur" : undefined}
-        onClick={onLabel || (() => setOpen(o => (o === key ? null : key)))}>{label}<Chevron /></button>
+      <Link href={href} aria-current={curOf === key ? "page" : undefined} onClick={close}>{label}</Link>
+      <button type="button" className="dd-t" aria-expanded={open === key} aria-controls={"dd-" + key} aria-label={`${label} menu`}
+        onClick={() => setOpen(o => (o === key ? null : key))}><Chevron /></button>
       <div className={`drop ${cls}${open === key ? " open" : ""}`} id={"dd-" + key}>
         {children}
-        <Link className="all" href={allHref} onClick={e => allHref.includes("#") && homeHash(e, allHref.slice(1))}>{allLabel}</Link>
+        <Link className="all" href={href} onClick={close}>{allLabel}</Link>
       </div>
     </li>
   );
@@ -82,25 +71,30 @@ export default function Header({ services, visas, countries, regions }) {
     <header className={`${stuck || path === "/" ? "stuck" : ""} ${menu ? "solid" : ""}`}>
       <div className="bar">
         <Link className="logo" href="/" aria-label="GoAbroadly home">
-          <img className="lg-d" src="/logo-d.webp" width="480" height="106" alt="" />
-          <img className="lg-l" src="/logo-l.webp" width="480" height="106" alt="" />
+          {/* the logo without its cap, and the cap on top of the "o", floating up and down (app/globals.css .lg-cap) */}
+          {["d", "l"].map(t => (
+            <span key={t} className={`lg-wrap lg-${t}`}>
+              <img src={`/logo-${t}-base.webp`} width="480" height="106" alt="" />
+              <img className="lg-cap" src={`/logo-${t}-cap.webp`} width="75" height="50" alt="" />
+            </span>
+          ))}
         </Link>
         <nav className={`mnav${menu ? " open" : ""}`} id="mnav" aria-label="Main" ref={navRef}>
           <ul>
             {link("/", "Home", "home")}
-            {drop("services", "Services", "wide",
-              services.map(s => <Link key={s.slug} href={path === "/" ? `/#service-${s.slug}` : `/services#${s.slug}`} onClick={e => { if (path === "/") homeHash(e, `#service-${s.slug}`); else { document.body.style.overflow = ""; setOpen(null); setMenu(false); } }}><Icon name={s.icon} /><span><b>{s.name}</b></span></Link>),
-              path === "/" ? "/#services" : "/services", "All 12 services", svcClick)}
-            {drop("visa", "Visa Types", "wide",
+            {drop("services", "Services", "/services", "wide",
+              services.map(s => <Link key={s.slug} href={`/services#${s.slug}`} onClick={close}><Icon name={s.icon} /><span><b>{s.name}</b></span></Link>),
+              "All 12 services")}
+            {drop("visa", "Visa Types", "/visa-types", "wide",
               Object.entries(visas).map(([g, list]) => (
-                <div className="col" key={g}><h4>{g}</h4>{list.map(v => <Link key={v.slug} href={`/visa-types#${v.slug}`} onClick={() => { document.body.style.overflow = ""; setOpen(null); setMenu(false); }}><span><b>{v.name}</b></span></Link>)}</div>
-              )), "/visa-types", "All visa types")}
-            {drop("countries", "Countries", "wide",
+                <div className="col" key={g}><h4>{g}</h4>{list.map(v => <Link key={v.slug} href={`/visa-types#${v.slug}`} onClick={close}><span><b>{v.name}</b></span></Link>)}</div>
+              )), "All visa types")}
+            {drop("countries", "Countries", "/countries", "wide",
               countries.map(c => (
-                <Link key={c.slug} href={`/countries#${c.slug}`} onClick={() => { document.body.style.overflow = ""; setOpen(null); setMenu(false); }}>
+                <Link key={c.slug} href={`/countries/${c.slug}`} onClick={close}>
                   <span className="code" style={{ color: c.ink }}>{c.code}</span><span><b>{c.name}</b><small>{regions[c.region]}</small></span>
                 </Link>
-              )), "/countries", "All destinations")}
+              )), "All destinations")}
             {link("/blog", "Blog", "blog")}
             {link("/contact", "Contact", "contact")}
           </ul>

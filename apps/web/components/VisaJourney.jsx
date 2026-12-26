@@ -17,7 +17,7 @@ export default function VisaJourney({ stages }) {
         <ul>
           {stages.flatMap(st => [
             <li key={st.name} className="lbl">{st.name}</li>,
-            ...st.items.map(v => <li key={v.slug}><a href={`#${v.slug}`}>{v.name}</a></li>),
+            ...st.items.map(v => <li key={v.slug}><a href={`#${v.slug}`} style={{ "--tint": v.tint }}>{v.name}</a></li>),
           ])}
         </ul>
       </nav>

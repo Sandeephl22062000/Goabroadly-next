@@ -38,8 +38,8 @@ export default function Loader({ full = false, overlay = false, done = false, la
       </div>
       {full && (
         <p className="gl-logo" aria-hidden="true">
-          <Image className="gl-lg-d" src="/logo-d.webp" width={480} height={106} alt="" priority />
-          <Image className="gl-lg-l" src="/logo-l.webp" width={480} height={106} alt="" priority />
+          <Image className="gl-lg-d" src="/logo-d.webp" width={480} height={106} alt="" loading="lazy" />
+          <Image className="gl-lg-l" src="/logo-l.webp" width={480} height={106} alt="" loading="lazy" />
         </p>
       )}
       <p className="gl-text">{label}<span className="gl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import SceneShell from "./three/SceneShell";
+import { prefersReducedMotion } from "@/hooks/useSceneMode";
 
 // A WebGL hero stage (ServiceGlobe, VisaDesk, BlogBook, ContactPost, CheckInDesk) inside the shared SceneShell: the
 // scene module loads only once the stage is near the screen, in full or lite mode; `fallback` is the poster until then,
@@ -33,7 +34,7 @@ function HeroCanvas({ load, items, caption, base, flash, lite, onReady, onFail, 
     const fail = () => { if (!alive) return; cb.current.onScene?.(null); scene?.dispose(); scene = null; cb.current.onFail(); };
     load()
       .then(create => alive && create(canvas.current, {
-        items, reduced: false, lite,
+        items, reduced: prefersReducedMotion(), lite,
         onCaption: c => alive && setCap(c),
         onHover: i => alive && setHover(i),
         onTip: (x, y) => {                                            // keep the label inside the stage

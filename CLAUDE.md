@@ -25,7 +25,10 @@
   "on this page" chips (`.toc`) and counters (`[data-count]`) after each navigation.
 - Loader: `components/Loader.tsx` + `app/loader.css`, a globe and paper plane in pure CSS 3D (no script needed). Full
   screen on the home page until its frame loads (`HomeFrame`); between pages as an overlay (`RouteLoader`: a link click
-  puts "ga-nav" on <html>, CSS shows it after .3 s). Don't add an `app/loading.tsx`: it makes missing blog posts and
+  puts "ga-nav" on <html>, CSS shows it after .3 s, and it stays until the new page's 3D hero is ready); and on every
+  other page opened directly, from the first paint until the page and its 3D hero are ready (`lib/boot.ts` "ga-boot").
+  3D stages (`SceneShell`) show their poster only where no scene runs (no WebGL 2) or it fails, never while loading.
+  Don't add an `app/loading.tsx`: it makes missing blog posts and
   countries answer 200 instead of 404.
 - Light theme: `data-ga-theme="light"` on <html>, saved in localStorage key `ga-theme` (shared with the home page).
 - The home page is still the hand-built `templates/landing.html`, served at /landing.html by `app/landing.html/route.ts`
@@ -64,11 +67,23 @@
   bots and Do Not Track skipped; parsing in `@ga/shared/analytics`). The admin's `/analytics` screen reads it through
   `lib/analytics.ts` (India-time ranges). Its charts: `components/admin/charts.tsx` (client) and `chart-parts.tsx`
   (server-safe); colours are the `--viz-*` tokens in the admin's globals.css (validated for colour-blind contrast).
-- The home page's WhatsApp button (bottom right of `templates/landing.html`, no chat bot) is set in the admin's
-  WhatsApp button screen: settings in `@ga/shared/whatsapp`, read by `lib/data/whatsapp.ts`, written into the link by
-  `app/landing.html/route.ts` (`withWhatsApp` in lib/landing.ts). Don't hard-code the number or message in the template.
+- The WhatsApp button (bottom right, no chat bot) is on every page: `components/WhatsAppButton.tsx` in the root layout
+  (so it never moves between pages; above the loaders). It is set in the admin's WhatsApp button screen: settings in
+  `@ga/shared/whatsapp`, read by `lib/data/whatsapp.ts`. The home page template keeps its own copy for /landing.html on
+  its own (filled in by `withWhatsApp`), hidden inside the site's frame. Don't hard-code the number or message.
 - The phone number and email shown on the site are one setting (admin → Contact details, `@ga/shared/contact`), read by
   `lib/data/contact.ts` (cache tag "contact"): the Footer (via the root layout), the Contact page, the enquiry form's
   thank-you message, the home page footer (`withContact`) and the PDF reports' footer. Don't hard-code them again.
+- Google reviews: the admin's Google reviews screen connects the business's Google account (OAuth, refresh token
+  encrypted in the `googleConnection` setting) and syncs its reviews through the Business Profile API into the
+  `GoogleReview` table (`apps/admin/lib/google/`: `api.ts` calls Google, `sync.ts` fetches then writes in one
+  transaction; parsing in `@ga/shared/google-reviews`). The site's /student-reviews reads them through
+  `lib/data/reviews.ts` (cache tag "reviews"), with Google's own rating and count (the `googleReviews` setting). Show
+  reviews as Google has them; never add or edit reviews by hand. `GOOGLE_API_BASE` points the admin at a stand-in
+  server for testing.
+- Online preview: Vercel + Neon (`docs/DEPLOY-VERCEL.md`, `apps/*/vercel.json`). The site's Vercel build runs
+  `packages/db/scripts/vercel-setup.mjs` (migrations; seeds only an empty database). Files read from disk at run time
+  must be listed in `outputFileTracingIncludes` (both next.config files; Prisma's generated client is listed there
+  too); admin uploads answer 503 on Vercel. Pooled Neon URLs get `pgbouncer=true` (`databaseUrl()` in `@ga/db`).
 - `scripts/parity.mjs` compares two running builds page by page (HTML, meta, screenshots in both themes).
 - Open tasks: port the home page; optionally convert the remaining JSX components to TypeScript.

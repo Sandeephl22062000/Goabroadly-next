@@ -1,6 +1,6 @@
 /* ═══ GoAbroadly: shared styles for every page except the landing page ═══ */
 :root{
-  --bg-deep:#050B1F;--bg-2:#0B1736;--primary:#2F6BFF;--accent:#FF8A3D;--glow:#6EE7F9;
+  --bg-deep:#050B1F;--bg-2:#0B1736;--primary:#2B66F7;--accent:#FF8A3D;--glow:#6EE7F9;
   --text:#F5F7FF;--muted:#9AA6C7;--line:rgba(255,255,255,.1);--card:rgba(255,255,255,.045);--edge:rgba(255,255,255,.1);
   --r:16px;--r-lg:24px;--ease:cubic-bezier(.22,1,.36,1);--pad:clamp(16px,4vw,64px);
   --paper:#EADFC6;--ink:#1E3A8A;--stamp-red:#C62828;
@@ -34,6 +34,14 @@ header.stuck .bar,header.solid .bar{background:rgba(5,11,31,.78);-webkit-backdro
 .logo img{height:34px;width:auto}
 .lg-l{display:none}
 :root[data-ga-theme="light"] .lg-d{display:none}:root[data-ga-theme="light"] .lg-l{display:block}
+/* the header logo: the letters, and the graduation cap (cut from the same artwork, public/logo-*-cap.webp) laid back
+   exactly where it was over the "o" (its box in the 480 × 106 artwork: 256, 3, 75 × 50), floating up and down */
+.lg-wrap{position:relative;display:block}.lg-wrap>img{display:block}
+.lg-wrap.lg-l{display:none}:root[data-ga-theme="light"] .lg-wrap.lg-d{display:none}:root[data-ga-theme="light"] .lg-wrap.lg-l{display:block}
+.logo .lg-wrap .lg-cap{position:absolute;left:53.333%;top:2.83%;width:15.625%;height:auto;
+  animation:lg-cap 2.6s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
+@keyframes lg-cap{0%,100%{transform:translateY(0)}50%{transform:translateY(-24%)}}
+@media (prefers-reduced-motion:reduce){.logo .lg-wrap .lg-cap{animation:none}}
 .mnav{margin:0 auto}
 .mnav>ul{display:flex;align-items:center;gap:6px;list-style:none}
 .mnav>ul>li{position:relative}
@@ -41,6 +49,11 @@ header.stuck .bar,header.solid .bar{background:rgba(5,11,31,.78);-webkit-backdro
 :root[data-ga-theme="light"] .mnav>ul>li>a,:root[data-ga-theme="light"] .mnav>ul>li>button{color:#2C375C}
 .mnav>ul>li>a:hover,.mnav>ul>li>button:hover,.mnav>ul>li>button[aria-expanded="true"]{color:var(--text);background:rgba(127,150,220,.12)}
 .mnav>ul>li>a[aria-current="page"],.mnav>ul>li>button.cur{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+/* a menu with a page of its own: the label links to the page, the arrow beside it opens the list */
+.mnav>ul>li.dd{display:flex;align-items:center}
+.mnav>ul>li.dd>a{padding-right:4px}
+.mnav>ul>li>button.dd-t{justify-content:center;width:30px;padding:0;margin-left:-2px;cursor:pointer}
+@media(pointer:coarse){.mnav>ul>li>button.dd-t{width:44px;height:44px}}
 .mnav button svg{width:12px;height:12px;transition:rotate .3s}
 .mnav button[aria-expanded="true"] svg{rotate:180deg}
 .drop{position:absolute;left:50%;top:calc(100% + 10px);translate:-50% 8px;min-width:280px;padding:10px;border-radius:20px;background:rgba(11,23,54,.97);border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);opacity:0;visibility:hidden;transition:opacity .25s,translate .3s var(--ease),visibility .25s}
@@ -75,6 +88,10 @@ header.stuck .bar,header.solid .bar{background:rgba(5,11,31,.78);-webkit-backdro
   .mnav>ul{flex-direction:column;align-items:stretch;gap:2px}
   .mnav>ul>li>a,.mnav>ul>li>button{width:100%;height:52px;justify-content:space-between;border-radius:12px;font-size:17px;color:var(--text)}
   .mnav>ul>li>a[aria-current="page"],.mnav>ul>li>button.cur{box-shadow:inset 3px 0 0 var(--accent)}
+  .mnav>ul>li.dd{flex-wrap:wrap}
+  .mnav>ul>li.dd>a{flex:1;width:auto;padding-right:12px}
+  .mnav>ul>li>button.dd-t{flex:none;width:52px;height:52px;margin-left:4px}
+  .mnav>ul>li.dd>.drop{flex-basis:100%}
   .drop,.drop.wide,.drop.two{position:static;translate:none;width:auto;min-width:0;display:none;opacity:1;visibility:visible;box-shadow:none;margin:4px 0 10px;grid-template-columns:1fr}
   .drop.open{display:grid;translate:none}
 }
@@ -115,8 +132,13 @@ a:hover .more::after,.more:hover::after{width:26px}
 .facts li{padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13.5px;color:var(--muted)}
 .facts b{display:block;color:var(--text);font:600 18px/1.2 var(--head)}
 :root[data-ga-theme="light"] .facts li{border-color:var(--edge);box-shadow:0 8px 18px -14px rgba(20,45,115,.5)}
-.word{opacity:0;translate:0 .4em;display:inline-block;transition:opacity .7s var(--ease),translate .7s var(--ease)}
-.in .word{opacity:1;translate:none}
+/* the hero title's words rise in from the first paint: pure CSS, so the largest text isn't held back until the
+   scripts have loaded (it used to wait for SiteEffects to add .in, which pushed LCP past 3 s on a phone). They start
+   faint rather than invisible: Chrome only counts text as painted once its opacity is above 0, so a fade from 0 makes
+   the page's largest element "appear" late. */
+.word{display:inline-block}
+@media(prefers-reduced-motion:no-preference){.word{animation:word-in .6s var(--ease) both}}
+@keyframes word-in{from{opacity:.15;translate:0 .4em}}
 
 /* ── 3D stage in the hero ── */
 .p3{position:relative;height:min(520px,70vw);perspective:1300px;touch-action:pan-y}
@@ -249,11 +271,13 @@ a.card{cursor:pointer}
 .dface.back h3{font:600 22px var(--head)}
 .dface.back p{color:#D3D9EE;font-size:15px}
 .dface.back .btn{margin-top:auto;height:46px;align-self:flex-start}
+/* the back is navy in both themes: keep its secondary button light-on-dark (white on white before) */
+:root[data-ga-theme="light"] .dface.back .btn-s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.35);color:#F5F7FF}
 @media(hover:none){.dcard:hover .dcard-in{transform:none}.dcard.flip .dcard-in{transform:rotateY(180deg)}}
 
 /* filters */
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
-.filters button{height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:500;transition:background .25s,color .25s}
+.filters button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:500;transition:background .25s,color .25s}
 :root[data-ga-theme="light"] .filters button{border-color:var(--edge)}
 .filters button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
 .hide{display:none!important}
@@ -423,7 +447,12 @@ a.card{cursor:pointer}
 .article ol{display:grid;gap:12px;padding:0;list-style:none;counter-reset:t}
 .article ol li{display:flex;gap:16px;align-items:center;padding:16px 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);font-size:17.5px;counter-increment:t}
 .article ol li::before{content:counter(t);display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#1A0A00;font:600 15px var(--head)}
-.readbar{position:fixed;left:0;top:0;z-index:60;height:3px;width:100%;transform-origin:left;scale:var(--read,0) 1;background:linear-gradient(90deg,var(--glow),var(--accent))}
+.readbar{position:fixed;left:0;top:0;z-index:60;width:100%;height:3px;pointer-events:none}
+.readbar-fill{position:absolute;inset:0;transform-origin:left;scale:var(--read,0) 1;background:var(--accent)}
+.readbar-plane{position:absolute;left:0;top:-4px;fill:var(--accent);rotate:90deg;translate:calc(var(--read,0) * (100vw - 24px)) 0;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));opacity:calc(var(--read,0) * 40);transition:opacity .2s}
+:root[data-ga-theme="light"] .readbar-fill{background:#C2560F}
+:root[data-ga-theme="light"] .readbar-plane{fill:#C2560F}
 
 /* legal */
 .legal-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;align-items:start}
@@ -483,13 +512,62 @@ a.card{cursor:pointer}
 
 /* Home page: full-screen frame under the shared navbar */
 /* the home page's passport hero (HomeFrame): a frame as tall as the hero, under the fixed navbar */
-.home-hero{position:relative;height:100vh;height:100svh;min-height:640px}
-.home-frame{display:block;width:100%;height:100%;border:0;background:var(--bg-deep)}
+.home-frame{position:fixed;inset:0;z-index:1;width:100%;height:100%;border:0;background:var(--bg-deep)}
+body.home-frame-on .foot,body.home-frame-on .skip{display:none}
 header{z-index:60}
 
 /* ── SceneShell (components/three/SceneShell.tsx): a WebGL stage over its poster ── */
 .shell{position:relative}
 .shell-poster{position:absolute;inset:0;transition:opacity .6s var(--ease),visibility .6s}
 .shell-poster>.p3{height:100%;margin:0}
+/* the journey globe's canvas (components/three/JourneyGlobe.tsx: home, /study-abroad, /about) fills its shell */
+.hj-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .shell.ready>.shell-poster{opacity:0;visibility:hidden;pointer-events:none}
+/* a scene that will run is still loading: no stand-in meanwhile, so the visitor only ever sees the real scene (the
+   poster shows only where no scene runs, data-scene="off" | "failed"; without script, see the <noscript> in layout.tsx) */
+.shell[data-scene="pending"]>.shell-poster,.shell[data-scene="loading"]>.shell-poster{opacity:0;visibility:hidden;transition:none}
 @media(prefers-reduced-motion:reduce){.shell-poster{transition-duration:.15s}}
+
+/* ═══ Page transitions (350 ms): React <ViewTransition name="ga-page"> around each page (app/layout.tsx) with
+   experimental.viewTransition, so Next.js route changes run as browser view transitions. The old page fades out and
+   lifts 12 px, a navy panel with a thin orange edge sweeps across in 250 ms (the .vt-wipe layer), the new page fades in.
+   The header keeps its own layer above the sweep. Browsers without view transitions change pages as before. ═══ */
+.vt-wipe{position:fixed;inset:0;z-index:45;pointer-events:none;view-transition-name:ga-wipe}
+body>header{view-transition-name:ga-header}
+::view-transition-old(ga-page){animation:vt-out .15s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(ga-page){animation:vt-in .2s .15s cubic-bezier(0,0,.2,1) both}
+::view-transition-group(ga-page){animation-duration:.35s}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-old(ga-wipe),::view-transition-new(ga-wipe){display:none}
+::view-transition-group(ga-wipe){animation:vt-wipe .25s .05s cubic-bezier(.65,0,.35,1) both;
+  background:linear-gradient(90deg,#0B1736 0 calc(100% - 3px),var(--accent) calc(100% - 3px))}
+@keyframes vt-out{to{opacity:0;transform:translateY(-12px)}}
+@keyframes vt-in{from{opacity:0}}
+@keyframes vt-wipe{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  ::view-transition-group(ga-wipe){display:none}
+}
+
+/* ═══ The WhatsApp button (components/WhatsAppButton.tsx): fixed at the bottom right of every page, above the loaders ═══ */
+.wa{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:80}
+/* its own layer in the page transition (as the header has), drawn last: it stays put and on top while pages change */
+.wa{view-transition-name:ga-wa}
+::view-transition-group(ga-wa),::view-transition-old(ga-wa),::view-transition-new(ga-wa){animation:none}
+.wa-fab{position:relative;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#25D366;color:#fff;
+  box-shadow:0 12px 30px -8px rgba(37,211,102,.75),inset 0 0 0 1px rgba(255,255,255,.35);transition:transform .25s var(--ease)}
+.wa-fab:hover{transform:scale(1.07)}
+.wa-fab:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.wa-fab svg{width:32px;height:32px;fill:currentColor}
+.wa-fab::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #25D366;opacity:0;pointer-events:none}
+.wa-tip{position:absolute;right:72px;bottom:12px;white-space:nowrap;padding:8px 14px;border-radius:999px;background:#F5F7FF;color:#0B1736;
+  font:600 13.5px var(--body,Inter),sans-serif;opacity:0;translate:8px 0;pointer-events:none;transition:opacity .25s,translate .25s}
+.wa-fab:hover+.wa-tip,.wa-fab:focus-visible+.wa-tip{opacity:1;translate:0 0}
+@media(prefers-reduced-motion:no-preference){
+  .wa-fab{animation:waFloat 2.8s ease-in-out infinite alternate}
+  .wa-fab::before{animation:waRing 2.6s ease-out infinite}
+}
+@keyframes waFloat{from{translate:0 0}to{translate:0 -6px}}
+@keyframes waRing{from{transform:scale(1);opacity:.7}to{transform:scale(1.6);opacity:0}}
+@media(max-width:899px){.wa{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}.wa-fab{width:54px;height:54px}.wa-tip{display:none}}
+@media print{.wa{display:none}}
