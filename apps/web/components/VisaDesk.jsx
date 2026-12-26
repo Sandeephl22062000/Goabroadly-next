@@ -3,8 +3,8 @@ import HeroScene from "./HeroScene";
 import Icon from "./Icon";
 import { DocStage } from "./Stages";
 
-// The /visa-types hero: three floating islands, one per visa category (a university, office towers, a family home);
-// each island's visas circle it and rise in turn into a beam of light (components/three/visaDeskScene.js). Without WebGL 2 the CSS visa file takes over.
+// The /visa-types hero: the visas as a fan of glossy cards; each in turn slides out, spins under a light sweep and
+// tucks back (components/three/visaDeskScene.js). Without WebGL 2 the CSS visa file takes over.
 export default function VisaDesk({ items }) {
   return (
     <HeroScene items={items} base="/visa-types"
