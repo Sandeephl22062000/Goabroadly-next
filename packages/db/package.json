@@ -13,6 +13,7 @@
     "generate": "node scripts/generate.mjs",
     "migrate": "prisma migrate dev",
     "deploy": "prisma migrate deploy",
+    "vercel-setup": "node scripts/vercel-setup.mjs",
     "seed": "prisma db seed",
     "reset": "prisma migrate reset",
     "studio": "prisma studio",

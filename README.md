@@ -158,6 +158,14 @@ Content that is still kept in code: visa types and legal pages (`apps/web/data`)
 - `node scripts/parity.mjs --base <url> --next <url>` compares two running builds page by page (HTML, title and
   description, screenshots in both themes). It is how the dynamic site was checked against the original.
 
+## Online preview (Vercel + Neon, free)
+
+`docs/DEPLOY-VERCEL.md` walks through putting the site and the admin online on free plans, from a phone. The build
+settings are in `apps/web/vercel.json` and `apps/admin/vercel.json`; the site's build runs
+`packages/db/scripts/vercel-setup.mjs`, which applies migrations and loads the starting content only into an empty
+database. On Vercel, admin image uploads are switched off (no permanent disk) and the site sends `noindex` unless
+`ALLOW_INDEXING=1`.
+
 ## Running in production (your own server)
 
 1. On the server: Node 20.19+ (or 22), pnpm, PostgreSQL 16. Copy the project, then `pnpm install --frozen-lockfile`.

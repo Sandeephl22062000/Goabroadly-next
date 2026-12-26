@@ -81,5 +81,9 @@
   `lib/data/reviews.ts` (cache tag "reviews"), with Google's own rating and count (the `googleReviews` setting). Show
   reviews as Google has them; never add or edit reviews by hand. `GOOGLE_API_BASE` points the admin at a stand-in
   server for testing.
+- Online preview: Vercel + Neon (`docs/DEPLOY-VERCEL.md`, `apps/*/vercel.json`). The site's Vercel build runs
+  `packages/db/scripts/vercel-setup.mjs` (migrations; seeds only an empty database). Files read from disk at run time
+  must be listed in `outputFileTracingIncludes` (both next.config files; Prisma's generated client is listed there
+  too); admin uploads answer 503 on Vercel. Pooled Neon URLs get `pgbouncer=true` (`databaseUrl()` in `@ga/db`).
 - `scripts/parity.mjs` compares two running builds page by page (HTML, meta, screenshots in both themes).
 - Open tasks: port the home page; optionally convert the remaining JSX components to TypeScript.

@@ -25,6 +25,10 @@ const securityHeaders = [
   { key: "X-Robots-Tag", value: "noindex, nofollow" },
 ];
 
+// Prisma's generated client (its query engine and schema copy), which the bundled code loads from disk at run time:
+// file tracing can't see it, so serverless hosting (Vercel) is told to ship it with every function
+const PRISMA_CLIENT = "../../node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/**/*";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -46,6 +50,9 @@ const nextConfig = {
   },
   // the report libraries (Excel and PDF) are large CommonJS packages: load them from node_modules instead of bundling them
   serverExternalPackages: ["pdfmake", "exceljs"],
+  // the PDF reports' fonts and logo (lib/reports/assets.ts) are read from disk at run time: serverless hosting
+  // (Vercel) must ship them with the functions
+  outputFileTracingIncludes: { "/**/*": ["./assets/**/*", PRISMA_CLIENT] },
   // NEXT_DIST_DIR lets a production build run next to a dev server (which keeps using .next)
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // the workspace packages ship TypeScript source

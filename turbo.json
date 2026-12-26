@@ -20,7 +20,15 @@
     "NEXT_DIST_DIR",
     "E2E_WEB_URL",
     "E2E_ADMIN_URL",
-    "TEST_DATABASE_URL"
+    "TEST_DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
+    "POSTGRES_URL_NON_POOLING",
+    "SEED_ADMIN_*",
+    "ALLOW_INDEXING",
+    "VERCEL",
+    "VERCEL_*",
+    "GOOGLE_*",
+    "NEXT_PUBLIC_ADMIN_BASE_PATH"
   ],
   "tasks": {
     "generate": {
