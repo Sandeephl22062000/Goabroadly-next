@@ -120,6 +120,8 @@ export async function createVisaDesk(canvas, { items, reduced = false, lite = fa
   const bodyGeo = keep(roundedBox(CW, CH, CD, .07)), faceGeo = keep(roundedRect(CW - .012, CH - .012, .065));
   const edge = keep(new THREE.MeshStandardMaterial({ color: 0xE9EDF7, roughness: .4, metalness: .3 }));
   const backs = {};
+  const hitGeo = keep(new THREE.PlaneGeometry(CW, CH + .24)); hitGeo.translate(0, .12, 0);
+  const hitMat = keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false, side: THREE.DoubleSide }));
   const cards = items.map((s, i) => {
     const holder = new THREE.Group(); fan.add(holder);              // placed in the fan (or pulled out of it)
     const card = new THREE.Group(); holder.add(card);              // spins
@@ -131,8 +133,10 @@ export async function createVisaDesk(canvas, { items, reduced = false, lite = fa
     back.rotation.y = Math.PI; back.position.z = -CD / 2 - .001; card.add(back);
     const sweep = new THREE.Mesh(faceGeo, keep(new THREE.ShaderMaterial({ uniforms: { uPos: { value: -1 }, uK: { value: 0 } }, vertexShader: SWEEP_VERT, fragmentShader: SWEEP_FRAG, transparent: true, depthWrite: false })));
     sweep.position.z = CD / 2 + .003; card.add(sweep);
-    [body, front, back].forEach(m => { m.userData.i = i; });
-    return { s, holder, card, front, back, sweep, pick: [body, front, back], out: 0, hoverK: 0, pop: 0 };
+    // what the pointer hits: a still, invisible area covering the card and the space it lifts into, so a hovered card
+    // doesn't slide out from under the pointer
+    const hit = new THREE.Mesh(hitGeo, hitMat); hit.userData.i = i; holder.add(hit);
+    return { s, holder, card, front, back, sweep, hit, out: 0, hoverK: 0, pop: 0 };
   });
 
   /* ── the light behind, and bokeh ── */
@@ -179,7 +183,7 @@ export async function createVisaDesk(canvas, { items, reduced = false, lite = fa
 
   /* ── pointer: hover, click, drag, lean ── */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), lean = new THREE.Vector2();
-  const pickables = cards.flatMap(c => c.pick);
+  const pickables = cards.map(c => c.hit);
   let hover = -1, inside = false, drag = null, hold = 0, swing = 0;
   const aim = e => { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); };
   const pick = () => { ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(pickables, false)[0]; return hit ? hit.object.userData.i : -1; };
@@ -240,7 +244,7 @@ export async function createVisaDesk(canvas, { items, reduced = false, lite = fa
       cd.hoverK += ((i === hover && !on ? 1 : 0) - cd.hoverK) * k6;
       const a = fanAngle(i) * open, u = cd.out;
       // in the fan: on the arc, turned to follow it, lifted a little when pointed at
-      pIn.set(Math.sin(a) * (ARM + cd.hoverK * .22), PIVOT + Math.cos(a) * (ARM + cd.hoverK * .22), i * .03);
+      pIn.set(Math.sin(a) * ARM, PIVOT + Math.cos(a) * ARM, i * .03);
       // out: up out of the fan first, then to the front
       pUp.copy(pIn).add(v3.set(Math.sin(a), Math.cos(a), 0).multiplyScalar(1.1));
       const u1 = clamp01(u * 2), u2 = clamp01(u * 2 - 1);
@@ -249,7 +253,7 @@ export async function createVisaDesk(canvas, { items, reduced = false, lite = fa
       cd.holder.rotation.x = -.06 * (1 - u) + (reduced ? 0 : lean.y * .18 * u);
       cd.holder.rotation.y = (reduced ? -.18 : lean.x * .3) * u + (1 - u) * .05;
       cd.card.rotation.y = on ? spin * TAU : 0;
-      cd.card.position.y = on && !reduced ? Math.sin(time * 1.6) * .03 * u : 0;
+      cd.card.position.y = (on && !reduced ? Math.sin(time * 1.6) * .03 * u : 0) + cd.hoverK * .22;   // lifted when pointed at
       cd.pop = clamp01(intro * 1.8 - i * .03);
       cd.holder.scale.setScalar(Math.max(1e-4, (.75 + .25 * easeBack(cd.pop)) * (1 + u * .22)));
       // the light sweep, while the card spins
