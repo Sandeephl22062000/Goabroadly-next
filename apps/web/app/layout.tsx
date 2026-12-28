@@ -12,6 +12,7 @@ import RouteLoader from "@/components/RouteLoader";
 import { BOOT_SCRIPT } from "@/lib/boot";
 import { getContact } from "@/lib/data/contact";
 import { getNav } from "@/lib/data/nav";
+import { getReviewSummary, ratingLine } from "@/lib/data/reviews";
 import { getWhatsApp } from "@/lib/data/whatsapp";
 import WhatsAppButton from "@/components/WhatsAppButton";
 
@@ -37,7 +38,7 @@ const THEME = `try{if(localStorage.getItem("ga-theme")==="light")document.docume
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // the header menus and the footer list services and countries from the database; the footer's phone and email too,
   // and the WhatsApp button's number and message
-  const [nav, contact, wa] = await Promise.all([getNav(), getContact(), getWhatsApp()]);
+  const [nav, contact, wa, reviews] = await Promise.all([getNav(), getContact(), getWhatsApp(), getReviewSummary()]);
   return (
     <html lang="en" className={`${inter.variable} ${sora.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME + BOOT_SCRIPT }} />
@@ -49,7 +50,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {/* the navy wipe between pages: an empty layer whose view-transition group is painted (globals.css) */}
         <div className="vt-wipe" aria-hidden="true" />
         <main id="main"><ViewTransition name="ga-page"><div className="vt-page">{children}</div></ViewTransition></main>
-        <Footer services={nav.services} contact={contact} />
+        <Footer services={nav.services} contact={contact} rating={reviews ? ratingLine(reviews) : null} />
         <SiteEffects />
         <Analytics />
         <RouteLoader />

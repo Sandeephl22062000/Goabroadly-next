@@ -1,7 +1,8 @@
 import Hero from "@/components/Hero";
 import VisaDesk from "@/components/VisaDesk";
 import VisaJourney from "@/components/VisaJourney";
-import { Cta, Section, Stats, WhyGa } from "@/components/Blocks";
+import RatedStats from "@/components/RatedStats";
+import { Cta, Section, WhyGa } from "@/components/Blocks";
 import { VISAS, VISA_ICONS } from "@/lib/site";
 import { getVisa } from "@/lib/content-json";
 
@@ -24,7 +25,7 @@ export default function VisaTypes() {
         stage={<VisaDesk items={stages.flatMap(st => st.items.map(({ slug, name, group, icon, tint }) => ({ slug, name, group, icon, tint })))} />}
         facts={[["12", "visa pathways"], ["3", "categories"], ["5 steps", "from file to decision"]]} />
       <VisaJourney stages={stages} />
-      <Section id="why" title="Why choose GoAbroadly"><WhyGa /><div style={{ height: 28 }} /><Stats /></Section>
+      <Section id="why" title="Why choose GoAbroadly"><WhyGa /><div style={{ height: 28 }} /><RatedStats /></Section>
       <Cta />
     </>
   );

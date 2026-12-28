@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { formatRating } from "@ga/shared/google-reviews";
 import Hero from "@/components/Hero";
 import ReviewWall, { GoogleBadge } from "@/components/ReviewWall";
-import { Cta, Section, Stats, WhyGa } from "@/components/Blocks";
+import RatedStats from "@/components/RatedStats";
+import { Cta, Section, WhyGa } from "@/components/Blocks";
 import { getGoogleReviews } from "@/lib/data/reviews";
 
 // The reviews are the GoAbroadly Google profile's, copied by the admin's sync and refreshed when it runs (cache tag
@@ -33,10 +34,13 @@ export default async function Reviews() {
             : <p className="rv-empty">{profile
                 ? <>Read our reviews on <a href={profile} target="_blank" rel="noopener">Google<span className="sr"> (opens in a new tab)</span></a>.</>
                 : "Our Google reviews will appear here soon."}</p>}
+          {/* the wall shows the newest few (WALL_MAX); the rest are a click away on Google */}
+          {summary && profile && summary.totalReviewCount > reviews.length && reviews.length > 0 &&
+            <a className="more" href={profile} target="_blank" rel="noopener">See all {summary.totalReviewCount.toLocaleString("en-IN")} reviews on Google<span className="sr"> (opens in a new tab)</span></a>}
           {summary?.writeReviewUrl && <a className="btn btn-s" href={summary.writeReviewUrl} target="_blank" rel="noopener">Studied abroad with us? Write a review<span className="sr"> (opens Google in a new tab)</span></a>}
         </div>
       </Section>
-      <Section id="numbers" title="Our record" center><Stats /></Section>
+      <Section id="numbers" title="Our record" center><RatedStats /></Section>
       <Section id="why" title="What students value"><WhyGa /></Section>
       <Cta />
     </>

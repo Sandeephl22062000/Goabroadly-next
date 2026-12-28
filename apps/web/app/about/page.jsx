@@ -6,6 +6,7 @@ import TeamCards from "@/components/about/TeamCards";
 import { TEAM } from "@/data/team";
 import { PASSPORT } from "@/data/home";
 import { GlobeStage } from "@/components/Stages";
+import { getReviewSummary, ratingStats } from "@/lib/data/reviews";
 import { Cards, Cta, Panel, Prose, Section, Stats, Ticks } from "@/components/Blocks";
 
 export const metadata = { title: "About Us", description: "About GoAbroadly, study abroad consultancy in Ahmedabad since 2010." };
@@ -19,7 +20,8 @@ const STORY = [
   ["25,000+", "Students", "Students helped to reach top universities worldwide."],
 ];
 
-export default function About() {
+export default async function About() {
+  const rating = ratingStats(await getReviewSummary(), true);
   return (
     <>
       <Hero crumbs={[[null, "About"]]} kicker="About GoAbroadly" title="Making international education reachable for every student"
@@ -55,7 +57,7 @@ export default function About() {
         ]} />
       </Section>
       <Section id="reviews" title="What students say">
-        <Stats items={[["4.9", "", "Google rating"], ["2000", "+", "Google reviews"]]} style={{ gridTemplateColumns: "repeat(2,minmax(0,1fr))", maxWidth: 640 }} />
+        {rating.length > 0 && <Stats items={rating} style={{ maxWidth: 640 }} />}
         <p style={{ marginTop: 20 }}><Link className="more" href="/student-reviews">Student reviews</Link></p>
       </Section>
       <Cta />

@@ -359,7 +359,7 @@ a.card{cursor:pointer}
 @keyframes spin2{to{rotate:360deg}}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none}
+.stats{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:16px;list-style:none}
 .stats li{padding:26px 22px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);text-align:center;transform-style:preserve-3d}
 :root[data-ga-theme="light"] .stats li{border-color:var(--edge);box-shadow:var(--lift)}
 .stats b{display:block;font:600 clamp(30px,3vw,42px)/1.1 var(--head);letter-spacing:-.03em;background:linear-gradient(120deg,var(--text),var(--glow));-webkit-background-clip:text;background-clip:text;color:transparent}

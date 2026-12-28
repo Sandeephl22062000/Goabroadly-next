@@ -116,10 +116,13 @@
 .rail li.lbl:first-child{padding-left:0}.rail li.lbl:first-child::before{display:none}
 :root[data-ga-theme="light"] .rail li.lbl{color:#B44A08}
 @media(prefers-reduced-motion:reduce){.rail ul{scroll-behavior:auto}}
-/* each chip wears its card's colour (--tint, set on the link): a wash of it on hover, the colour itself (darkened enough
-   for white text, AA on every tint) on the chip of the card in view */
+/* each chip wears its card's colour (--tint, set on the link): a wash of it on hover, and on the chip of the card in
+   view, by theme: dark, the colour itself darkened enough for white text; light, a light wash of it with a border and
+   text in a deep shade of it (AA on every tint). The chip's transition (journey.css .svc .toc a) eases between them. */
+.rail a[style]{--chip-on:color-mix(in srgb,var(--tint) 62%,#000);--chip-on-edge:var(--chip-on);--chip-on-ink:#fff}
+:root[data-ga-theme="light"] .rail a[style]{--chip-on:color-mix(in srgb,var(--tint) 16%,var(--card));--chip-on-edge:color-mix(in srgb,var(--tint) 70%,var(--text));--chip-on-ink:color-mix(in srgb,var(--tint) 50%,var(--text))}
 .rail a[style]:hover,.rail a[style]:focus-visible{border-color:var(--tint);background:color-mix(in srgb,var(--tint) 18%,transparent);color:var(--text)}
-.rail a[style].on{background:color-mix(in srgb,var(--tint) 62%,#000);border-color:color-mix(in srgb,var(--tint) 62%,#000);color:#fff}
+.rail a[style].on{background:var(--chip-on);border-color:var(--chip-on-edge);color:var(--chip-on-ink)}
 
 /* the spine: a line with a numbered stop for each service, filled in as you scroll (SiteEffects paints --fill and .on) */
 .jr-sec{padding:40px var(--pad) 16px}

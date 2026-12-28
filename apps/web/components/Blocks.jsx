@@ -62,7 +62,7 @@ export function Faq({ items }) {
 /** @param {{ items?: (string | undefined)[][], style?: import("react").CSSProperties }} props */
 export function Stats({ items = STATS, style }) {
   return (
-    <ul className="stats" style={style}>
+    <ul className="stats" style={{ "--n": Math.min(items.length, 4), ...style }}>
       {items.map(([n, s, l]) => <li key={l} className="rv" data-tilt><b data-count={n === "2010" ? undefined : n} data-suf={s}>{n === "2010" ? n : Number(n).toLocaleString("en-IN") + s}</b><span>{l}</span></li>)}
     </ul>
   );
