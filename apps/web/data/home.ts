@@ -21,11 +21,9 @@ export const PASSPORT: Record<string, { flag: string; visas: string[]; city: str
   singapore: { flag: "🇸🇬", visas: ["Study", "Work", "Visit"], city: "Singapore", lat: 1.35, lon: 103.82 },
 };
 
-/** The Proof section's four slabs. The first three and the rating also appear in the hero; 200+ partner universities
- *  is new. TODO_CONFIRM current values. */
+/** The Proof section's slabs (no rating here: that comes from Google, lib/data/reviews.ts). TODO_CONFIRM current values. */
 export const PROOF_STATS: { value: number; suffix: string; label: string; note?: string; decimals?: number }[] = [
   { value: 25000, suffix: "+", label: "Students guided" },
-  { value: 4.9, suffix: "", label: "Google rating", note: "from 2,000+ reviews", decimals: 1 },
   { value: 98, suffix: "%", label: "Visa success rate" },
   { value: 200, suffix: "+", label: "Partner universities" },
 ];

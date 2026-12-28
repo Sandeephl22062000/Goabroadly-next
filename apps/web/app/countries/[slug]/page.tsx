@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import Hero from "@/components/Hero";
 import Icon from "@/components/Icon";
 import { PostcardStage } from "@/components/Stages";
-import { Cards, Cta, Faq, Panel, Prose, Section, Stats, Ticks, Toc, WhyGa } from "@/components/Blocks";
+import RatedStats from "@/components/RatedStats";
+import { Cards, Cta, Faq, Panel, Prose, Section, Ticks, Toc, WhyGa } from "@/components/Blocks";
 import Checklist from "@/components/Checklist";
 import { getCountries, getCountry } from "@/lib/data/countries";
 import { getGuide } from "@/lib/data/guides";
@@ -67,7 +68,7 @@ export default async function Country({ params }: Props) {
         <ul className="unis" style={{ "--ink": c.ink } as CSSProperties}>{d.unis.map(([a, b]) => <li key={a} className="rv"><b>{a}</b><span>{b}</span></li>)}</ul>
       </Section>
       <Section id="careers" title="Career opportunities"><Panel><Ticks items={d.careers} /></Panel></Section>
-      <Section id="why" title="Why choose GoAbroadly"><WhyGa /><div style={{ height: 28 }} /><Stats /></Section>
+      <Section id="why" title="Why choose GoAbroadly"><WhyGa /><div style={{ height: 28 }} /><RatedStats /></Section>
       <Section id="faq" title="Frequently asked questions"><Faq items={d.faq} /></Section>
       <Cta />
     </>

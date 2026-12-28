@@ -6,6 +6,7 @@ import CountryAtlas from "@/components/CountryAtlas";
 import { Cta, Section, WhyGa } from "@/components/Blocks";
 import { REGION, STATS } from "@/lib/site";
 import { getCountries } from "@/lib/data/countries";
+import { getReviewSummary, ratingStats } from "@/lib/data/reviews";
 
 export const metadata: Metadata = { title: "Study Destinations", description: "Twelve study abroad destinations with GoAbroadly: spin the world, pick a country and see its study visa, universities and careers." };
 
@@ -19,7 +20,8 @@ export default async function Countries() {
       time: c.visaTime && c.visaTime.length <= 24 ? c.visaTime : "", guide: c.hasGuide };
   });
   const regions = Object.entries(REGION as Record<string, string>).map(([key, name]) => ({ key, name, items: all.filter(c => c.region === key) })).filter(r => r.items.length);
-  const stats = [...STATS.slice(0, 3), [String(all.length), "", "Destinations below"], [STATS[3]?.[0], STATS[3]?.[1], "Average rating", "★"]];
+  const rating = ratingStats(await getReviewSummary()).map(([n, s, l]) => [n, s, l, "★"]);
+  const stats = [...STATS, [String(all.length), "", "Destinations below"], ...rating];
   return (
     <div className="svc ct">
       <div className="svc-bar" aria-hidden="true" />

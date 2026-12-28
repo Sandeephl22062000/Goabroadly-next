@@ -1,5 +1,5 @@
 // Fills the home page template (templates/landing.html) with the FAQs, the booking form's time slots, the WhatsApp
-// button and the footer's phone and email from the database.
+// button, the footer's phone and email, and the Google rating and review count from the database.
 const FAQ_START = '<details name="faq"';
 const FAQ_END = '<p style="text-align:center;margin-top:24px';
 
@@ -45,4 +45,26 @@ export function withContact(html: string, c: { phone: string; email: string; tel
   if (!FOOTER_CONTACT.test(html)) throw new Error("landing.html: footer phone and email not found");
   return html.replace(FOOTER_CONTACT, (_, a: string, b: string, cc: string, d: string, e: string) =>
     `${a}${esc(c.tel)}${b}${esc(c.phone)}${cc}${esc(c.mail)}${d}${esc(c.email)}${e}`);
+}
+
+const HERO_RATING = /<!--ga:rating-->[\s\S]*?<!--\/ga:rating-->/;
+const MEDAL = /<!--ga:medal-->[\s\S]*?<!--\/ga:medal-->/;
+const FOOT_RATING = /<!--ga:foot-rating-->[\s\S]*?<!--\/ga:foot-rating-->/;
+const MEDAL_LABEL = /(id="medalBtn" aria-pressed="false" aria-label=")[^"]*(")/;
+
+/**
+ * The template with the Google rating and review count (as Google reports them for the whole profile) in the hero's
+ * stats, on the medal and in the footer. Without them (before the first sync) the template stays as it is: no rating at all, and a
+ * medal that just points to the reviews.
+ */
+export function withReviews(html: string, r: { rating: string; count: number } | null): string {
+  if (!HERO_RATING.test(html) || !FOOT_RATING.test(html) || !MEDAL.test(html) || !MEDAL_LABEL.test(html)) throw new Error("landing.html: rating slots not found");
+  if (!r) return html;
+  const count = r.count.toLocaleString("en-IN"), noun = r.count === 1 ? "Google review" : "Google reviews";
+  return html
+    .replace(HERO_RATING, `<!--ga:rating--><li class="st-rate"><b>${esc(r.rating)}/5<em aria-hidden="true">★</em></b><span>${count} ${noun}</span></li><!--/ga:rating-->`)
+    .replace(MEDAL, `<!--ga:medal--><span class="face"><b id="medalScore" data-v="${esc(r.rating)}">${esc(r.rating)}/5</b><span class="stars"><s>★</s><s>★</s><s>★</s><s>★</s><s>★</s></span><em>Average Rating</em></span>
+          <span class="face back"><b>${count}</b><em>${noun}</em></span><!--/ga:medal-->`)
+    .replace(FOOT_RATING, `<!--ga:foot-rating--><p class="rating"><a href="/student-reviews">★ ${esc(r.rating)} · ${count} ${noun}</a></p><!--/ga:foot-rating-->`)
+    .replace(MEDAL_LABEL, (_, a: string, b: string) => `${a}Rated ${esc(r.rating)} out of 5 from ${count} ${noun}. Turn the medal over${b}`);
 }

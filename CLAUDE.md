@@ -79,7 +79,10 @@
   `GoogleReview` table (`apps/admin/lib/google/`: `api.ts` calls Google, `sync.ts` fetches then writes in one
   transaction; parsing in `@ga/shared/google-reviews`). The site's /student-reviews reads them through
   `lib/data/reviews.ts` (cache tag "reviews"), with Google's own rating and count (the `googleReviews` setting). Show
-  reviews as Google has them; never add or edit reviews by hand. `GOOGLE_API_BASE` points the admin at a stand-in
+  reviews as Google has them; never add or edit reviews by hand. The wall shows the newest 20 (`WALL_MAX`); every rating
+  and review count on the site (footer, heroes, stat blocks, the home page's hero, medal and footer via `withReviews`) is
+  Google's figure for the whole profile, from `getReviewSummary()`, and is left out before the first sync. Never
+  hard-code a rating or count again. `GOOGLE_API_BASE` points the admin at a stand-in
   server for testing.
 - Online preview: Vercel + Neon (`docs/DEPLOY-VERCEL.md`, `apps/*/vercel.json`). The site's Vercel build runs
   `packages/db/scripts/vercel-setup.mjs` (migrations; seeds only an empty database). Files read from disk at run time

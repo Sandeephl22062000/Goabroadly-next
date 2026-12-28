@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_CONSULTATION_TIMES } from "@ga/shared/settings";
 import { DEFAULT_CONTACT, mailHref, telHref } from "@ga/shared/contact";
 import { DEFAULT_WHATSAPP, whatsappLink } from "@ga/shared/whatsapp";
-import { withContact, withFaqs, withTimes, withWhatsApp } from "@/lib/landing";
+import { withContact, withFaqs, withReviews, withTimes, withWhatsApp } from "@/lib/landing";
 
 const template = fs.readFileSync(path.join(__dirname, "..", "templates", "landing.html"), "utf8");
 const seeded = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "..", "packages", "db", "seed-data", "home-faqs.json"), "utf8")) as { question: string; answer: string }[];
@@ -58,5 +58,24 @@ describe("withContact", () => {
   it("puts the admin's phone and email in the footer", () => {
     const out = withContact(template, filled({ phone: "+91 63543 94156", email: "hello@example.com" }));
     expect(out).toContain('<h3>Get in Touch</h3><ul><li><a href="tel:+916354394156">+91 63543 94156</a></li><li><a href="mailto:hello@example.com">hello@example.com</a></li>');
+  });
+});
+
+describe("withReviews", () => {
+  it("shows no rating at all before the first sync", () => {
+    const out = withReviews(template, null);
+    expect(out).toBe(template);
+    expect(out).not.toMatch(/4\.9\/5|4\.9 out of|★ 4\.9|2,000/);
+  });
+  it("puts Google's rating and count in the hero and on the medal", () => {
+    const out = withReviews(template, { rating: "4.8", count: 40 });
+    expect(out).toContain('<li class="st-rate"><b>4.8/5<em aria-hidden="true">★</em></b><span>40 Google reviews</span></li>');
+    expect(out).toContain('<b id="medalScore" data-v="4.8">4.8/5</b>');
+    expect(out).toContain('<span class="face back"><b>40</b><em>Google reviews</em></span>');
+    expect(out).toContain('aria-label="Rated 4.8 out of 5 from 40 Google reviews. Turn the medal over"');
+    expect(out).toContain('★ 4.8 · 40 Google reviews</a></p>');
+  });
+  it("says review, not reviews, for one", () => {
+    expect(withReviews(template, { rating: "5.0", count: 1 })).toContain("<span>1 Google review</span>");
   });
 });

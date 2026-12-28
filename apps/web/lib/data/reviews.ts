@@ -1,13 +1,13 @@
 import "server-only";
 import { CACHE_TAGS } from "@ga/shared/constants";
-import { readReviewSummary, type ReviewSummary } from "@ga/shared/google-reviews";
+import { formatRating, readReviewSummary, type ReviewSummary } from "@ga/shared/google-reviews";
 import { SETTING_KEYS } from "@ga/shared/settings";
 import type { Review } from "@/data/reviews";
 import { prisma } from "../server/db";
 import { cached } from "./cache";
 
-/** How many reviews the wall shows, newest first. */
-const WALL_MAX = 24;
+/** How many reviews the wall shows, newest first. The rating and count everywhere are still the whole profile's. */
+export const WALL_MAX = 20;
 
 /**
  * The Google reviews for /student-reviews: the ones shown in the admin (not hidden) that have a written comment, and
@@ -34,3 +34,28 @@ export const getGoogleReviews = cached(
   "reviews:google",
   [CACHE_TAGS.reviews],
 );
+
+/**
+ * The profile's rating and review count as Google reports them (for every review on the profile, not only the ones
+ * the wall shows), for the footer, the heroes and the stats. Null until the first sync, or while the profile has no
+ * reviews: then the site shows no rating at all, never a made-up one.
+ */
+export const getReviewSummary = cached(
+  async (): Promise<ReviewSummary | null> => {
+    const row = await prisma.setting.findUnique({ where: { key: SETTING_KEYS.googleReviews }, select: { value: true } });
+    const summary = readReviewSummary(row?.value);
+    return summary && summary.totalReviewCount > 0 ? summary : null;
+  },
+  "reviews:summary",
+  [CACHE_TAGS.reviews],
+);
+
+/** The rating as the stat blocks show it: [value, suffix, label]. Empty without a summary. */
+export const ratingStats = (summary: ReviewSummary | null, withCount = false): string[][] => !summary ? [] : [
+  [formatRating(summary.averageRating), "/5", "Google rating"],
+  ...(withCount ? [[String(summary.totalReviewCount), "", "Google reviews"]] : []),
+];
+
+/** "4.8 from 40 Google reviews" (or "1 Google review"). */
+export const ratingLine = (summary: ReviewSummary): string =>
+  `${formatRating(summary.averageRating)} from ${summary.totalReviewCount.toLocaleString("en-IN")} Google review${summary.totalReviewCount === 1 ? "" : "s"}`;

@@ -28,7 +28,8 @@ export const WHY_GA = [
   ["clock", "Dedicated support 24/7", "Help whenever you need it, around the clock"],
   ["globe", "Global presence", "Offices in multiple countries"],
 ];
-export const STATS = [["25000", "+", "Happy students"], ["35000", "+", "Visas processed"], ["98", "%", "Visa success rate"], ["4.9", "/5", "Average rating"]];
+// The rating is not here: it comes from Google (ratingStats() in lib/data/reviews.ts).
+export const STATS = [["25000", "+", "Happy students"], ["35000", "+", "Visas processed"], ["98", "%", "Visa success rate"]];
 
 // The Ahmedabad office: Monday to Saturday, 9:30 AM to 6:30 PM IST. Its local time now, and whether it's open.
 export function officeNow(at = new Date()) {
