@@ -4177,10 +4177,12 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     const tassel = new THREE.Group(); tassel.position.copy(EDGE); cap.add(tassel);
     const hang = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0, 0, -.03), V3(0, -.01, .012), V3(0, -.06, .02), V3(0, -.11, .02)]), 16, .006, 8);
     mesh(hang, tasselMat, tassel);
-    const knot = mesh(new THREE.SphereGeometry(.022, 18, 12), gold, tassel); knot.position.set(0, -.12, .02); knot.scale.y = 1.25;
+    // the knot and fringe swing on their own joint below the cord (two links: the fringe lags behind the cord)
+    const bob = new THREE.Group(); bob.position.set(0, -.12, .02); tassel.add(bob);
+    const knot = mesh(new THREE.SphereGeometry(.022, 18, 12), gold, bob); knot.scale.y = 1.25;
     const fringe = new THREE.CylinderGeometry(.022, .046, .19, 32, 1, true); fringe.translate(0, -.095, 0);
-    const strands = mesh(fringe, tasselMat, tassel); strands.position.set(0, -.135, .02);
-    const fringeEnd = mesh(new THREE.CircleGeometry(.046, 32), tasselMat, tassel); fringeEnd.rotation.x = Math.PI / 2; fringeEnd.position.set(0, -.325, .02);
+    const strands = mesh(fringe, tasselMat, bob); strands.position.set(0, -.015, 0);
+    const fringeEnd = mesh(new THREE.CircleGeometry(.046, 32), tasselMat, bob); fringeEnd.rotation.x = Math.PI / 2; fringeEnd.position.set(0, -.205, 0);
     cap.position.set(-.84, HALF + .04, -.5); cap.rotation.set(-.3, .5, .1); cap.scale.setScalar(.66);
     const capHolder = new THREE.Group(); file.add(capHolder); capHolder.add(cap);
 
@@ -4243,7 +4245,46 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     /* ── the timeline: one GSAP timeline, about 7 s (5 on phones), played once ── */
     const S = { open: 1, cam: 1, text: 1, ink: 1, idle: 0 };
     let shake = 0, t0 = performance.now();
-    const swing = { x: 0, z: 0, vx: 0, vz: 0 };            // the tassel: a damped pendulum, integrated per frame
+    // the tassel: a two-link chain (cord, then knot and fringe) hanging under gravity from the board's edge, moved by
+    // whatever moves the cap (the drop, the pointer tilt, the float, the scroll); Verlet points in world space
+    const TS = { p: [V3(0, 0, 0), V3(0, 0, 0), V3(0, 0, 0)], o: [V3(0, 0, 0), V3(0, 0, 0), V3(0, 0, 0)], L: [0, 0], ok: false, kick: 0 };
+    const A1 = V3(0, -.12, .02).normalize(), A2 = V3(0, -1, 0), tv = V3(0, 0, 0), tw = V3(0, 0, 0), tq = new THREE.Quaternion(), ws = V3(0, 0, 0);
+    function tasselRest() {                                // hanging straight down from the pivot, at rest
+      cap.updateWorldMatrix(true, false); cap.getWorldScale(ws);
+      TS.L = [.1217 * ws.x, .205 * ws.x];
+      tassel.getWorldPosition(TS.p[0]);
+      TS.p[1].copy(TS.p[0]).y -= TS.L[0]; TS.p[2].copy(TS.p[1]).y -= TS.L[1];
+      TS.p.forEach((q, i) => TS.o[i].copy(q)); TS.ok = true;
+    }
+    // keep a point in front of the board's front edge (in the cap's own space), so the tassel never swings into the cap
+    function outside(v, dz) { cap.worldToLocal(tw.copy(v)); if (tw.z < EDGE.z + dz) { tw.z = EDGE.z + dz; cap.localToWorld(v.copy(tw)); } }
+    function tasselStep(dt) {
+      if (!cap.visible) { TS.ok = false; return; }
+      cap.updateWorldMatrix(true, false);
+      if (!TS.ok) tasselRest();
+      tassel.getWorldPosition(tv);
+      if (tv.distanceTo(TS.p[0]) > .3) tasselRest();      // a jump (the timeline was moved by hand): start again at rest
+      const n = 4, h = Math.min(dt, .05) / n, G = 9, keep = Math.exp(-h * 1.15);
+      const from = TS.p[0].clone();
+      for (let s = 1; s <= n; s++) {
+        TS.p[0].lerpVectors(from, tv, s / n);            // the pivot follows the cap
+        for (let i = 1; i < 3; i++) {
+          const q = TS.p[i], o = TS.o[i], vx = (q.x - o.x) * keep, vy = (q.y - o.y) * keep, vz = (q.z - o.z) * keep;
+          o.copy(q); q.x += vx; q.y += vy - G * h * h; q.z += vz;
+        }
+        for (let it = 0; it < 3; it++) for (let i = 0; i < 2; i++) {
+          const a = TS.p[i], b = TS.p[i + 1], d = tw.subVectors(b, a), len = d.length() || 1e-6, k = (len - TS.L[i]) / len;
+          if (i === 0) b.addScaledVector(d, -k); else { a.addScaledVector(d, k * .3); b.addScaledVector(d, -k * .7); }
+        }
+        outside(TS.p[1], .004); outside(TS.p[2], .012);
+      }
+      if (TS.kick) { TS.o[2].x -= TS.kick * .006; TS.o[2].z += TS.kick * .003; TS.o[1].x -= TS.kick * .002; TS.kick = 0; }   // a nudge as the cap lands
+      // turn the cord toward the knot, and the fringe toward its tip (in their parents' own space)
+      cap.worldToLocal(tw.copy(TS.p[1])).sub(tassel.position).normalize();
+      tassel.quaternion.setFromUnitVectors(A1, tw); tassel.updateWorldMatrix(false, false);
+      tassel.worldToLocal(tw.copy(TS.p[2])).sub(bob.position).normalize();
+      bob.quaternion.copy(tq.setFromUnitVectors(A2, tw));
+    }
     const gsap = window.gsap;
     const DOC_FROM = [[-3.1, 1.1, .7, -.4, .9, .2], [-1.3, 2.3, -2.8, .3, -.6, -.2], [1.7, 2.2, -2.9, .4, .7, .1], [3.7, 1, .5, -.3, -.9, -.2]];
     const docFrom = n => DOC_FROM[DOCS.length === 4 ? n : [0, 3][n]];
@@ -4294,10 +4335,10 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       // 5.8: the cap comes down gently on the passport's top corner; the tassel swings and settles
       const C = FINAL.cap;
       tl.set(cap, { visible: true }, 5.8)
-        .call(() => { swing.x = -.55; swing.vx = 0; swing.z = .2; swing.vz = 0; }, null, 5.8)
+        .call(() => { TS.ok = false; }, null, 5.8)
         .fromTo(cap.position, { x: C.p.x - .1, y: C.p.y + 1.25, z: C.p.z + .15 }, { x: C.p.x, y: C.p.y, z: C.p.z, duration: .62, ease: "power2.out" }, 5.8)
         .fromTo(cap.rotation, { x: C.r.x + .35, y: C.r.y - .45, z: C.r.z - .15 }, { x: C.r.x, y: C.r.y, z: C.r.z, duration: .62, ease: "power2.out" }, 5.8)
-        .call(() => { swing.vx += 2.6; swing.vz -= .8; }, null, 6.36);
+        .call(() => { TS.kick = 1; }, null, 6.36);
       // 6.4: the boarding pass slides halfway out from the pages
       tl.set(pass, { visible: true }, 6.4)
         .fromTo(pass.position, { x: .46 }, { x: FINAL.pass.x, duration: .6, ease: "power2.out" }, 6.4)
@@ -4352,11 +4393,6 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
         const v = m.position.distanceTo(prev[n]) / Math.max(dt, 1e-3); prev[n].copy(m.position);
         const u = m.material.userData.bend; u.value += (Math.min(.9, v * .18) - u.value) * Math.min(1, dt * 8);
       });
-      // the tassel: a damped pendulum
-      const k = 70, c = 3.2;
-      swing.vx += (-k * swing.x - c * swing.vx) * dt; swing.x += swing.vx * dt;
-      swing.vz += (-k * swing.z - c * swing.vz) * dt; swing.z += swing.vz * dt;
-      tassel.rotation.set(swing.x, 0, swing.z);
       // the camera: a close-up on the closed passport, easing back to the whole file
       const a = CAM_A, b = CAM_B, kc = S.cam * (1 - .45 * sc);
       camera.position.lerpVectors(a.pos, b.pos, kc); tmp.lerpVectors(a.look, b.look, kc); camera.lookAt(tmp);
@@ -4382,6 +4418,7 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       tmp.set(0, HALF + .05, 0).applyMatrix4(P.book.matrixWorld).project(camera);
       const r = canvas.getBoundingClientRect();
       planeAt.x = r.left + (tmp.x + 1) / 2 * r.width; planeAt.y = r.top + (1 - tmp.y) / 2 * r.height; planeAt.out = sc > .28;
+      tasselStep(dt);
     }
 
     /* ── the loop: only while the hero is on screen and the tab is visible ── */
