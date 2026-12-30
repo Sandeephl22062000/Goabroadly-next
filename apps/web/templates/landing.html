@@ -4166,8 +4166,9 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
 @keyframes waFloat{from{translate:0 0}to{translate:0 -6px}}
 @keyframes waRing{from{transform:scale(1);opacity:.7}to{transform:scale(1.6);opacity:0}}
 /* keep page content clear of the button */
-.legal{padding-bottom:72px}
-@media(min-width:900px){.flip-bottom{padding-right:76px}}
+.legal{padding-bottom:84px}   /* clear of the WhatsApp and scroll buttons */
+@media(max-width:899px){.legal{padding-bottom:128px}}
+@media(min-width:900px){.flip-bottom{padding-right:136px}}   /* the WhatsApp and scroll buttons */
 @media(max-width:899px){
   .wa{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
   .wa-fab{width:54px;height:54px}.wa-tip{display:none}

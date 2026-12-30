@@ -91,6 +91,9 @@
   (so it never moves between pages; above the loaders). It is set in the admin's WhatsApp button screen: settings in
   `@ga/shared/whatsapp`, read by `lib/data/whatsapp.ts`. The home page template keeps its own copy for /landing.html on
   its own (filled in by `withWhatsApp`), hidden inside the site's frame. Don't hard-code the number or message.
+  Beside it (above it on phones) is the scroll button (`components/ScrollButton.tsx`, also in the root layout): down to
+  the bottom in a page's top half, back to the top past the middle, with a ring showing how far the page has scrolled;
+  on the home page it follows and scrolls the page inside the frame. The footer's last row keeps clear of both buttons.
 - The phone number and email shown on the site are one setting (admin → Contact details, `@ga/shared/contact`), read by
   `lib/data/contact.ts` (cache tag "contact"): the Footer (via the root layout), the Contact page, the enquiry form's
   thank-you message, the home page footer (`withContact`) and the PDF reports' footer. Don't hard-code them again.

@@ -15,6 +15,7 @@ import { getNav } from "@/lib/data/nav";
 import { getReviewSummary, ratingLine } from "@/lib/data/reviews";
 import { getWhatsApp } from "@/lib/data/whatsapp";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import ScrollButton from "@/components/ScrollButton";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-inter" });
 const sora = Sora({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-sora" });
@@ -54,6 +55,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <SiteEffects />
         <Analytics />
         <RouteLoader />
+        <ScrollButton />
         <WhatsAppButton button={wa} />
       </body>
     </html>
