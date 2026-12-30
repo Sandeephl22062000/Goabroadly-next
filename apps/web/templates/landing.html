@@ -4081,6 +4081,14 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       transparent: true, opacity: .92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -6 });
     const uShine = hook(holoMat, "uShine", -1, ["#include <opaque_fragment>",
       "gl_FragColor.rgb += (.55 + .45 * cos(6.2832 * (vMapUv.y * 3.0 + vec3(0., .33, .67)))) * exp(-pow((vMapUv.y - uShine) * 7.0, 2.0)) * .9;"]);
+    // and its colours slide along the strip as the angle changes (the pointer tilts the file)
+    const uHue = { value: 0 }, shineHook = holoMat.onBeforeCompile;
+    holoMat.onBeforeCompile = sh => {
+      shineHook(sh); sh.uniforms.uHue = uHue;
+      sh.fragmentShader = "uniform float uHue;\n" + sh.fragmentShader.replace("#include <opaque_fragment>", `#include <opaque_fragment>
+        gl_FragColor.rgb *= mix(vec3(1.0), .78 + .44 * (.5 + .5 * cos(6.2832 * (vMapUv.y * 2.2 + uHue + vec3(0., .33, .67)))), .55);`);
+    };
+    holoMat.customProgramCacheKey = () => "holo";
     const [sx, sy, sw, sh] = STRIP;
     const holo = new THREE.Mesh(new THREE.PlaneGeometry(wx(sw), sh / PH_PX * PG_H), holoMat);
     holo.rotation.x = -Math.PI / 2; holo.position.set(wx(sx + sw / 2), HALF + .0012, wz(sy + sh / 2)); holo.receiveShadow = true; holo.renderOrder = 3; P.book.add(holo);
@@ -4136,6 +4144,7 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     const passBody = new THREE.Mesh(new THREE.BoxGeometry(PW, .006, PH), new THREE.MeshStandardMaterial({ color: 0xEDE6D4, roughness: .8 }));
     passBody.position.y = -.0035; passBody.castShadow = true; pass.add(passBody);
     pass.position.set(PG_W + .02, HALF - .0035, .3); pass.rotation.y = -.07;
+    const passHolder = new THREE.Group(); P.book.add(passHolder); passHolder.add(pass);
 
     /* ── the graduation cap: navy board, skull, gold button and a tassel on a cord ── */
     const weave = new Float32Array(128 * 128); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) weave[y * 128 + x] = ((x >> 1) + (y >> 1)) % 2 ? .6 : .3 + Math.random() * .1;
@@ -4166,7 +4175,7 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     const strands = mesh(fringe, tasselMat, tassel); strands.position.set(0, -.135, .02);
     const fringeEnd = mesh(new THREE.CircleGeometry(.046, 32), tasselMat, tassel); fringeEnd.rotation.x = Math.PI / 2; fringeEnd.position.set(0, -.325, .02);
     cap.position.set(-.84, HALF + .04, -.5); cap.rotation.set(-.3, .5, .1); cap.scale.setScalar(.66);
-    file.add(cap);
+    const capHolder = new THREE.Group(); file.add(capHolder); capHolder.add(cap);
 
     // a soft pool of shadow far below: the file floats (it is not part of the framing)
     const pool = makeCanvas(256, 256), pl = pool.getContext("2d"), pgr = pl.createRadialGradient(128, 128, 8, 128, 128, 128);
@@ -4290,11 +4299,37 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       if (PHONE) tl.timeScale(7 / 5);
     }
 
+    /* ── after the timeline: the pointer tilts the file, hovering lifts a document or the pass; scrolling closes it ── */
+    const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const tilt = { x: 0, y: 0, tx: 0, ty: 0 }, ptr = { x: 0, y: 0, moved: false, inside: false };
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    const lifts = new Map([...docs, passTop].map(m => [m, { k: 0, want: 0 }]));
+    let hovered = null;
+    if (FINE) addEventListener("pointermove", e => {
+      tilt.tx = e.clientX / innerWidth * 2 - 1; tilt.ty = e.clientY / innerHeight * 2 - 1;
+      const r = canvas.getBoundingClientRect();
+      ptr.inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      ptr.x = (e.clientX - r.left) / r.width * 2 - 1; ptr.y = -(e.clientY - r.top) / r.height * 2 + 1; ptr.moved = true;
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => { tilt.tx = tilt.ty = 0; ptr.inside = false; ptr.moved = true; });
+    const smooth01 = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+    // how far the page has scrolled past the hero's top: 0 at rest, 1 when it is mostly gone (the page scrolls as normal)
+    const scrollK = () => smooth01(scrollY / Math.max(1, hero.offsetHeight * .55));
+    const pick = () => {
+      if (!ptr.inside) return null;
+      ndc.set(ptr.x, ptr.y); ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects([...docs, passTop, P.book], true).find(h => h.object.visible && h.object.material && !h.object.material.transparent);
+      let o = hit?.object; while (o && !lifts.has(o)) o = o.parent;
+      return o || null;
+    };
+    const planeAt = window.gaPlaneFrom = { x: 0, y: 0, out: false };   // where the guide plane takes off from (the passport)
+
     /* ── per frame: what the timeline does not drive ── */
     const mix = (a, b, k) => a + (b - a) * k;
     const prev = docs.map(m => m.position.clone());
     function apply(t, dt) {
-      const o = S.open, float = 1 - o;
+      const done = !tl || tl.progress() >= 1, sc = scrollK();
+      const o = S.open * (1 - sc), float = 1 - o;
       P.flap.rotation.z = Math.PI * o;
       P.spine.visible = o < .12; P.stitches.visible = o > .9;
       // closed, it floats and turns so the gold foil catches the light; open, it settles into the final pose
@@ -4314,12 +4349,30 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       swing.vz += (-k * swing.z - c * swing.vz) * dt; swing.z += swing.vz * dt;
       tassel.rotation.set(swing.x, 0, swing.z);
       // the camera: a close-up on the closed passport, easing back to the whole file
-      const a = CAM_A, b = CAM_B, kc = S.cam;
+      const a = CAM_A, b = CAM_B, kc = S.cam * (1 - .45 * sc);
       camera.position.lerpVectors(a.pos, b.pos, kc); tmp.lerpVectors(a.look, b.look, kc); camera.lookAt(tmp);
       if (shake > 0) { camera.position.y += Math.sin(shake * 40) * .022 * shake; camera.position.x += Math.cos(shake * 33) * .012 * shake; shake = Math.max(0, shake - dt * 4.5); }
       // after the timeline: the whole file floats, gently
       file.position.y = S.idle * Math.sin(t * .9) * .03;
-      file.rotation.z = S.idle * Math.sin(t * .63) * .012;
+      // the pointer tilts the whole file a little; the hologram's colours follow the angle
+      const e = 1 - Math.exp(-dt * 3.5);
+      tilt.x += (tilt.tx * S.idle - tilt.x) * e; tilt.y += (tilt.ty * S.idle - tilt.y) * e;
+      file.rotation.set(.24 + tilt.y * .07, -.12 + tilt.x * .1, S.idle * Math.sin(t * .63) * .012);
+      uHue.value = tilt.x * .45 + tilt.y * .3 + file.position.y * 4;
+      // hovering a document or the boarding pass lifts it a little
+      if (done && FINE && ptr.moved && !sc) { ptr.moved = false; const h = pick(); if (h !== hovered) { hovered = h; canvas.style.cursor = h ? "pointer" : ""; } }
+      if (sc) hovered = null;
+      lifts.forEach((L, m) => { L.k += ((m === hovered ? 1 : 0) - L.k) * (1 - Math.exp(-dt * 9)); });
+      if (done) docs.forEach((m, n) => { const F = FINAL.docs[n], k = lifts.get(m).k; m.position.set(F.p.x, F.p.y + k * .11, F.p.z + k * .07); m.rotation.x = F.r.x - k * .08; });
+      const pk = lifts.get(passTop).k;
+      passHolder.position.set(-sc * (FINAL.pass.x - .46) + pk * .04, pk * .02, 0); passHolder.rotation.z = pk * .05;
+      // scrolling away: the cap lifts off and out of the frame, the passport closes (and floats again), the pass slides in
+      capHolder.position.set(sc * .25, sc * 2.2, sc * -.4); capHolder.rotation.set(sc * -.3, sc * .4, 0);
+      if (sc > .6) { pass.visible = false; } else if (done) pass.visible = true;
+      // the guide plane takes off from the closed passport into the next section
+      tmp.set(0, HALF + .05, 0).applyMatrix4(P.book.matrixWorld).project(camera);
+      const r = canvas.getBoundingClientRect();
+      planeAt.x = r.left + (tmp.x + 1) / 2 * r.width; planeAt.y = r.top + (1 - tmp.y) / 2 * r.height; planeAt.out = sc > .28;
     }
 
     /* ── the loop: only while the hero is on screen and the tab is visible ── */
@@ -4918,11 +4971,14 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
       grow = k0 + (1 - k0) * smooth(Math.min(1, u * 1.6));
       flourish = Math.PI * 2 * smooth(clamp((u - .15) / .5, 0, 1));          // a barrel roll as it climbs away
       if (u >= 1) takeoff = null;
+    } else if (!st.shown && window.gaPlaneFrom && heroEl.getBoundingClientRect().bottom > 0) {
+      st.x = window.gaPlaneFrom.x; st.y = window.gaPlaneFrom.y;  // waiting, unseen, inside the passport
     } else {
       // follow the target like a light aircraft: quick but never teleporting
-      const ease = 1 - Math.exp(-dt * 7);
+      const ease = 1 - Math.exp(-dt * (st.em != null && time - st.em < 1.2 ? 3.2 : 7));
       st.x += (tx - st.x) * ease; st.y += (ty - st.y) * ease;
     }
+    if (st.em != null) { const u = (time - st.em) / .7; if (u < 1) grow *= .35 + .65 * smooth(u); }   // it grows as it leaves the passport
     const vx = (st.x - px) / dt, vy = (st.y - py) / dt;
     if (!takeoff || takeoff.t0 != null) { st.vx += (vx - st.vx) * .2; st.vy += (vy - st.vy) * .2; }  // parked: keeps the loader's heading
     const speed = Math.hypot(st.vx, st.vy), moving = speed > 60;
@@ -4962,8 +5018,12 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
     // hidden while the doors hero is on screen (after the take-off from the loader, which flies it down and away)
     const crowded = rest > .6 && (k < .5 ? a : b).hide;
-    const shown = !!takeoff || (heroEl.getBoundingClientRect().bottom < H * .45 && !crowded);
-    if (shown !== st.shown) { st.shown = shown; wrap.classList.toggle("away", !shown); hit.tabIndex = shown ? 0 : -1; if (!shown) showTip(false); }
+    const from = window.gaPlaneFrom, out = from ? from.out : heroEl.getBoundingClientRect().bottom < H * .45;
+    const shown = !!takeoff || (out && !crowded);
+    if (shown !== st.shown) {
+      st.shown = shown; wrap.classList.toggle("away", !shown); hit.tabIndex = shown ? 0 : -1; if (!shown) showTip(false);
+      if (shown && from && !takeoff && heroEl.getBoundingClientRect().bottom > 0) { st.x = from.x; st.y = from.y; st.em = time; trail.length = 0; }   // out of the passport
+    }
     drawTrail(light, time); drawSparks(light, dt); drawStamps(light, time);
     // the base roll shows the wings from above at three quarters (it follows the yaw, so the top of the paper faces the
     // viewer whichever way the plane points); bank, the barrel roll and a little flutter go on top
