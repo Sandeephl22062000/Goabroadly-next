@@ -304,6 +304,18 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 :root[data-ga-theme="light"] .vf-spot::before{background:rgba(255,255,255,.9);border-color:#B87708}
 :root[data-ga-theme="light"] .vf-spot::after{background:#B87708}:root[data-ga-theme="light"] .vf-spot i{border-color:#B87708}
 @media (max-width:1023px){.vf-screen{z-index:4}.vf-stage{z-index:3}.vf-card.low,.vf-card{left:50%;right:auto;top:calc(100% - 18px);bottom:auto;width:min(420px,calc(100% - 24px));transform:translate(-50%,10px)}.vf-card.on,.vf-card.low.on{transform:translate(-50%,0)}.vf-card h3{font-size:18px}.vf-card-p{font-size:14px;margin-bottom:12px}.vf-card{padding:16px}}
+.vf-spot::before,.vf-spot::after{transition:transform .35s var(--ease),box-shadow .35s}
+.vf-spot.nudge::before{transform:scale(1.3);box-shadow:0 0 0 6px rgba(242,196,107,.22),0 0 24px rgba(242,196,107,.65)}
+.vf-spot.nudge::after{transform:scale(1.3)}
+.vf-spot.nudge b{opacity:1;transform:translate(-50%,0)}
+.vf-replay{position:absolute;right:4%;top:3%;display:flex;align-items:center;gap:7px;padding:8px 14px 8px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(9,18,48,.55);color:var(--text);font:600 13px/1 var(--head);cursor:pointer;transition:opacity .4s,border-color .3s}
+.vf-replay[hidden]{display:none}
+.vf-replay:hover{border-color:#F2C46B}.vf-replay:hover svg{rotate:-200deg}
+.vf-replay svg{transition:rotate .6s var(--ease)}
+.vf-replay:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.vf-replay.busy{opacity:.45;pointer-events:none}
+:root[data-ga-theme="light"] .vf-replay{background:rgba(255,255,255,.85);border-color:var(--edge, rgba(20,45,115,.18))}
+@media (max-width:767px){.vf-replay{right:12px;top:6px;padding:7px 12px 7px 10px}}
 @media (prefers-reduced-motion:reduce){.vf-spot i{animation:none}}
 .vf .stats{position:relative;z-index:3;margin:4px auto 0;grid-template-columns:repeat(4,1fr)}.vf .stats:has(.st-rate){grid-template-columns:repeat(5,1fr)}
 .vf .stats em{font-style:normal;color:#FFC45C;font-size:.7em;margin-left:4px;vertical-align:.18em}
@@ -354,6 +366,7 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
       <img class="vf-still" id="vfStill" alt="" aria-hidden="true" decoding="async">
       <div class="vf-spots" id="vfSpots" role="group" aria-label="Explore the student file"></div>
       <p class="vf-hint" id="vfHint" aria-hidden="true"></p>
+      <button type="button" class="vf-replay" id="vfReplay" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2v3.2h3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Play it again</span></button>
       <div class="vf-card" id="vfCard" role="region" aria-live="polite" aria-labelledby="vfCardT">
         <p class="vf-card-k" id="vfCardK"></p>
         <h3 id="vfCardT" tabindex="-1"></h3>
@@ -3794,6 +3807,46 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     /* ── the timeline: one GSAP timeline, about 7 s (5 on phones), played once ── */
     const S = { open: 1, cam: 1, text: 1, ink: 1, idle: 0 };
     let shake = 0, t0 = performance.now();
+    // the stamp's splash: a ring of ink-light that ripples out from the mark
+    const ringM = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 64), new THREE.MeshBasicMaterial({ color: 0xE89A3A, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    ringM.rotation.x = -Math.PI / 2; ringM.position.copy(MARK_AT); ringM.position.y += .006; ringM.visible = false; ringM.renderOrder = 6; P.book.add(ringM);
+    let ringT = -1;
+    // graduation confetti, thrown up when the cap is tossed (paper in the site's colours, fluttering down)
+    const CN = PHONE ? 44 : 96;
+    const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.045, .026), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .55, metalness: .15 }), CN);
+    conf.instanceMatrix.setUsage(THREE.DynamicDrawUsage); conf.frustumCulled = false; conf.visible = false; scene.add(conf);
+    { const cc = [0xF2C46B, 0x6EE7F9, 0xFF8A3D, 0xFFF6E6, 0x8FA8FF], col = new THREE.Color(); for (let i = 0; i < CN; i++) conf.setColorAt(i, col.set(cc[i % cc.length])); }
+    const CP = Array.from({ length: CN }, () => ({ p: V3(0, 0, 0), v: V3(0, 0, 0), a: V3(0, 0, 0), w: 0 }));
+    const cq = new THREE.Quaternion(), ce = new THREE.Euler(), cs = V3(1, 1, 1), cm = new THREE.Matrix4(), cv = V3(0, 0, 0);
+    let confT = -1;
+    function confetti() {
+      cap.getWorldPosition(cv);
+      CP.forEach(c => {
+        const an = Math.random() * TAU, sp = .35 + Math.random() * 1.05;
+        c.p.copy(cv); c.v.set(Math.cos(an) * sp, 1.1 + Math.random() * 1.7, Math.sin(an) * sp);
+        c.a.set(2 + Math.random() * 7, 2 + Math.random() * 7, Math.random() * 5); c.w = Math.random() * TAU;
+      });
+      confT = 0; conf.visible = true;
+    }
+    function effects(dt) {
+      if (ringT >= 0) {
+        ringT += dt; const u = ringT / .75;
+        if (u >= 1) { ringT = -1; ringM.visible = false; }
+        else { ringM.visible = true; ringM.scale.setScalar(.05 + .5 * (1 - Math.pow(1 - u, 3))); ringM.material.opacity = .85 * (1 - u); }
+      }
+      if (confT >= 0) {
+        confT += dt; const life = 2.9;
+        if (confT > life) { confT = -1; conf.visible = false; return; }
+        const shrink = Math.min(1, (life - confT) / .6);
+        CP.forEach((c, i) => {
+          c.v.y -= 2.6 * dt; c.v.multiplyScalar(Math.exp(-dt * 1.9)); c.p.addScaledVector(c.v, dt);
+          c.p.x += Math.sin(confT * 6 + c.w) * .005; c.p.z += Math.cos(confT * 5 + c.w) * .004;      // the flutter
+          ce.set(c.a.x * confT + c.w, c.a.y * confT, c.a.z * confT); cq.setFromEuler(ce); cs.setScalar(shrink);
+          conf.setMatrixAt(i, cm.compose(c.p, cq, cs));
+        });
+        conf.instanceMatrix.needsUpdate = true;
+      }
+    }
     // the tassel: a two-link chain (cord, then knot and fringe) hanging under gravity from the board's edge, moved by
     // whatever moves the cap (the drop, the pointer tilt, the float, the scroll); Verlet points in world space
     const TS = { p: [V3(0, 0, 0), V3(0, 0, 0), V3(0, 0, 0)], o: [V3(0, 0, 0), V3(0, 0, 0), V3(0, 0, 0)], L: [0, 0], ok: false, kick: 0 };
@@ -3844,7 +3897,7 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
         .fromTo(stamp.position, { x: OFF.x, y: OFF.y, z: OFF.z }, { x: ABOVE.x, y: ABOVE.y, z: ABOVE.z, duration: .32, ease: "power2.out" }, at)
         .fromTo(stamp.rotation, { x: -.25, y: .3, z: .35 }, { x: 0, y: .16, z: 0, duration: .32, ease: "power2.out" }, at)
         .to(stamp.position, { y: MARK_AT.y, duration: .13, ease: "power3.in" }, at + .32)
-        .set(S, { ink: 1 }, at + .45).call(() => { shake = 1; }, null, at + .45)
+        .set(S, { ink: 1 }, at + .45).call(() => { shake = 1; ringT = 0; }, null, at + .45)
         .to(stamp.position, { x: GONE.x, y: GONE.y, z: GONE.z, duration: .55, ease: "power2.in" }, at + .56)
         .to(stamp.rotation, { x: .3, z: -.2, duration: .55, ease: "power2.in" }, at + .56)
         .set(stamp, { visible: false }, at + 1.12);
@@ -3902,14 +3955,28 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
 
     /* ── after the timeline: the pointer tilts the file, hovering lifts a document or the pass; scrolling closes it ── */
     const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const tilt = { x: 0, y: 0, tx: 0, ty: 0 }, ptr = { x: 0, y: 0, moved: false, inside: false };
+    const tilt = { x: 0, y: 0, tx: 0, ty: 0 }, ptr = { x: 0, y: 0, cx: 0, cy: 0, moved: false, inside: false };
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
     if (FINE) addEventListener("pointermove", e => {
       tilt.tx = e.clientX / innerWidth * 2 - 1; tilt.ty = e.clientY / innerHeight * 2 - 1;
       const r = canvas.getBoundingClientRect();
       ptr.inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       ptr.x = (e.clientX - r.left) / r.width * 2 - 1; ptr.y = -(e.clientY - r.top) / r.height * 2 + 1; ptr.moved = true;
+      ptr.cx = e.clientX; ptr.cy = e.clientY; if (ptr.inside) poke();
     }, { passive: true });
+    // phones (where the browser asks no permission for it): tilting the phone tilts the file
+    if (!FINE && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") {
+      let b0 = null;
+      addEventListener("deviceorientation", e => {
+        if (e.gamma == null || e.beta == null) return;
+        if (b0 == null) b0 = e.beta; b0 += (e.beta - b0) * .01;            // the way it is held drifts back to level
+        tilt.tx = Math.max(-1, Math.min(1, e.gamma / 22)); tilt.ty = Math.max(-1, Math.min(1, (e.beta - b0) / 18));
+      }, { passive: true });
+    }
+    // the last time anyone did something here: the idle prompts wait for a quiet moment
+    let lastAct = performance.now(), lastNudge = 0, nudgeI = 0;
+    function poke() { lastAct = performance.now(); }
+    ["pointerdown", "keydown", "wheel", "touchstart"].forEach(ev => addEventListener(ev, poke, { passive: true }));
     document.addEventListener("pointerleave", () => { tilt.tx = tilt.ty = 0; ptr.inside = false; ptr.moved = true; });
     const smooth01 = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
     // how far the scene has scrolled up and away: 0 while it is in view, 1 when it is mostly gone (the page scrolls as
@@ -3934,7 +4001,7 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       { key: "cap", kind: "cap", obj: cap, at: cap, pt: V3(0, .2, 0) },
       { key: "pass", kind: "pass", obj: pass, at: pass, pt: V3(PW * .24, .01, .02), w: PW, h: PH }
     ];
-    T.forEach(t => { t.f = 0; t.k = 0; Object.assign(t, CARDS[t.key]); });
+    T.forEach(t => { t.f = 0; t.k = 0; t.hop = 0; t.px = 0; t.pz = 0; t.pl = 0; Object.assign(t, CARDS[t.key]); });
     const LABEL = { doc: t => `Open the ${t.t}`, visa: () => "Stamp the student visa", cap: () => "Toss the graduation cap", pass: () => "Pull out the boarding pass" };
     const TIP = { doc: t => t.t, visa: () => "Stamp it", cap: () => "Toss the cap", pass: () => "Free flight ticket" };
     const byObj = new Map(T.map(t => [t.obj, t]));
@@ -3950,7 +4017,7 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
 
     // hotspots: real buttons, placed over their objects every frame
     const spotsEl = document.getElementById("vfSpots"), hint = document.getElementById("vfHint");
-    hint.textContent = FINE ? "Click anything in the file, or drag to turn it" : "Tap anything in the file to open it";
+    hint.textContent = FINE ? "Click anything in the file, pull out a document, or drag to turn it" : "Tap anything in the file, or pull out a document";
     T.forEach((t, i) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "vf-spot";
       b.setAttribute("aria-label", LABEL[t.kind](t)); b.innerHTML = `<i aria-hidden="true" style="--d:${(i * .37).toFixed(2)}s"></i><b aria-hidden="true">${TIP[t.kind](t)}</b>`;
@@ -3990,7 +4057,8 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       } else if (t.kind === "cap") {                        // a graduation toss; the tassel follows on its own
         busy = true; const m = gsap.timeline({ onComplete: () => { busy = false; toss.spin = toss.flip = 0; TS.kick = 1; open = t; showCard(t, kb); } });
         m.to(toss, { y: 1, duration: .48, ease: "power2.out" }, 0).to(toss, { y: 0, duration: .52, ease: "power2.in" }, .48)
-          .to(toss, { spin: Math.PI * 2, duration: 1, ease: "power1.inOut" }, 0).to(toss, { flip: -Math.PI * 2, duration: .9, ease: "power2.inOut" }, .05);
+          .to(toss, { spin: Math.PI * 2, duration: 1, ease: "power1.inOut" }, 0).to(toss, { flip: -Math.PI * 2, duration: .9, ease: "power2.inOut" }, .05)
+          .call(confetti, null, .4);
       }
     }
     function close(kb) {
@@ -4001,10 +4069,25 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     }
 
     // click or tap (a press that does not move); a drag turns the whole file, which eases back when let go
-    const drag = { yaw: 0, pitch: 0, on: false, id: 0, x0: 0, y0: 0, lx: 0, ly: 0, moved: false };
+    const drag = { yaw: 0, pitch: 0, on: false, id: 0, x0: 0, y0: 0, lx: 0, ly: 0, moved: false, doc: null, g0: V3(0, 0, 0) };
+    // a point under the pointer on the level y, in `parent`'s own space
+    const UP = V3(0, 1, 0), lvl = new THREE.Plane(), inv = new THREE.Matrix4(), lray = new THREE.Ray(), hitV = V3(0, 0, 0);
+    function onLevel(parent, y, cx, cy, out) {
+      const r = canvas.getBoundingClientRect();
+      ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);
+      parent.updateWorldMatrix(true, false); inv.copy(parent.matrixWorld).invert();
+      return lray.copy(ray.ray).applyMatrix4(inv).intersectPlane(lvl.set(UP, -y), out);
+    }
     canvas.addEventListener("pointerdown", e => {
       if (!ready() || e.button > 0) return;
-      Object.assign(drag, { on: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: false });
+      Object.assign(drag, { on: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, doc: null });
+      if (open || busy) return;
+      const r = canvas.getBoundingClientRect();
+      ptr.inside = true; ptr.x = (e.clientX - r.left) / r.width * 2 - 1; ptr.y = -(e.clientY - r.top) / r.height * 2 + 1;
+      const t = pick();                                     // pressed on a document: dragging pulls it out of the stack
+      if (t && t.kind === "doc" && onLevel(t.obj.parent, FINAL.docs[t.n].p.y, e.clientX, e.clientY, drag.g0)) {
+        gsap.killTweensOf(t, "px,pz,pl"); drag.doc = t; drag.g0.x -= t.px; drag.g0.z -= t.pz;
+      }
     });
     addEventListener("pointermove", e => {
       if (!drag.on || e.pointerId !== drag.id) return;
@@ -4012,10 +4095,23 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 7) {
         drag.moved = true; gsap.killTweensOf(drag); try { canvas.setPointerCapture(e.pointerId); } catch { /* gone */ }
       }
-      if (drag.moved && !open) { used = true; drag.yaw = Math.max(-.45, Math.min(.45, drag.yaw + dx * .004)); drag.pitch = Math.max(-.18, Math.min(.24, drag.pitch + dy * .003)); }
+      if (drag.moved && drag.doc) {
+        const t = drag.doc;
+        if (onLevel(t.obj.parent, FINAL.docs[t.n].p.y, e.clientX, e.clientY, hitV)) {
+          let dx = hitV.x - drag.g0.x, dz = hitV.z - drag.g0.z; const L = Math.hypot(dx, dz), M = .8;
+          if (L > M) { dx *= M / L; dz *= M / L; }
+          t.px = dx; t.pz = dz; t.pl = Math.min(1, L * 3.5); used = true;
+        }
+      } else if (drag.moved && !open) { used = true; drag.yaw = Math.max(-.45, Math.min(.45, drag.yaw + dx * .004)); drag.pitch = Math.max(-.18, Math.min(.24, drag.pitch + dy * .003)); }
     }, { passive: true });
     const letGo = e => {
       if (!drag.on || e.pointerId !== drag.id) return; drag.on = false;
+      const pulled = drag.doc; drag.doc = null;
+      if (pulled && drag.moved) {                           // far enough out: it comes up close; otherwise it springs back
+        if (e.type !== "pointercancel" && Math.hypot(pulled.px, pulled.pz) > .3) { act(pulled, false); gsap.to(pulled, { px: 0, pz: 0, pl: 0, duration: .85, ease: "power3.inOut" }); }
+        else gsap.to(pulled, { px: 0, pz: 0, pl: 0, duration: 1.2, ease: "elastic.out(1,.42)" });
+        return;
+      }
       if (drag.moved || e.type === "pointercancel") { gsap.to(drag, { yaw: 0, pitch: 0, duration: 1.5, ease: "power3.out" }); return; }
       const r = canvas.getBoundingClientRect();
       ptr.inside = true; ptr.x = (e.clientX - r.left) / r.width * 2 - 1; ptr.y = -(e.clientY - r.top) / r.height * 2 + 1;
@@ -4081,17 +4177,18 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       T.forEach(q => { q.k += ((q === hovered && !q.f ? 1 : 0) - q.k) * (1 - Math.exp(-dt * 9)); });
       if (done) docs.forEach((m, n) => {
         const F = FINAL.docs[n], q = T[n], k = q.k;
-        m.position.set(F.p.x, F.p.y + k * .11, F.p.z + k * .07); m.rotation.set(F.r.x - k * .08, F.r.y, F.r.z);
+        m.position.set(F.p.x + q.px, F.p.y + k * .11 + q.pl * .17 + q.hop * .1, F.p.z + k * .07 + q.pz);
+        m.rotation.set(F.r.x - k * .08 - q.pl * .14 - q.hop * .12, F.r.y, F.r.z - q.px * .35);
         if (q.f > 0) { focusPose(q, t); m.position.lerp(FP.p, q.f); m.quaternion.slerp(FP.q, q.f); }
       });
       const PT = T[T.length - 1], pk = PT.k;
-      passHolder.position.set(-sc * (FINAL.pass.x - .46) + pk * .04, pk * .02, 0); passHolder.rotation.z = pk * .05;
+      passHolder.position.set(-sc * (FINAL.pass.x - .46) + pk * .04 + PT.hop * .15, pk * .02 + PT.hop * .015, 0); passHolder.rotation.z = pk * .05 + PT.hop * .04;
       if (done) {
         pass.position.copy(FINAL.pass); pass.rotation.set(0, -.07, 0);
         if (PT.f > 0) { focusPose(PT, t); pass.position.lerp(FP.p, PT.f); pass.quaternion.slerp(FP.q, PT.f); }
         // the cap: a lift on hover, a toss on a click
         const C = FINAL.cap, ck = T[T.length - 2].k;
-        cap.position.set(C.p.x, C.p.y + toss.y * 1.1 + ck * .05, C.p.z); cap.rotation.set(C.r.x + toss.flip, C.r.y + toss.spin, C.r.z);
+        cap.position.set(C.p.x, C.p.y + toss.y * 1.1 + ck * .05 + T[T.length - 2].hop * .12, C.p.z); cap.rotation.set(C.r.x + toss.flip, C.r.y + toss.spin, C.r.z);
       }
       // scrolling away: the cap lifts off and out of the frame, the passport closes (and floats again), the pass slides in
       capHolder.position.set(sc * .25, sc * 2.2, sc * -.4); capHolder.rotation.set(sc * -.3, sc * .4, 0);
@@ -4110,12 +4207,46 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       // the hotspots follow their objects; the hint shows until something is opened
       const spotsOn = done && live && !open && sc < .02;
       spotsEl.classList.toggle("on", spotsOn); hint.classList.toggle("on", spotsOn && !used);
+      // the desk lamp: a warm light that follows the pointer over the file
+      const lampOn = FINE && ptr.inside && live && !open && !drag.on && sc < .04;
+      lampK += ((lampOn ? 1 : 0) - lampK) * (1 - Math.exp(-dt * 4));
+      if (lampOn && onLevel(file, HALF + .5, ptr.cx, ptr.cy, hitV)) lamp.position.lerp(hitV, 1 - Math.exp(-dt * 10));
+      lamp.intensity = lampK * (isLight() ? 1.3 : 2.4); lamp.visible = lampK > .01;
+      // a quiet moment: the things in the file take turns to show they can be opened
+      const nowMs = performance.now();
+      if (spotsOn && !drag.on && nowMs - lastAct > 5000 && nowMs - lastNudge > 3800) { lastNudge = nowMs; nudge(); }
+      if (replay.hidden && done) replay.hidden = false;
+      replay.classList.toggle("busy", !done);
       if (spotsOn) T.forEach(q => {
         q.at.updateWorldMatrix(true, false); toScreen(tmp.copy(q.pt).applyMatrix4(q.at.matrixWorld), fp);
         q.el.style.transform = `translate(${(fp.x - r.left).toFixed(1)}px,${(fp.y - r.top).toFixed(1)}px)`;
       });
-      tasselStep(dt);
+      tasselStep(dt); effects(dt);
     }
+    let lampK = 0;
+    const lamp = new THREE.PointLight(0xFFD49A, 0, 3, 2); lamp.position.set(0, HALF + .5, 0); lamp.visible = false; file.add(lamp);
+    const NUDGE = [T[0], T[T.length - 1], T[1], T[T.length - 2], T[docs.length], T[2], T[3]].filter((t, i, a) => t && a.indexOf(t) === i);
+    function nudge() {
+      const t = NUDGE[nudgeI++ % NUDGE.length];
+      t.el.classList.add("nudge"); setTimeout(() => t.el.classList.remove("nudge"), 1500);
+      if (t.kind === "visa") {                              // the holographic shine sweeps across the visa again
+        gsap.fromTo(uShine, { value: -1 }, { value: 1.3, duration: 1, ease: "sine.inOut" });
+        gsap.fromTo(sweep.material.uniforms.uT, { value: -1 }, { value: 1.6, duration: 1, ease: "sine.inOut" });
+      } else {
+        gsap.fromTo(t, { hop: 0 }, { hop: 1, duration: .3, ease: "power2.out", yoyo: true, repeat: 1 });
+        if (t.kind === "cap") setTimeout(() => { TS.kick = 1.6; }, 600);
+      }
+    }
+    // play the opening again
+    const replay = document.getElementById("vfReplay");
+    replay.addEventListener("click", () => {
+      if (!tl || busy || tl.isActive()) return;
+      close(false);
+      T.forEach(q => { gsap.killTweensOf(q); q.f = q.k = q.hop = q.px = q.pz = q.pl = 0; });
+      gsap.killTweensOf(toss); toss.y = toss.spin = toss.flip = 0;
+      gsap.killTweensOf(drag); drag.yaw = drag.pitch = 0; confT = -1; conf.visible = false;
+      poke(); tl.restart();
+    });
 
     /* ── the loop: only while the hero is on screen and the tab is visible ── */
     let raf = 0, last = 0, seen = true;
