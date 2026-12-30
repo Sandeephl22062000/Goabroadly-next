@@ -4499,7 +4499,7 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       if (!open) return;
       const t = open; open = null; hideCard();
       if (t.f) gsap.to(t, { f: 0, duration: .75, ease: "power3.inOut" });
-      if (kb && lastSpot) lastSpot.focus({ preventScroll: true });
+      if (kb && lastSpot) { spotsEl.classList.add("on"); lastSpot.focus({ preventScroll: true }); }   // back to the hotspot it came from
     }
 
     // click or tap (a press that does not move); a drag turns the whole file, which eases back when let go
