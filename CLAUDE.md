@@ -37,7 +37,7 @@
   buttons (`.vf-spot`, keyboard-usable) and clicks bring a document or the boarding pass up close with a card linking
   to its service (`CARDS`), stamp the visa again (an ink ring ripples out) or toss the cap (graduation confetti); dragging turns the file, and dragging a
   document pulls it out of the stack (it springs back, or comes up close if pulled far). A warm lamp follows the mouse,
-  Android phones tilt the file by tilting the phone, "Play it again" (`#vfReplay`) replays the timeline, and after 5 s
+  Android phones tilt the file by tilting the phone, and after 5 s
   with nothing done the objects take turns to hop and show their hotspot label (`nudge()`). The guide plane belongs to
   the hero: the loader's plane dives into the closed passport, comes back out of the boarding pass at the end of the
   timeline and waits beside it (the route's first stop, "home"), then leads on down the page as it scrolls. Phones get two documents and a 5 s
