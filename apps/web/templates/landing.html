@@ -360,7 +360,7 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 .fd h1 .ln,.fd h1 .ln.grad{display:block;width:max-content;margin:0}
 .fd-ask{display:flex;align-items:center;gap:10px;margin-top:22px;font:600 clamp(17px,1.5vw,21px)/1.3 var(--head);letter-spacing:-.02em;color:var(--text)}
 .fd-ask::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,138,61,.22)}
-.fd .pp-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.fd .pp-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;order:0}
 .fd .pp-actions .btn{height:52px}
 
 /* the doors as buttons: placed over the 3D doors by the script; four cards until then (and without WebGL) */
@@ -404,6 +404,35 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
 :root[data-ga-theme="light"] .fd-back,:root[data-ga-theme="light"] .fd-tabs{background:rgba(255,255,255,.85);border-color:var(--edge)}
 :root[data-ga-theme="light"] .fd-tabs button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 22%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,#0B1736)}
 :root[data-ga-theme="light"] .fd.chosen .fd-ask::before{box-shadow:0 0 0 4px color-mix(in srgb,var(--door,#D9631A) 25%,transparent)}
+/* phones: one door at a time; the picker below it */
+.fd-pick{display:none}
+.fd.gl.single .fd-pick{display:flex;order:3;align-self:center;gap:4px;margin:6px auto 0;padding:4px;border-radius:99px;border:1px solid var(--line);background:rgba(6,12,34,.55);position:relative;z-index:4}
+.fd-pick button{height:40px;min-width:56px;padding:0 14px;border:0;border-radius:99px;background:none;font-weight:600;font-size:14px;color:var(--muted)}
+.fd-pick button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--text);box-shadow:inset 0 0 0 1px var(--c)}
+.fd.gl.chosen .fd-pick{visibility:hidden}
+.fd.gl.single .fd-door.off{visibility:hidden}
+.fd.gl.single .fd-stage,.fd.gl.single .fd-door{touch-action:pan-y}
+:root[data-ga-theme="light"] .fd-pick{background:rgba(255,255,255,.85);border-color:var(--edge)}
+:root[data-ga-theme="light"] .fd-pick button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 22%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,#0B1736)}
+/* without WebGL (or without script): four cards with the same links */
+.fd-cards{display:none}
+.fd.flat .fd-doors,.fd.flat .fd-stage{display:none}
+.fd.flat .fd-cards{position:absolute;z-index:3;right:var(--pad);top:50%;translate:0 -50%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(52vw,640px);list-style:none}
+.fd-cards li{position:relative;display:flex;flex-direction:column;gap:4px;padding:18px 18px 16px;border-radius:20px 20px 10px 10px;border:1px solid var(--line);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,transparent),rgba(255,255,255,.02))}
+.fd-cd{display:block;height:110px;margin-bottom:10px;border-radius:12px 12px 2px 2px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 35%,#0b1736) 0 88%,var(--c) 88% 92%,color-mix(in srgb,var(--c) 35%,#0b1736) 92%);box-shadow:0 14px 30px -12px var(--c)}
+.fd-cards b{font:600 20px/1.2 var(--head)}
+.fd-cards span:not(.fd-cd){color:var(--muted);font-size:14px}
+.fd-cards a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--accent);font-weight:600;font-size:14px}
+.fd-cards a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.fd-cards a:hover{text-decoration:underline;text-underline-offset:4px}
+.fd-cards li:focus-within{outline:2px solid var(--glow);outline-offset:3px}
+.fd-cards a:focus-visible{outline:none}
+:root[data-ga-theme="light"] .fd-cards li{background:var(--card);border-color:var(--edge);box-shadow:var(--lift)}
+:root[data-ga-theme="light"] .fd-cd{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#fff) 0 88%,var(--c) 88% 92%,color-mix(in srgb,var(--c) 30%,#fff) 92%)}
+:root[data-ga-theme="light"] .fd-cards a{color:#B44A08}
+@media(max-width:1023px){.fd.flat .fd-cards{position:static;translate:none;order:2;width:auto;margin:20px var(--pad) 0}}
+@media(max-width:479px){.fd-cd{height:70px}.fd-cards li{padding:14px}.fd-cards b{font-size:17px}}
 .fd .stats{position:relative;z-index:3;margin:4px auto 0;grid-template-columns:repeat(4,1fr)}.fd .stats:has(.st-rate){grid-template-columns:repeat(5,1fr)}
 .fd .stats em{font-style:normal;color:#FFC45C;font-size:.7em;margin-left:4px;vertical-align:.18em}
 .fd>.cue{margin:12px auto}
@@ -427,6 +456,7 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
   .fd h1{font-size:clamp(30px,5.8vw,54px);text-align:center}.fd h1 .ln,.fd h1 .ln.grad{margin:0 auto}
   .fd-ask{justify-content:center}.fd .pp-actions{justify-content:center}
   .fd-stage{position:relative;inset:auto;order:2;height:min(70vw,520px);flex:none}
+  .fd.gl .fd-stage{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
   .fd-scrim{display:none}
   .fd-doors{inset:auto 0 0;width:auto;padding:0 var(--pad);height:auto}
   .fd .stats{grid-template-columns:repeat(3,1fr)}.fd .stats li:nth-child(4){border-left:0}.fd .stats li:nth-child(n+4){border-top:1px solid var(--line)}
@@ -435,7 +465,8 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
   .fd .usp{font-size:12.5px;gap:2px 12px}
   .fd h1{font-size:clamp(30px,9vw,46px)}
   .fd .pp-actions{width:100%}.fd .pp-actions .btn{height:50px;width:100%}
-  .fd-stage{height:112vw;max-height:560px}
+  .fd-stage{height:min(100vw,max(300px,calc(100svh - 470px)));max-height:480px}
+  .fd .copy{padding-top:88px}
   .fd .stats{grid-template-columns:1fr 1fr}.fd .stats li:nth-child(odd){border-left:0}.fd .stats li:nth-child(even){border-left:1px solid var(--line)}
   .fd .stats li:nth-child(n+3){border-top:1px solid var(--line)}.fd .stats li:nth-child(5){grid-column:1/-1}
 }
@@ -446,6 +477,16 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
       <canvas id="fdGl" aria-hidden="true"></canvas>
     </div>
     <div class="fd-scrim" aria-hidden="true"></div>
+    <div class="fd-pick" id="fdPick" role="group" aria-label="Show a door">
+      <button type="button" style="--c:#5B9BFF" aria-pressed="true">Study</button><button type="button" style="--c:#FF8A3D" aria-pressed="false">Work</button><button type="button" style="--c:#2DD4BF" aria-pressed="false">Visit</button><button type="button" style="--c:#FFC45C" aria-pressed="false">PR</button>
+    </div>
+    <ul class="fd-cards" aria-label="Visa types">
+      <li style="--c:#5B9BFF"><span class="fd-cd" aria-hidden="true"></span><b>Study</b><span>Your campus is waiting.</span><a href="/visa-types#cat-Study">Explore Study Visas</a></li>
+      <li style="--c:#FF8A3D"><span class="fd-cd" aria-hidden="true"></span><b>Work</b><span>Build your career abroad.</span><a href="/visa-types#cat-Work">Explore Work Visas</a></li>
+      <li style="--c:#2DD4BF"><span class="fd-cd" aria-hidden="true"></span><b>Visit</b><span>See the world, stress-free.</span><a href="/visa-types#visitor-visa">Explore Visit Visas</a></li>
+      <li style="--c:#FFC45C"><span class="fd-cd" aria-hidden="true"></span><b>PR</b><span>Make a new country home.</span><a href="/visa-types#permanent-residency">Explore PR Options</a></li>
+    </ul>
+    <noscript><style>.fd-cards{display:grid!important}.fd-doors,.fd-pick{display:none!important}</style></noscript>
     <div class="fd-doors" id="fdDoors" role="group" aria-label="Which door is yours? Choose a visa type">
       <button type="button" class="fd-door" data-door="study" style="--c:#5B9BFF" aria-label="Study visas: open the Study door"><span class="fd-tag"><span class="fd-dot" aria-hidden="true"></span><span class="fd-no" aria-hidden="true">01</span><span class="fd-name">Study</span></span></button>
       <button type="button" class="fd-door" data-door="work" style="--c:#FF8A3D" aria-label="Work visas: open the Work door"><span class="fd-tag"><span class="fd-dot" aria-hidden="true"></span><span class="fd-no" aria-hidden="true">02</span><span class="fd-name">Work</span></span></button>
@@ -4404,7 +4445,7 @@ function build(THREE) {
 
   /* ── layout: doors on the right 60% (desktop); the camera frames them, the HTML buttons follow ── */
   const view = { w: 1, h: 1, shift: 0, shiftNow: -1, dist: 9, exposure: 1, light: false, intro: 0, mx: 0, my: 0, tx: 0, ty: 0,
-    pull: 0, fly: 0, door: -1, in: null };
+    pull: 0, fly: 0, door: -1, in: null, single: false, focus: 0, focusF: 0, q: 1 };
   const PEEK = 35 * Math.PI / 180, FULL = 112 * Math.PI / 180;
   const mix = (a, b, k) => a + (b - a) * k, smooth01 = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
   const home = new V3(), homeLook = new V3(), look = new V3(), local = new V3();
@@ -4415,7 +4456,7 @@ function build(THREE) {
   function layout() {
     const r = canvas.getBoundingClientRect();
     view.w = Math.max(1, r.width); view.h = Math.max(1, r.height);
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2) * view.q);
     renderer.setSize(view.w, view.h, false);
     dust.material.uniforms.uPx.value = renderer.getPixelRatio() * view.h / 800;
     const wide = innerWidth >= 1024, aspect = view.w / view.h;
@@ -4424,6 +4465,9 @@ function build(THREE) {
     const share = wide ? .6 : .94, tanH = Math.tan(camera.fov * Math.PI / 360);
     const byW = 6.9 / (share * 2 * tanH * aspect), byH = 2.9 / (.62 * 2 * tanH);
     view.dist = Math.max(byW, byH) + .4;
+    view.single = innerWidth < 768;                    // phones: one large door at a time
+    if (view.single) view.dist = Math.max(1.9 / (.86 * 2 * tanH * aspect), 3.1 / (.8 * 2 * tanH));
+    hero.classList.toggle("single", view.single);
     view.shift = wide ? view.w * .2 : 0;
     view.shiftNow = -1;                                // set again on the next frame
     camera.updateProjectionMatrix();
@@ -4476,8 +4520,18 @@ function build(THREE) {
     view.mx += (view.tx - view.mx) * Math.min(1, dt * 2.5); view.my += (view.ty - view.my) * Math.min(1, dt * 2.5);
     // scrolling away pulls the camera back and lets the doors close a little
     const pull = view.pull += (scrollPull() - view.pull) * Math.min(1, dt * 6);
-    home.set(view.mx * .45 * (1 - pull), 1.4 + view.my * -.16 + pull * 1.1, view.dist + pull * 3.2);
-    homeLook.set(target.x + view.mx * .12, target.y - pull * .25, target.z);
+    if (view.single) {
+      // in front of one door; between two while swiping
+      const k0 = Math.max(0, Math.min(3, Math.floor(view.focusF))), k1 = Math.min(3, k0 + 1), k = view.focusF - k0;
+      const pose = (dr, pos, at) => { dr.base.updateWorldMatrix(true, false); pos.set(0, 1.3, view.dist).applyMatrix4(dr.base.matrixWorld); at.set(0, 1.18, 0).applyMatrix4(dr.base.matrixWorld); };
+      pose(doors[k0], home, homeLook); pose(doors[k1], look, local);
+      home.lerp(look, k); homeLook.lerp(local, k);
+      look.subVectors(home, homeLook).normalize();
+      home.addScaledVector(look, pull * 3.2); home.y += pull * 1.1; homeLook.y -= pull * .25;
+    } else {
+      home.set(view.mx * .45 * (1 - pull), 1.4 + view.my * -.16 + pull * 1.1, view.dist + pull * 3.2);
+      homeLook.set(target.x + view.mx * .12, target.y - pull * .25, target.z);
+    }
     const f = view.fly, dr0 = doors[view.door];
     if (f > 0 && dr0) {
       // the flight: from where the camera is, to the doorstep, through the doorway, into the world
@@ -4527,7 +4581,7 @@ function build(THREE) {
   function render() {
     renderer.clear();
     clip.normal.set(0, 1, 0); clip.constant = view.intro < 1.5 ? .001 : 100;
-    if (!MOBILE && !view.in) {
+    if (!MOBILE && !view.in && !view.noMirror) {
       // the reflection: the room upside down, under a see-through floor (no masks or worlds)
       camera.layers.disable(1); floor.visible = false; scene.scale.y = -1; sky.material.uniforms.uCut.value = 0;
       clip.normal.set(0, -1, 0);
@@ -4549,6 +4603,22 @@ function build(THREE) {
     const dt = Math.max(0, Math.min(.05, (now - clock.last) / 1000 || .016)); clock.last = now;
     clock.t += dt;
     apply(dt); placeButtons(); render();
+    govern(now);
+  }
+  // if frames run slow for a couple of seconds, draw fewer pixels (down to 1×), then drop the reflection
+  const perf = { t0: 0, n: 0, slow: 0 };
+  function govern(now) {
+    if (!perf.t0) { perf.t0 = now; perf.n = 0; return; }
+    perf.n++;
+    if (now - perf.t0 < 2000) return;
+    const fps = perf.n * 1000 / (now - perf.t0); perf.t0 = now; perf.n = 0;
+    const want = MOBILE ? 28 : 50;
+    if (fps < want && view.intro >= 2) {
+      if (++perf.slow < 2) return;
+      perf.slow = 0;
+      if (view.q > .55) { view.q = Math.max(.5, view.q - .2); layout(); }
+      else if (!view.noMirror) { view.noMirror = true; }
+    } else perf.slow = 0;
   }
   function run() {
     const on = seen && !document.hidden;
@@ -4565,7 +4635,7 @@ function build(THREE) {
 
   /* ── intro (at most 2.5 s): dark → four thin lines of light → the doors rise one by one → each opens a little ── */
   function intro() {
-    const end = () => { view.intro = 2; doors.forEach(dr => Object.assign(dr.s, { rise: 1, line: .35, light: 1, open: AJAR })); };
+    const end = () => { view.intro = 2; doors.forEach(dr => Object.assign(dr.s, { rise: 1, line: .35, light: 1, open: AJAR })); if (hoverIdx >= 0) hover(hoverIdx); };
     if (REDUCED || !HAS_GSAP) return end();
     const tl = gsap.timeline({ onComplete: end });
     tl.to(view, { intro: 1, duration: 1.1, ease: "power1.inOut" }, 0);
@@ -4865,7 +4935,7 @@ function build(THREE) {
     }
   }
 
-  if (!window.gsap) window.gsap = { to: (o, v) => Object.assign(o, v), timeline: () => { const t = { to: (o, v) => (Object.assign(o.style && "opacity" in v ? o.style : o, v), t), add: f => (f(), t), kill() {} }; return t; } };
+  if (!window.gsap) window.gsap = { to: (o, v) => Object.assign(o, v), timeline: () => { const t = { to: (o, v) => (Object.assign(o.style && "opacity" in v ? o.style : o, v), t), add: f => (f(), t), kill() {} }; return t; }, killTweensOf() {} };
   /* ── choosing a door ──
      One timeline at a time: every new choice kills the running one and starts from where things are, so fast clicks
      never leave a door or the camera half way. Inside a world, the tabs swap worlds with a quick fade. */
@@ -4934,22 +5004,57 @@ function build(THREE) {
     }
     if (keyboard) btns[was].focus({ preventScroll: true });
   }
+  const picks = $$("#fdPick button");
+  let swiped = false;
+  function focusDoor(i, now) {
+    i = Math.max(0, Math.min(3, i));
+    view.focus = i; picks.forEach((t, k) => t.setAttribute("aria-pressed", k === i));
+    btns.forEach((b, k) => b.classList.toggle("off", view.single && k !== i));
+    gsap.to(view, { focusF: i, duration: now || REDUCED ? 0 : .7, ease: "power3.out", overwrite: true });
+    if (view.single && chosen < 0) hover(i);           // no hover on a phone: the door in front peeks open
+  }
+  picks.forEach((t, i) => t.addEventListener("click", () => focusDoor(i)));
+  // a sideways swipe moves to the next door (or, inside a world, the next world); up and down still scroll the page
+  {
+    let g = null;
+    const zone = $(".fd-screen", hero);
+    zone.addEventListener("pointerdown", e => { if (view.single && e.isPrimary && !e.target.closest(".copy,.fd-pick")) g = { x: e.clientX, y: e.clientY, f: view.focusF, on: false }; }, { passive: true });
+    zone.addEventListener("pointermove", e => {
+      if (!g) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 12) return; g.on = true; }
+      if (chosen < 0) { gsap.killTweensOf(view, "focusF"); view.focusF = Math.max(-.3, Math.min(3.3, g.f - dx / (view.w * .8))); }
+    }, { passive: true });
+    const end = e => {
+      if (!g) return; const d = g; g = null; if (!d.on) return;
+      swiped = true; setTimeout(() => swiped = false, 50);
+      const dx = e.clientX - d.x, dir = Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : 0;
+      if (chosen >= 0) { if (dir) choose((chosen + dir + 4) % 4); return; }
+      focusDoor(Math.round(dir ? d.f + dir : view.focusF));
+    };
+    zone.addEventListener("pointerup", end); zone.addEventListener("pointercancel", e => { if (g?.on) end(e); g = null; });
+  }
   btns.forEach((b, i) => {
     b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") hover(i); });
     b.addEventListener("pointerleave", () => { if (hoverIdx === i) hover(-1); });
     b.addEventListener("focus", () => hover(i));
     b.addEventListener("blur", () => { if (hoverIdx === i) hover(-1); });
-    b.addEventListener("click", () => choose(i));
+    b.addEventListener("click", () => { if (swiped) return; if (view.single && i !== view.focus) focusDoor(i); else choose(i); });
   });
-  tabs.forEach((t, i) => t.addEventListener("click", () => choose(i)));
+  tabs.forEach((t, i) => t.addEventListener("click", () => { focusDoor(i, true); choose(i); }));
   back.addEventListener("click", leave);
   addEventListener("keydown", e => { if (e.key === "Escape" && chosen >= 0) leave(); });
   // scrolled well past the hero while inside a world: come back out, quietly
   addEventListener("scroll", () => { if (chosen >= 0 && scrollY > hero.offsetHeight * .45) leave(); }, { passive: true });
 
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; seen = false; hero.classList.remove("gl"); hero.classList.add("flat"); });
+  addEventListener("pagehide", e => { if (!e.persisted) { doors.forEach(dr => dr.W?.dispose()); renderer.dispose(); } });
+
   hero.classList.add("gl");
   applyTheme(); layout(); placeButtons();
   intro(); run();
+  focusDoor(0, true);
+  addEventListener("resize", () => { if (view.single && chosen < 0) hover(view.focus); else if (!view.single) { btns.forEach(b => b.classList.remove("off")); if (chosen < 0) hover(-1); } });
   window.gaDoors = { renderer, scene, camera, doors, view, choose, leave, hover };   // for debugging in the console
 }
 
