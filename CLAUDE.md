@@ -31,13 +31,14 @@
   Don't add an `app/loading.tsx`: it makes missing blog posts and
   countries answer 200 instead of 404.
 - Light theme: `data-ga-theme="light"` on <html>, saved in localStorage key `ga-theme` (shared with the home page).
-- Home hero: "Four Doors" (Study, Work, Visit, PR) in `templates/landing.html` (the script after the main one): a Three.js
-  stencil-portal scene, each door a real HTML button laid over it; choosing one flies into its low-poly world and swaps the
-  copy and CTA (Study `/visa-types#cat-Study`, Work `#cat-Work`, Visit `#visitor-visa`, PR `#permanent-residency`). Phones show
-  one door at a time (swipe or tabs); without WebGL, four cards with the same links. The journey passport (page turning,
-  stamping, country links) is the destinations section `#flip`, booted when it comes near. The frame posts
-  `{ga:"scrolled", on}` (scrolled, or a world open) and HomeFrame passes it on as `ga:frame-scroll`, so the site's Header
-  turns solid; the guide plane is hidden over the hero and fades out where it has no spot clear of a heading.
+- Home hero: "The Student Visa File" in `templates/landing.html` (the script after the main one, built in stages: the final
+  pose is done; the 7 s GSAP timeline, mouse/scroll effects and the phone/still-image versions are next). It reuses the
+  passport's parts through `passportKit()` (leather, gold foil, paper, studio light, booklet, wooden stamp; exposed to that
+  script as `window.gaKit`): an open passport at a fictional student visa page, four documents behind it, an ink mark, a
+  graduation cap and a boarding pass (AMD to LHR). The journey passport (page turning, stamping, country links) is the
+  destinations section `#flip`, booted when it comes near. The frame posts `{ga:"scrolled", on}` and HomeFrame passes it
+  on as `ga:frame-scroll`, so the site's Header turns solid; the guide plane is hidden over the hero and fades out where
+  it has no spot clear of a heading.
 - The home page is still the hand-built `templates/landing.html`, served at /landing.html by `app/landing.html/route.ts`
   (which fills in the FAQ list from the database) and shown full screen by `components/HomeFrame.jsx`. Porting it to React is the main open task:
   it uses Three.js and GSAP from CDNs. Three.js is already an npm dependency (the /services globe and /visa-types desk heroes in
