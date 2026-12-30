@@ -335,6 +335,7 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
     </div>
     <div class="vf-stage" id="vfStage" role="img" aria-label="A navy GoAbroadly passport open at a student visa, with a university offer letter, IELTS scorecard, statement of purpose and proof of funds behind it, a graduation cap on top and a boarding pass from Ahmedabad to London">
       <canvas id="vfGl" aria-hidden="true"></canvas>
+      <img class="vf-still" id="vfStill" alt="" aria-hidden="true" decoding="async">
     </div>
   </div>
 
@@ -3997,8 +3998,14 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
 
   /* ═══ the scene ═══ */
   function hasWebGL() { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } }
+  // reduced motion or no WebGL: a picture of the final pose (rendered from this scene; public/hero/visa-file-*.webp)
+  function still() {
+    const img = document.getElementById("vfStill");
+    const set = () => { img.src = `/hero/visa-file-${document.documentElement.dataset.gaTheme === "light" ? "light" : "dark"}${PHONE ? "-m" : ""}.webp`; };
+    set(); document.addEventListener("ga:theme", set); hero.classList.add("still");
+  }
   async function boot() {
-    if (!hasWebGL()) { hero.classList.add("still"); return; }
+    if (!hasWebGL() || REDUCED) { still(); return; }
     const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js");
     await build(THREE);
   }
@@ -4313,8 +4320,10 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     }, { passive: true });
     document.addEventListener("pointerleave", () => { tilt.tx = tilt.ty = 0; ptr.inside = false; ptr.moved = true; });
     const smooth01 = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
-    // how far the page has scrolled past the hero's top: 0 at rest, 1 when it is mostly gone (the page scrolls as normal)
-    const scrollK = () => smooth01(scrollY / Math.max(1, hero.offsetHeight * .55));
+    // how far the scene has scrolled up and away: 0 while it is in view, 1 when it is mostly gone (the page scrolls as
+    // normal). From the scene's own place on screen, so where it sits below the text (phones, tablets) scrolling down to
+    // it does not start closing the passport.
+    const scrollK = () => { const r = stage.getBoundingClientRect(); return smooth01((innerHeight * .42 - (r.top + r.height / 2)) / Math.max(1, r.height * .5)); };
     const pick = () => {
       if (!ptr.inside) return null;
       ndc.set(ptr.x, ptr.y); ray.setFromCamera(ndc, camera);
@@ -4379,6 +4388,7 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     let raf = 0, last = 0, seen = true;
     function loop(now) {
       raf = requestAnimationFrame(loop);
+      if (PHONE && S.idle >= 1 && now - last < 30) return;   // phones: the float after the timeline runs at 30 fps
       const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
       if (!resize()) return;
       apply((now - t0) / 1000, dt);
@@ -4388,13 +4398,20 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(hero);
     document.addEventListener("visibilitychange", run);
     document.addEventListener("ga:theme", mood);
-    resize(); play(); apply(0, .016); renderer.render(scene, camera); run();
+    // the timeline starts once the scene is well in view (at once beside the text; on phones, when scrolled to)
+    resize(); play();
+    if (tl) {
+      tl.progress(.0001).pause();
+      const io = new IntersectionObserver(([e]) => { if (e.intersectionRatio >= .4) { io.disconnect(); t0 = performance.now(); tl.play(0); } }, { threshold: [0, .4] });
+      io.observe(stage);
+    }
+    apply(0, .016); renderer.render(scene, camera); run();
     hero.classList.add("gl");
     window.gaVisa = { renderer, scene, camera, file, P, docs, cap, pass, tassel, stamp, S, get tl() { return tl; }, FINAL,
       // for frame-by-frame captures: stop the loop, then step a fixed time at a time
       stop() { seen = false; run(); }, step(t, dt) { resize(); apply(t, dt); renderer.render(scene, camera); } };
   }
-  boot().catch(e => { console.warn("visa file:", e); hero.classList.add("still"); });
+  boot().catch(e => { console.warn("visa file:", e); still(); });
 })();
 </script>
 <!-- ═══════════ WhatsApp: one tap opens a chat with a short ready-made message (fixed, bottom right) ═══════════

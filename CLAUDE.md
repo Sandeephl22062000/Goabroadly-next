@@ -33,8 +33,9 @@
 - Light theme: `data-ga-theme="light"` on <html>, saved in localStorage key `ga-theme` (shared with the home page).
 - Home hero: "The Student Visa File" in `templates/landing.html` (the script after the main one, built in stages: the final
   pose and its 7 s GSAP timeline (5 s on phones, skipped with reduced motion) are done, and so are the mouse tilt, hover lifts and
-  scroll (the cap lifts off, the passport closes, the guide plane leaves from it via `window.gaPlaneFrom`); the
-  phone/still-image versions are next). It reuses the
+  scroll (the cap lifts off, the passport closes, the guide plane leaves from it via `window.gaPlaneFrom`). Phones get two documents and a 5 s
+  timeline; where the scene sits below the text it starts when 40% visible. Reduced motion and no WebGL show
+  `public/hero/visa-file-{dark,light}[-m].webp`, renders of the final pose: re-render them after changing the scene). It reuses the
   passport's parts through `passportKit()` (leather, gold foil, paper, studio light, booklet, wooden stamp; exposed to that
   script as `window.gaKit`): an open passport at a fictional student visa page, four documents behind it, an ink mark, a
   graduation cap and a boarding pass (AMD to LHR). The journey passport (page turning, stamping, country links) is the
