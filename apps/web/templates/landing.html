@@ -249,25 +249,6 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
   .face{grid-template-columns:1fr 80px} .main{padding:12px} .route{font-size:24px;gap:8px} .stub{font-size:10px} .stub b{font-size:20px}
   .steps{font-size:9.5px} .stamp{right:68px} .meta{font-size:11px}
 }
-</style><style>
-/* ═══ the journey passport (now in the destinations section, #flip) ═══ */
-.pp-stage{position:relative;z-index:3;min-height:0;min-width:0;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
-.pp-stage.drag{cursor:grabbing}
-.pp-stage:focus-visible{outline-offset:-4px;border-radius:24px}
-.pp-stage #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pp-hint{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:2px;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;
-.pp-stage.ready .pp-hint{opacity:1;transition-delay:2.4s}
-.pp-hint svg{width:28px;height:16px;animation:swipe 1.8s var(--ease) infinite}
-@keyframes swipe{0%,100%{translate:-5px 0}50%{translate:5px 0}}
-.pp-stage .pp-hint.off{opacity:0;visibility:hidden;transition-delay:0s}
-@keyframes nudge{50%{translate:0 4px}}
-.pp-flat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px}
-.pp-flat canvas{width:auto;height:auto;max-width:50%;max-height:100%;min-width:0;box-shadow:0 26px 50px -20px rgba(0,0,0,.75)}
-.pp-flat canvas:first-child{border-radius:14px 2px 2px 14px}
-.pp-flat canvas:last-child{border-radius:2px 14px 14px 2px}
-.pp-flat canvas.thump{animation:thump .35s var(--ease)}
-@keyframes thump{40%{scale:.975}}
-@media(prefers-reduced-motion:reduce){.pp-hint svg,.pp-flat canvas.thump{animation:none}.pp-stage.ready .pp-hint{transition-delay:0s}}
 </style>
 <div class="track" id="track">
 <style>
@@ -498,58 +479,70 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
   </div>
 </section>
 
-<!-- ═══════════ DESTINATIONS · the journey passport (3D booklet: turn the pages, stamp the countries you like) ═══════════ -->
+<!-- ═══════════ DESTINATION FLIP (pinned, one colour per country, 3D travel file) ═══════════ -->
 <style>
-.pass{background:radial-gradient(46% 50% at 70% 50%,rgba(255,190,120,.14),transparent 72%),radial-gradient(60% 60% at 72% 60%,rgba(80,130,255,.16),transparent 75%),linear-gradient(180deg,var(--bg-deep),#0B132F 50%,var(--bg-deep))}
-.pass-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
-.pass-copy h2{margin-bottom:14px}
-.pass-lede{max-width:460px;color:var(--muted);font-size:16.5px}
-.pass-now{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
-.pass-now .flip-count{flex-basis:100%;margin-bottom:4px;color:var(--glow);font:600 14px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.pass .tour-city{font:600 clamp(28px,3.2vw,44px)/1.1 var(--head);letter-spacing:-.045em}
-.pass .tour-mon{color:var(--muted);font-size:15px}
-.pass #tourVisa{margin-top:10px;font-size:15px}
-.pass-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
-.pass-ctas .btn{height:50px;padding:0 22px;font-size:14.5px}
-.pass-all{margin-top:8px}
-.segs{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
-.segs button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;font-weight:500;color:var(--muted);transition:border-color .3s,color .3s,background .3s}
-.segs button:hover{color:var(--text);border-color:var(--glow)}
-.segs button[aria-pressed="true"]{color:var(--text);border-color:var(--glow);background:rgba(110,231,249,.1)}
-.segs button.stamped::after{content:" ✓";color:var(--accent)}
-.pass .pp-stage{grid-area:auto;height:clamp(420px,46vw,620px)}
-:root[data-ga-theme="light"] .pass{background:radial-gradient(46% 50% at 70% 50%,rgba(255,255,255,.9),transparent 72%),radial-gradient(40% 40% at 90% 20%,rgba(255,190,130,.3),transparent 75%),linear-gradient(180deg,#E9EFFB,#D9E4FA)}
-:root[data-ga-theme="light"] .segs button{background:var(--card);border-color:var(--edge)}
-:root[data-ga-theme="light"] .segs button[aria-pressed="true"]{border-color:#05596C;background:#E3F4F7}
-:root[data-ga-theme="light"] .segs button.stamped::after{color:#B44A08}
-@media(max-width:1023px){.pass-grid{grid-template-columns:1fr}.pass .pp-stage{height:min(84vw,560px);order:2}.pass-copy{order:1}}
-@media(max-width:767px){.pass .pp-stage{width:calc(100% + 32px);margin:0 -16px;height:92vw}.pass-ctas .btn{flex:1 1 100%}}
+.flip{position:relative;height:500vh;height:500svh;--bg:#BFD4FF;--ink:#0B1736;--cover:#2F5BE0}
+.flip-view{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--bg);color:var(--ink);transition:background .6s var(--ease);display:grid;grid-template-rows:auto 1fr auto;padding:92px var(--pad) 32px;gap:16px}
+.flip-top,.flip-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.flip h2{font:600 18px/1.4 var(--head);letter-spacing:-.02em}
+.flip-count{flex:none;white-space:nowrap;font:600 24px/1 var(--head);font-variant-numeric:tabular-nums}
+.flip-stage{--w:min(300px,24vw,36svh);position:relative;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--w) + 24px) minmax(0,1fr);align-items:center;perspective:1400px}
+.word{font:600 var(--fs,10vw)/1 var(--head);letter-spacing:-.06em;white-space:nowrap;text-transform:uppercase;transform:scale(var(--wk,1));transition:transform .55s var(--ease)}
+.word.l{justify-self:stretch;text-align:right;transform-origin:100% 50%}.word.r{justify-self:stretch;text-align:left;transform-origin:0 50%}
+.book{grid-column:2;grid-row:1;justify-self:center;position:relative;width:var(--w);height:calc(var(--w)*1.4);transform-style:preserve-3d;--d:36px}
+.book>div{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cover{inset:0;border-radius:8px 20px 20px 8px;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 42%,rgba(0,0,0,.28)),var(--cover);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:9% 8%;font-size:calc(var(--w)*.048);line-height:1.5;transition:background-color .1s}
+.cover.front{transform:translateZ(calc(var(--d)/2))}
+.cover.back{transform:rotateY(180deg) translateZ(calc(var(--d)/2));border-radius:20px 8px 8px 20px}
+.cover b{font:600 calc(var(--w)*.09)/1.2 var(--head);letter-spacing:-.03em}
+.cover .code{font-size:calc(var(--w)*.17)}
+.cover svg{width:62%;fill:none;stroke:#FFE1B8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.edge{top:6px;bottom:6px;width:var(--d);left:calc(50% - var(--d)/2)}
+.edge.pages{transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 5px));background:repeating-linear-gradient(90deg,#fff 0 2px,#C9CFE0 2px 3px)}
+.edge.spine{transform:rotateY(-90deg) translateZ(calc(var(--w)/2));top:0;bottom:0;background:var(--cover);filter:brightness(.7)}
+.shadow{position:absolute;left:50%;bottom:0;width:var(--w);height:24px;translate:-50% 0;border-radius:50%;background:rgba(11,23,54,.28);filter:blur(16px)}
+.flip-text{max-width:340px;font-size:16px;line-height:1.55}
+.flip-side{display:flex;flex-direction:column;align-items:flex-end;gap:16px}
+.segs{display:flex;gap:8px}
+.segs button{width:44px;height:24px;border:0;background:transparent;position:relative}
+.segs button::before,.segs button::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:4px}
+.segs button::before{width:100%;background:rgba(11,23,54,.18)}
+.segs button::after{width:calc(var(--f,0)*100%);background:var(--ink)}
+.flip .btn{background:var(--ink);color:#fff;height:48px}
+.flip-ctas{display:flex;flex-direction:column;align-items:flex-end;gap:16px}
+.fl-short{display:none}
+.flip :focus-visible{outline-color:var(--ink)}
+@media(max-width:767px){
+  .flip-view{padding:76px 16px 18px;gap:10px}
+  .flip-stage{--w:min(210px,52vw,25svh);grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;align-content:center;row-gap:24px}
+  .word{grid-column:1;grid-row:1;justify-self:stretch!important;text-align:center!important;transform-origin:50% 50%!important}
+  .word.r{display:none}
+  .book{grid-column:1;grid-row:2}
+  .flip-bottom{flex-direction:column;align-items:stretch;gap:12px}.flip-side{align-items:center;gap:8px}.flip-text{max-width:none;text-align:center;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.flip{height:auto}.flip-view{position:relative}}
 </style>
-<section class="sec pass" id="flip" aria-labelledby="h-flip">
-  <div class="wrap pass-grid">
-    <div class="pass-copy" id="passCopy">
-      <span class="kicker">Top study destinations</span>
-      <h2 id="h-flip">Where will your degree take you?</h2>
-      <p class="pass-lede">Turn the pages of your journey passport: one page for each country, with its visa options. Stamp the ones you like, and they come with you to your free consultation.</p>
-      <div class="pass-now" id="tourL">
-        <p class="flip-count" id="flipCount">01 / 10</p>
-        <p class="tour-city" id="tourCity">London</p>
-        <p class="tour-mon" id="tourMon">Big Ben</p>
+<section class="flip" id="flip" aria-labelledby="h-flip">
+  <div class="flip-view">
+    <div class="flip-top"><div><span class="kicker">Top study destinations</span><h2 id="h-flip">Where will your degree take you?</h2></div><p class="flip-count" id="flipCount">01 / 05</p></div>
+    <div class="flip-stage" id="flipStage">
+      <span class="word l" aria-hidden="true">U</span>
+      <div class="book" id="book" aria-hidden="true">
+        <div class="cover front"><b>GoAbroadly</b><svg viewBox="0 0 100 100" id="mark"></svg><div><b class="code">LHR</b><br><span id="coverCity">Ahmedabad to London</span></div></div>
+        <div class="cover back"><b>Zero consultancy fees</b><svg viewBox="0 0 100 100"><path d="M10 52 90 14 66 86 48 62Z M48 62 90 14 M48 62 46 84 57 73"/></svg><span>Every student we place gets a FREE flight ticket</span></div>
+        <div class="edge pages"></div><div class="edge spine"></div>
       </div>
-      <div id="tourR">
-        <p id="tourVisa">UK visas: Study, Work, Visit, Settle</p>
-        <div class="pass-ctas"><a class="btn btn-p" id="flipGo" href="/countries/uk">Explore UK</a>
-          <button type="button" class="btn btn-s" id="tourBook">Book Free Consultation</button></div>
-        <a class="more pass-all" href="#jfinal">See all 10 countries <span aria-hidden="true">→</span></a>
+      <span class="word r" aria-hidden="true">K</span>
+      <div class="shadow" aria-hidden="true"></div>
+    </div>
+    <div class="flip-bottom">
+      <p class="flip-text" id="flipText" aria-live="polite"></p>
+      <div class="flip-side">
+        <div class="segs" id="segs" role="group" aria-label="Featured destinations"></div>
+        <div class="flip-ctas"><a class="btn" id="flipGo" href="/countries/uk">Explore UK</a>
+        <a class="btn" href="#jfinal"><span class="fl-long">See all 10 countries</span><span class="fl-short">All countries</span></a></div>
       </div>
-      <div class="segs" id="segs" role="group" aria-label="Turn to a country"></div>
     </div>
-    <div class="pp-stage" id="stage" tabindex="0" role="group" aria-label="Your journey passport. Left and right arrow keys turn the pages, Enter stamps the page.">
-      <canvas id="gl" aria-hidden="true"></canvas>
-      <p class="pp-hint" id="ppHint"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M2 8h26M7 3 2 8l5 5M23 3l5 5-5 5" fill="none" stroke="#6EE7F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="drag">Drag a page to turn it</span></p>
-      <p class="sr" id="ppSay" aria-live="polite"></p>
-    </div>
-
   </div>
 </section>
 <!-- ═══════════ ELIGIBILITY · 3D layered visa file ═══════════ -->
@@ -1365,7 +1358,7 @@ if (FINE && !REDUCED) {
     if (custom) {
       document.documentElement.classList.add("has-cur");
       dot.style.transform = `translate(${x}px,${y}px)`;
-      ring.classList.toggle("big", !!e.target.closest("a,button,select,input,label") || $("#stage").style.cursor === "pointer");
+      ring.classList.toggle("big", !!e.target.closest("a,button,select,input,label,#flipStage"));
     }
     const b = magnet.getBoundingClientRect(), ox = (magnet._x || 0), oy = (magnet._y || 0);
     const dx = x - (b.left - ox + b.width / 2), dy = y - (b.top - oy + b.height / 2);
@@ -1376,20 +1369,14 @@ if (FINE && !REDUCED) {
   if (custom) (function lag() { rx += (x - rx) * .16; ry += (y - ry) * .16; ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(lag); })();
 }
 
-/* ═══════════════════════════ PASSPORT ARTWORK (all drawn here, shared by 3D and the flat fallback) ═══════════════════════════
-   A GoAbroadly travel booklet. It is deliberately its own object: no national emblem, no document
-   numbers, and the stamps say "dream destination" — never "approved" or "entry".                    */
-const N = DEST.length, TAU = Math.PI * 2;
-const mod = k => ((k % N) + N) % N;
-const LANDMARK = ["Big Ben", "CN Tower", "Sydney Opera House", "Statue of Liberty", "Brandenburg Gate",
-  "The Spire and Ha'penny Bridge", "Sky Tower", "Eiffel Tower", "Dutch windmill", "Marina Bay Sands"];
-const INK = ["#23469E", "#B12F2B", "#0F6E78", "#2E6B4B", "#8A4B12", "#1F6F43", "#27578F", "#6B2D82", "#B4531A", "#9E2560"];
+/* ═══════════════════════════ PASSPORT KIT: artwork helpers and 3D parts for the hero's student visa file ════════════════
+   (the journey passport that turns its pages is the /visa-types hero now: components/three/journeyPassportScene.js)   */
+const TAU = Math.PI * 2;
 const HEAD_FONT = '"Sora","Inter",system-ui,sans-serif', BODY_FONT = '"Inter",system-ui,sans-serif';
 
 const makeCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const seeded = seed => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 
-/* ── ten landmarks as line drawings in a 400 × 300 box ── */
 function strokePath(g, d) { g.stroke(new Path2D(d)); }
 function waves(g, y, x0 = 20, x1 = 380) {
   for (let k = 0; k < 3; k++) {
@@ -1397,95 +1384,6 @@ function waves(g, y, x0 = 20, x1 = 380) {
     for (let x = x0 + k * 18; x < x1 - k * 18; x += 28) d += ` q7 -4 14 0 t14 0`;
     strokePath(g, d);
   }
-}
-const DRAW = [
-  g => {                                                   // London
-    strokePath(g, "M126 270V100H174V270 M137 100V270 M150 100V270 M163 100V270 M120 100H180V62H120Z M122 62L150 8L178 62 M150 8V0 M120 270H180");
-    g.beginPath(); g.arc(150, 81, 15, 0, TAU); g.stroke(); strokePath(g, "M150 81V70 M150 81L159 85");
-    for (let y = 124; y < 262; y += 26) strokePath(g, `M126 ${y}H174`);
-    strokePath(g, "M184 270V204H330V270 M184 204L190 190L196 204 M214 204L220 186L226 204 M244 204L250 190L256 204 M274 204L280 186L286 204 M304 204L310 190L316 204 M330 270V150H368V270 M330 150L336 130L342 150 M356 150L362 130L368 150 M349 150V112");
-    for (let x = 194; x < 326; x += 18) strokePath(g, `M${x} 262V232Q${x + 5} 222 ${x + 10} 232V262`);
-    strokePath(g, "M20 270H380"); waves(g, 279);
-  },
-  g => {                                                   // Toronto
-    strokePath(g, "M188 270L196 124 M212 270L204 124 M200 270V130 M196 108L198 70 M204 108L202 70 M198 54V4 M202 54V30");
-    strokePath(g, "M172 112Q200 96 228 112Q224 126 200 128Q176 126 172 112Z M172 112H228 M188 70H212L208 56H192Z");
-    strokePath(g, "M60 270Q62 224 108 224Q154 224 156 270 M72 250H144 M108 224V270");
-    strokePath(g, "M224 270V196H248V270 M254 270V160H280V270 M286 270V208H312V270 M318 270V182H340V270 M28 270V212H50V270 M346 270V226H372V270");
-    for (let y = 172; y < 264; y += 12) strokePath(g, `M258 ${y}H276 ${y > 200 ? `M228 ${y}H244` : ""}`);
-    strokePath(g, "M20 270H380"); waves(g, 279);
-  },
-  g => {                                                   // Sydney
-    strokePath(g, "M62 232C70 160 108 108 168 78C150 130 156 190 178 232Z M128 232C140 176 172 138 224 116C208 156 212 200 232 232Z M190 232C200 196 224 172 266 160C254 184 256 212 272 232Z M62 232C50 204 40 188 24 180C34 200 36 218 40 232Z");
-    strokePath(g, "M168 78C140 130 128 180 128 232 M224 116C200 160 190 196 190 232 M266 160C248 186 244 210 246 232");
-    strokePath(g, "M26 232H290V252H26Z M44 252V262 M90 252V262 M140 252V262 M196 252V262 M250 252V262");
-    strokePath(g, "M270 214Q330 108 394 214 M270 228Q330 138 394 228 M262 214H398");
-    for (let x = 288; x < 384; x += 16) strokePath(g, `M${x} 214V${214 - 52 * (1 - ((x - 332) / 62) ** 2) + 8}`);
-    waves(g, 272);
-  },
-  g => {                                                   // New York
-    strokePath(g, "M118 270H282L262 244H138Z M152 244V206H248V244 M162 206V160H238V206 M170 160V150H230V160");
-    for (let x = 176; x < 232; x += 16) strokePath(g, `M${x} 168V200`);
-    strokePath(g, "M180 150C184 122 186 108 188 96C192 90 208 90 212 96C216 112 218 128 222 150Z M192 100C188 120 192 134 186 150 M204 100C206 122 200 136 208 150");
-    g.beginPath(); g.arc(200, 80, 11, 0, TAU); g.stroke();
-    for (let k = -3; k <= 3; k++) { const a = k * .42; strokePath(g, `M${200 + Math.sin(a) * 13} ${80 - Math.cos(a) * 13}L${200 + Math.sin(a) * 26} ${80 - Math.cos(a) * 26}`); }
-    strokePath(g, "M212 98L232 70L234 42 M218 104L240 74L241 42 M229 42H246L243 32H232Z M237 32C228 22 236 14 238 6C246 16 248 22 237 32 M184 104L166 112L172 140L188 132Z");
-    strokePath(g, "M20 270H118 M282 270H380 M40 270V232H56V270 M62 270V214H80V270 M330 270V222H348V270 M354 270V244H370V270"); waves(g, 279);
-  },
-  g => {                                                   // Berlin
-    strokePath(g, "M58 270H342 M66 262H334 M72 148H328V128H72Z M64 128H336 M140 128V100H260V128 M134 100H266");
-    for (let x = 84; x <= 316; x += 46.4) strokePath(g, `M${x - 8} 262L${x - 6} 154M${x + 8} 262L${x + 6} 154M${x} 258V158M${x - 12} 154H${x + 12}`);
-    for (let x = 80; x < 326; x += 12) strokePath(g, `M${x} 133V143`);
-    for (let k = 0; k < 4; k++) { const x = 156 + k * 27; strokePath(g, `M${x} 100V86C${x} 78 ${x + 4} 76 ${x + 5} 68L${x + 12} 72L${x + 8} 78C${x + 16} 80 ${x + 18} 86 ${x + 16} 100`); }
-    strokePath(g, "M200 78V44 M194 58L206 52 M212 74V28"); g.beginPath(); g.arc(212, 22, 7, 0, TAU); g.stroke();
-    strokePath(g, "M20 270V232L42 214L64 232V262 M336 262V232L358 214L380 232V270");
-  },
-  g => {                                                   // Dublin
-    strokePath(g, "M194 238L200 2L206 238");
-    strokePath(g, "M36 252Q200 128 364 252 M36 232Q200 108 364 232 M36 252V262 M364 252V262 M20 262H56V232 M380 262H344V232");
-    for (let x = 56; x < 356; x += 20) { const t = (x - 36) / 328, y = 252 - 4 * t * (1 - t) * 62; strokePath(g, `M${x} ${y}V${y - 20}`); }
-    [110, 200, 290].forEach(x => { const t = (x - 36) / 328, y = 232 - 4 * t * (1 - t) * 62; strokePath(g, `M${x - 22} ${y + 6}C${x - 22} ${y - 40} ${x + 22} ${y - 40} ${x + 22} ${y + 6}`); g.beginPath(); g.arc(x, y - 31, 5, 0, TAU); g.stroke(); });
-    strokePath(g, "M30 224V160H116V196 M30 160L73 140L116 160 M44 168V210 M60 168V206 M76 168V198 M92 168V192"); waves(g, 272);
-  },
-  g => {                                                   // Auckland
-    strokePath(g, "M192 270L196 124 M208 270L204 124 M170 270L194 220 M230 270L206 220 M196 92V60 M204 92V60 M200 48V4");
-    strokePath(g, "M196 124L178 108H222L204 124 M178 108V100H222V108 M186 100V92H214V100 M190 60H210L206 48H194Z");
-    strokePath(g, "M14 262Q70 250 96 216Q108 206 122 214Q156 252 190 262 M230 262V220H252V262 M258 262V200H280V262 M286 262V230H306V262 M312 262V210H330V262");
-    [60, 300, 348].forEach(x => strokePath(g, `M${x} 282V244C${x + 18} 256 ${x + 20} 270 ${x + 22} 280Z M${x - 8} 284H${x + 28}`));
-    strokePath(g, "M14 262H380"); waves(g, 290, 60, 300);
-  },
-  g => {                                                   // Paris
-    strokePath(g, "M106 270C150 222 180 160 193 48 M294 270C250 222 220 160 207 48 M138 270C166 232 188 180 197 60 M262 270C234 232 212 180 203 60 M193 48H207 M196 48V36H204V48 M200 36V2");
-    strokePath(g, "M124 222H276V210H124Z M158 160H242V150H158Z M188 76H212V70H188Z M138 270C150 232 250 232 262 270");
-    strokePath(g, "M158 210L226 160 M242 210L174 160 M174 150L214 112 M226 150L186 112 M184 112H216 M186 112L208 78 M214 112L192 78");
-    for (let x = 136; x < 270; x += 14) strokePath(g, `M${x} 212V220`);
-    strokePath(g, "M20 270H380 M30 270V252Q44 234 58 252V270 M70 270V256Q82 240 94 256V270 M306 270V256Q318 240 330 256V270 M342 270V252Q356 234 370 252V270"); waves(g, 280);
-  },
-  g => {                                                   // Amsterdam
-    strokePath(g, "M154 260L174 128H226L246 260Z M174 128C176 104 224 104 226 128 M190 260V232Q200 222 210 232V260 M180 160H220 M172 200H228");
-    const hx = 200, hy = 118;
-    [-45, 45, 135, 225].forEach(deg => {
-      const a = deg * D2R, c = Math.cos(a), s = Math.sin(a), at = (r, o) => `${hx + c * r - s * o} ${hy + s * r + c * o}`;
-      let d = `M${hx} ${hy}L${at(112, 0)} M${at(26, 0)}L${at(26, 22)}L${at(112, 22)}L${at(112, 0)} M${at(26, 11)}L${at(112, 11)}`;
-      for (let r = 40; r < 112; r += 15) d += `M${at(r, 0)}L${at(r, 22)}`;
-      strokePath(g, d);
-    });
-    g.beginPath(); g.arc(hx, hy, 6, 0, TAU); g.stroke();
-    strokePath(g, "M20 260V214L34 198L48 214V260 M48 260V206L64 190L80 206V260 M80 260V222L94 208L108 222V260 M300 260L310 202H334L344 260 M310 202C312 190 332 190 334 202 M300 178L344 222 M344 178L300 222");
-    for (let x = 30; x < 376; x += 18) strokePath(g, `M${x} 288V276 M${x - 5} 270C${x - 4} 280 ${x + 4} 280 ${x + 5} 270L${x} 275Z`);
-    strokePath(g, "M14 260H386");
-  },
-  g => {                                                   // Singapore
-    [128, 206, 284].forEach(x => { strokePath(g, `M${x - 24} 262C${x - 12} 190 ${x - 14} 140 ${x - 14} 82H${x + 14}C${x + 14} 140 ${x + 12} 190 ${x + 24} 262Z M${x} 262V82`); for (let y = 100; y < 252; y += 16) strokePath(g, `M${x - 13} ${y}H${x + 13}`); });
-    strokePath(g, "M84 66H318C350 66 366 60 382 52C372 76 344 82 316 82H104C94 80 86 74 84 66Z M96 66C110 58 130 58 142 66 M160 66C176 56 196 56 210 66 M230 66C244 58 266 58 278 66");
-    [[40, 168], [72, 196]].forEach(([x, y]) => { let d = `M${x - 4} 262L${x - 2} ${y + 26}M${x + 4} 262L${x + 2} ${y + 26}`; for (let k = -4; k <= 4; k++) d += `M${x} ${y + 26}Q${x + k * 3} ${y + 6} ${x + k * 8} ${y - 6 + Math.abs(k) * 1.6}`; strokePath(g, d + `M${x - 34} ${y}Q${x} ${y - 20} ${x + 34} ${y}`); });
-    strokePath(g, "M20 262H380"); waves(g, 272);
-  }
-];
-function drawLandmark(g, i, x, y, scale, color, width) {
-  g.save(); g.translate(x, y); g.scale(scale, scale);
-  g.strokeStyle = color; g.lineWidth = width / scale; g.lineCap = "round"; g.lineJoin = "round";
-  DRAW[i](g); g.restore();
 }
 
 /* ── security-style printing: wavy lines and rosettes ── */
@@ -1527,55 +1425,7 @@ function text(g, str, x, y, size, color, { weight = 400, font = BODY_FONT, align
   if (max) { const w = g.measureText(str).width; if (w > max) g.font = `${style} ${weight} ${px * max / w}px ${font}`; }
   g.fillText(str, x, y);
 }
-const countryName = i => DEST[i][0];
-
-function drawLeftPage(c, i) {
-  const g = c.getContext("2d"), ink = INK[i], city = DEST[i][2];
-  paper(g, ink, 11 + i * 7);
-  text(g, "GoAbroadly journey passport", 62, 84, 23, "#6A6250");
-  text(g, `${i + 1} of ${N}`, PW_PX - 62, 84, 23, "#6A6250", { align: "right" });
-  text(g, city, 62, 190, 94, "#151C36", { weight: 600, font: HEAD_FONT, max: 576 });
-  text(g, countryName(i), 64, 244, 36, ink, { weight: 600, font: HEAD_FONT });
-  // engraved vignette
-  g.save(); g.beginPath(); g.ellipse(350, 484, 292, 214, 0, 0, TAU); g.clip();
-  g.strokeStyle = ink; g.lineWidth = 1;
-  for (let y = 280; y < 700; y += 7) { g.globalAlpha = .26 * Math.max(0, 1 - (y - 280) / 330); g.beginPath(); g.moveTo(40, y); g.lineTo(660, y); g.stroke(); }
-  g.restore();
-  rosette(g, 350, 466, 190, 37, 62, ink, .13);
-  drawLandmark(g, i, 62, 268, 1.44, ink, 3.8);
-  text(g, LANDMARK[i], 350, 724, 26, "#6A6250", { align: "center", style: "italic", max: 560 });
-  g.strokeStyle = "rgba(40,40,60,.25)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(62, 750); g.lineTo(638, 750); g.stroke();
-  text(g, "Visa options we help with", 62, 800, 28, "#151C36", { weight: 600, font: HEAD_FONT });
-  VISAS[i].forEach((v, k) => {
-    const x = 62 + (k % 2) * 300, y = 852 + Math.floor(k / 2) * 54;
-    g.fillStyle = ink; g.beginPath(); g.arc(x + 8, y - 10, 7, 0, TAU); g.fill();
-    text(g, v, x + 30, y, 32, "#222A45");
-  });
-  gutterShade(g, true);
-}
-function drawRightPage(c, i, stamped, name) {
-  const g = c.getContext("2d"), ink = INK[i];
-  paper(g, ink, 503 + i * 13);
-  text(g, "Stamps", 62, 84, 23, "#6A6250");
-  text(g, PASS[i][0], PW_PX - 62, 84, 23, "#6A6250", { align: "right" });
-  rosette(g, 350, 430, 270, 41, 96, ink, .15);
-  rosette(g, 350, 430, 170, 23, 40, ink, .12);
-  if (stamped) {
-    g.save(); g.globalCompositeOperation = "multiply"; g.translate(350, 430); g.rotate([-.13, .09, -.07, .12, -.1, .07, -.12, .1, -.08, .11][i]);
-    g.drawImage(stampMark(i), -230, -230); g.restore();
-  } else {
-    g.save(); g.strokeStyle = ink; g.globalAlpha = .55; g.lineWidth = 3; g.setLineDash([12, 12]); g.beginPath(); g.arc(350, 430, 196, 0, TAU); g.stroke(); g.restore();
-    text(g, "Your stamp goes here", 350, 440, 30, "#6A6250", { align: "center" });
-  }
-  text(g, "This journey belongs to", 62, 760, 25, "#6A6250");
-  text(g, name || "You", 62, 832, 62, "#1B2552", { weight: 500, font: HEAD_FONT, style: "italic", max: 576 });
-  g.strokeStyle = "rgba(40,40,60,.35)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(62, 856); g.lineTo(638, 856); g.stroke();
-  text(g, `Ahmedabad to ${DEST[i][2]}`, 62, 912, 28, "#222A45");
-  gutterShade(g, false);
-}
-
-/* ── the ink mark each stamp leaves ── */
-const markCache = new Map();
+/* ── lettering around a circle (the hero's ink mark) ── */
 function arcText(g, str, r, middle, size, bottom) {
   g.save(); g.font = `600 ${size}px ${HEAD_FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
   const widths = [...str].map(ch => g.measureText(ch).width + 3), total = widths.reduce((a, b) => a + b, 0) / r;
@@ -1587,175 +1437,10 @@ function arcText(g, str, r, middle, size, bottom) {
   });
   g.restore();
 }
-function stampMark(i) {
-  if (markCache.has(i)) return markCache.get(i);
-  const c = makeCanvas(460, 460), g = c.getContext("2d"), ink = INK[i], city = DEST[i][2].toUpperCase();
-  g.translate(230, 230); g.strokeStyle = g.fillStyle = ink; g.lineJoin = "round";
-  const ring = (r, w) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); };
-  const banner = (y, h, w) => {
-    g.save(); g.globalCompositeOperation = "destination-out"; g.fillRect(-w / 2, y, w, h); g.restore();
-    g.lineWidth = 5; g.strokeRect(-w / 2, y, w, h);
-    text(g, city, 0, y + h * .74, h * .72, ink, { weight: 600, font: HEAD_FONT, align: "center", max: w - 22 });
-  };
-  if (i % 3 === 0) {                                       // round
-    ring(214, 12); ring(196, 3); ring(144, 4);
-    arcText(g, "DREAM DESTINATION", 170, -Math.PI / 2, 30);
-    arcText(g, "GOABROADLY", 170, Math.PI / 2, 30, true);
-    [0, Math.PI].forEach(a => { g.beginPath(); g.arc(Math.cos(a) * 170, Math.sin(a) * 170, 7, 0, TAU); g.fill(); });
-    drawLandmark(g, i, -124, -126, .62, ink, 5.6);
-    banner(52, 62, 306);
-  } else if (i % 3 === 1) {                                // box
-    g.lineWidth = 12; g.beginPath(); g.roundRect(-212, -170, 424, 340, 34); g.stroke();
-    g.lineWidth = 3; g.beginPath(); g.roundRect(-194, -152, 388, 304, 24); g.stroke();
-    text(g, "NEXT STOP", 0, -104, 38, ink, { weight: 600, font: HEAD_FONT, align: "center" });
-    drawLandmark(g, i, -124, -102, .62, ink, 5.6);
-    banner(72, 60, 330);
-    text(g, "GOABROADLY", 0, -140 + 288, 17, ink, { weight: 600, font: HEAD_FONT, align: "center" });
-  } else {                                                 // oval
-    const oval = (rx, ry, w) => { g.lineWidth = w; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.stroke(); };
-    oval(218, 184, 12); oval(198, 164, 3);
-    text(g, "DREAM DESTINATION", 0, -108, 27, ink, { weight: 600, font: HEAD_FONT, align: "center" });
-    drawLandmark(g, i, -116, -108, .58, ink, 5.6);
-    banner(58, 58, 300);
-    text(g, "GOABROADLY", 0, 146, 22, ink, { weight: 600, font: HEAD_FONT, align: "center" });
-  }
-  // worn rubber: speckles, and one side pressed a little lighter
-  const rnd = seeded(97 + i);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-out";
-  for (let k = 0; k < 1700; k++) { g.globalAlpha = .35 + rnd() * .65; g.beginPath(); g.arc(rnd() * 460, rnd() * 460, rnd() * rnd() * 3.4, 0, TAU); g.fill(); }
-  const a = rnd() * TAU, fade = g.createLinearGradient(230 - Math.cos(a) * 230, 230 - Math.sin(a) * 230, 230 + Math.cos(a) * 230, 230 + Math.sin(a) * 230);
-  fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(.55, "rgba(0,0,0,.06)"); fade.addColorStop(1, "rgba(0,0,0,.38)");
-  g.globalAlpha = 1; g.fillStyle = fade; g.fillRect(0, 0, 460, 460);
-  markCache.set(i, c); return c;
-}
-/* ═══════════════════════════ THE PASSPORT: state + controls ═══════════════════════════ */
-const stage = $("#stage"), hero = $("#flip"), hint = $("#ppHint");   // the passport lives in the destinations section
-const P = { sel: 0, stamped: new Set(), mine: new Set(), auto: !REDUCED, interacted: false, close: 0, seen: true, over: false, scrollIdx: -1 };
-let view = null;                                       // set once the 3D booklet (or the flat pages) is ready
-const who = () => "";                                // the passport is made out to "You"
-
-
-function paint(say) {
-  const i = P.sel, [country, , city] = DEST[i], visas = VISAS[i].join(", ");
-  $("#tourCity").textContent = city; $("#tourMon").textContent = LANDMARK[i];
-  $("#tourVisa").textContent = `${country} visas: ${visas}`;
-  $("#flipCount").textContent = `${String(i + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
-  const goLink = $("#flipGo"); goLink.href = `/countries/${SLUG[i]}`; goLink.textContent = `Explore ${country}`;
-  segBtns.forEach((b, k) => { b.setAttribute("aria-pressed", k === i); b.classList.toggle("stamped", P.mine.has(k) && P.stamped.has(k)); });
-  if (say) $("#ppSay").textContent = `${city}, ${country}. Visa options: ${visas}.${P.stamped.has(i) ? " Stamped." : ""}`;
-}
-// one button per country: turns straight to its page
-const segBtns = DEST.map((d, k) => {
-  const b = $("#segs").appendChild(Object.assign(document.createElement("button"), { type: "button", textContent: d[0] }));
-  b.setAttribute("aria-pressed", k === 0);
-  b.addEventListener("click", () => { touched(); go(k, k > P.sel ? 1 : -1, true); });
-  return b;
-});
-function go(to, dir, say) {
-  to = mod(to); if (to === P.sel || !view) return;
-  const from = P.sel; P.sel = to; view.turn(from, to, dir || (to > from ? 1 : -1)); paint(say);
-}
-function stampIt(mine) {
-  if (!view) return;
-  const i = P.sel; if (mine) P.mine.add(i);
-  view.stamp(i, () => { P.stamped.add(i); paint(false); if (mine) $("#ppSay").textContent = `${DEST[i][2]} stamped.`; });
-}
-function touched() { P.auto = false; P.interacted = true; hint.classList.add("off"); view?.openNow(); }
-
-// the pages turn by themselves (not with reduced motion); they wait while the passport is pointed at or anything in
-// the hero has keyboard focus, and stop for good once someone turns or stamps a page themselves
-stage.addEventListener("keydown", e => {
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); touched(); const d = e.key === "ArrowRight" ? 1 : -1; go(P.sel + d, d, true); }
-  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); touched(); stampIt(true); }
-});
-
-/* drag a page over by hand; tap the right page to stamp it */
-let drag = null;
-stage.addEventListener("pointerdown", e => { if (!e.button) drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, k: 0, at: performance.now() }; });
-stage.addEventListener("pointermove", e => {
-  if (!drag) { if (FINE && view) stage.style.cursor = view.pick(e.clientX, e.clientY) ? "pointer" : ""; return; }
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.moved) {
-    if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) || !view?.isOpen()) return;
-    drag.moved = true; drag.dir = dx < 0 ? 1 : -1; drag.from = P.sel; drag.to = mod(P.sel + drag.dir);
-    touched(); stage.setPointerCapture?.(drag.id); stage.classList.add("drag"); view.grab(drag.from, drag.to, drag.dir);
-  }
-  drag.k = clamp01(-dx * drag.dir / (stage.clientWidth * .52)); view.pull(drag.k);
-});
-function drop(e, cancelled) {
-  const d = drag; drag = null; stage.classList.remove("drag"); if (!d || !view) return;
-  if (d.moved) {
-    const flicked = d.k > .08 && performance.now() - d.at < 280, commit = !cancelled && (d.k > .32 || flicked);
-    view.release(commit); if (commit) { P.sel = d.to; paint(true); }
-    return;
-  }
-  if (cancelled || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return;
-  const was = view.isOpen(), side = view.pick(e.clientX, e.clientY);
-  touched();
-  if (!was) return;
-  if (side === "right" || side === "stamp") stampIt(true);
-  else if (side === "left") go(P.sel - 1, -1, true);
-}
-stage.addEventListener("pointerup", e => drop(e, false));
-stage.addEventListener("pointercancel", e => drop(e, true));
-stage.addEventListener("pointerenter", () => P.over = true); stage.addEventListener("pointerleave", () => P.over = false);
-
-
-// left alone, it turns a page and stamps it
-setInterval(() => {
-  if (!P.auto || !view || P.over || drag || !P.seen || document.hidden || !view.isOpen() || view.busy()) return;
-  if (hero.contains(document.activeElement)) return;
-  if (P.stamped.has(P.sel)) go(P.sel + 1, 1);
-  stampIt(false);
-}, 5200);
-
-// carry the name and the chosen countries into the consultation form
-function carry(withCurrent) {
-  const form = $("#bookForm"); if (!form) return;
-  const put = (el, v) => { if (!el.value.trim() || el.value === el.dataset.auto) { el.value = el.dataset.auto = v; el.dispatchEvent(new Event("input", { bubbles: true })); } };
-  const picks = new Set(P.mine); if (withCurrent || (!picks.size && P.interacted && P.scrollIdx < 0)) picks.add(P.sel);
-  const countries = [...picks].map(i => DEST[i][0]);
-  if (who()) put(form.elements.fullName, who());
-  if (countries.length) {
-    put(form.elements.notes, `Preferred ${countries.length > 1 ? "countries" : "country"}: ${countries.join(", ")}`);
-    const dream = $("#cpass .cp-route span:last-child"); if (dream) dream.textContent = countries.at(-1);
-  }
-}
-$("#magnet").addEventListener("click", () => carry(false));
-$("#tourBook").addEventListener("click", () => { carry(true); goTo($("#consult")); });
-
-/* ═══════════════════════════ SCROLL: a flatter reading view as the booklet comes up the screen ════════════════
-   (no pinning: the page scrolls on; the pages turn by drag, arrow keys, the country buttons or on their own)      */
-function layoutTour() { relayout(); onTour(); }
-let tourRaf = 0;
-function onTour(now) {
-  tourRaf = 0;
-  if (!view || REDUCED) return;
-  const y = scrollPos(typeof now === "number" ? now : performance.now());
-  P.close = clamp01((innerHeight * .55 - (pageBox(stage).top - y)) / (innerHeight * .4));
-}
-// at most once a frame, inside the frame, never in the scroll event itself
-addEventListener("scroll", () => { if (!tourRaf) tourRaf = requestAnimationFrame(onTour); }, { passive: true });
-addEventListener("resize", layoutTour);
-
-/* the one clock */
-let raf = 0, last = 0;
-function tick(now) {
-  raf = requestAnimationFrame(tick);
-  const dt = Math.max(0, Math.min(.06, (now - last) / 1000 || .016)); last = now;
-  view?.draw(dt);
-}
-function run() {
-  const on = P.seen && !document.hidden;
-  if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-  else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
-}
 /* ═══════════════════════════ THE PASSPORT IN 3D ═══════════════════════════
-   A booklet lying on a desk: leather covers with gold foil, a block of paper, pages that bend as
-   they turn, a wooden rubber stamp and its ink pad. World units: one page is 1 × 1.42.            */
+   Leather covers with gold foil, a block of paper and a wooden rubber stamp. World units: one page is 1 × 1.42. */
 const PG_W = 1, PG_H = 1.42, COVER_T = .022, STACK_T = .05, HALF = COVER_T + STACK_T, CORNER = .06;
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
-const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const mix = (a, b, t) => a + (b - a) * t;
 const dip = s => .03 * Math.exp(-s / .075);               // pages curve down into the spine
 
@@ -1833,7 +1518,7 @@ function coverArt(logo) {
   return { color, orm, normal: normalFrom(height, W, H, 1.5) };
 }
 
-/* the passport's parts, shared by the hero ("the student visa file") and the destinations booklet: studio light,
+/* the passport's parts, for the hero ("the student visa file"): studio light,
    leather, gold foil, paper, the booklet itself (pages face up, spine along z at x = 0, the front half opens about it)
    and the wooden stamp. Anything that needs a page size is in world units: one page is PG_W × PG_H.                 */
 async function passportKit(THREE, renderer, { phone = innerWidth < 768 } = {}) {
@@ -1990,280 +1675,95 @@ async function passportKit(THREE, renderer, { phone = innerWidth < 768 } = {}) {
     outline, mesh, slab, COLS, halfDepth, sheetGeo, lay, buildBook, buildStamp };
 }
 
-async function buildPassport(THREE) {
-  const canvas = $("#gl"), phone = innerWidth < 768;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.6 : 1.8));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const aniso = renderer.capabilities.getMaxAnisotropy();
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(27, 1.2, .1, 60);
-  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-
-  const K = await passportKit(THREE, renderer, { phone });
-  const { tex, mesh, sheetGeo, lay, pageMat, fibre, edgeMat } = K;
-  scene.environment = K.environment;
-  const { key, fill } = K; scene.add(key, fill);
-  /* ── page textures, made as each page is first seen ── */
-  const lefts = [], rights = [];
-  const leftTex = i => lefts[i] || (lefts[i] = (() => { const c = makeCanvas(PW_PX, PH_PX); drawLeftPage(c, i); return tex(c); })());
-  const rightTex = i => rights[i] || (rights[i] = (() => { const c = makeCanvas(PW_PX, PH_PX); drawRightPage(c, i, P.stamped.has(i), who()); return tex(c); })());
-  const refresh = i => { const t = rights[i]; if (t) { drawRightPage(t.image, i, P.stamped.has(i), who()); t.needsUpdate = true; } };
-  const desk = new THREE.Group(); scene.add(desk);
-  const { book, flap, rightPage, leftPage, spine, stitches, rightEdge } = K.buildBook(); desk.add(book);
-  const { stamp, under, faceMat } = K.buildStamp(); desk.add(stamp);
-  const leafFront = mesh(sheetGeo(false, false), pageMat(), book), leafBack = mesh(sheetGeo(true, false), pageMat(THREE.BackSide), book);
-  leafBack.geometry.setAttribute("position", leafFront.geometry.attributes.position);
-  leafBack.geometry.setIndex(leafFront.geometry.index);
-  leafFront.visible = leafBack.visible = false;
-  function bendLeaf(theta, dir) {
-    let x = 0, y = 0, prev = 0;
-    const curl = .95 * Math.sin(theta);
-    lay(leafFront.geometry, s => {
-      const ds = s - prev, mid = (s + prev) / 2; prev = s;
-      const a = Math.max(0, Math.min(Math.PI, theta - dir * curl * Math.pow(mid / PG_W, 1.5)));
-      x += Math.cos(a) * ds; y += Math.sin(a) * ds;
-      return [x, HALF + y - dip(s) * (1 - Math.sin(theta)) + .0022];
-    });
-    leafBack.geometry.computeVertexNormals(); leafBack.geometry.computeBoundingSphere();
-  }
-
-  /* ── desk: only shadows, so the page background shows through ── */
-  const shadowMat = new THREE.ShadowMaterial({ opacity: .34 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), shadowMat); floor.rotation.x = -Math.PI / 2; floor.position.y = -.002; floor.receiveShadow = true; desk.add(floor);
-  const blob = makeCanvas(128, 128), bg = blob.getContext("2d"), grad = bg.createRadialGradient(64, 64, 6, 64, 64, 64);
-  grad.addColorStop(0, "rgba(0,0,0,.55)"); grad.addColorStop(.6, "rgba(0,0,0,.28)"); grad.addColorStop(1, "rgba(0,0,0,0)"); bg.fillStyle = grad; bg.fillRect(0, 0, 128, 128);
-  const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.42, 1.9), new THREE.MeshBasicMaterial({ map: tex(blob), transparent: true, depthWrite: false }));
-  contact.rotation.x = -Math.PI / 2; contact.position.set(0, -.001, .06); desk.add(contact);
-
-  /* ── ink pad ── */
-  const pad = new THREE.Group(); pad.position.set(.2, 0, -.99); desk.add(pad);
-  const roundRect = (w, h, r) => { const s = new THREE.Shape(); s.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2); s.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI); s.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5); s.absarc(w / 2 - r, -h / 2 + r, r, Math.PI * 1.5, TAU); return s; };
-  const tin = new THREE.ExtrudeGeometry(roundRect(.6, .42, .07), { depth: .05, bevelEnabled: true, bevelSize: .016, bevelThickness: .016, bevelSegments: 4, curveSegments: 10 }); tin.rotateX(-Math.PI / 2);
-  mesh(tin, new THREE.MeshStandardMaterial({ color: 0x9AA3B5, metalness: .92, roughness: .3 }), pad).position.y = .016;
-  const feltN = tex(normalFrom(fibre, 128, 128, 1.6), { srgb: false, repeat: [8, 8] });
-  const felt = new THREE.MeshStandardMaterial({ color: INK[0], roughness: .96, normalMap: feltN });
-  const feltGeo = new THREE.ExtrudeGeometry(roundRect(.5, .32, .05), { depth: .012, bevelEnabled: false, curveSegments: 10 }); feltGeo.rotateX(-Math.PI / 2);
-  mesh(feltGeo, felt, pad).position.y = .08;
-
-  const REST = V3(.82, 0, -.99), OVER_PAD = V3(.2, .092, -.99), TARGET = V3(PG_W * .5, HALF + .001, -PG_H / 2 + 430 / PH_PX * PG_H);
-  stamp.position.copy(REST);
-  const faces = [];
-  const faceTex = i => faces[i] || (faces[i] = (() => { const c = makeCanvas(460, 460), g = c.getContext("2d"); g.translate(460, 0); g.scale(-1, 1); g.drawImage(stampMark(i), 0, 0); return tex(c); })());
-
-  /* ── dust thrown up by the thump ── */
-  const puffC = makeCanvas(64, 64), pc = puffC.getContext("2d"), pg = pc.createRadialGradient(32, 32, 0, 32, 32, 32);
-  pg.addColorStop(0, "rgba(255,248,232,1)"); pg.addColorStop(1, "rgba(255,248,232,0)"); pc.fillStyle = pg; pc.fillRect(0, 0, 64, 64);
-  const motes = [], moteMat = new THREE.SpriteMaterial({ map: tex(puffC), color: 0xFFF3DC, transparent: true, opacity: 0, depthWrite: false });
-  for (let k = 0; k < 14; k++) { const s = new THREE.Sprite(moteMat); s.visible = false; desk.add(s); motes.push(s); }
-
-  /* ── state ── */
-  let shown = 0, flip = null, seq = null, wanted = null, open = REDUCED ? 1 : 0, opening = REDUCED, born = performance.now(), shake = 0, puff = 1, press = 0;
-  // drawn only when something changed: a resting booklet costs nothing per frame
-  let dirty = true, wasMoving = true, lastMx = NaN, lastMy = NaN, sized = false;
-  new ResizeObserver(() => { sized = false; dirty = true; }).observe(canvas);
-  function rest(i) {                                       // lay spread i flat
-    shown = i; rightPage.material.map = rightTex(i); leftPage.material.map = leftTex(i); rightPage.material.needsUpdate = leftPage.material.needsUpdate = true;
-    felt.color.set(INK[i]); faceMat.map = faceTex(i); faceMat.needsUpdate = true;
-  }
-  rest(0);
-  function beginFlip(from, to, dir) {
-    endFlip();
-    const a = dir > 0 ? rightTex(from) : rightTex(to), b = dir > 0 ? leftTex(to) : leftTex(from);
-    leafFront.material.map = a; leafBack.material.map = b; leafFront.material.needsUpdate = leafBack.material.needsUpdate = true;
-    if (dir > 0) rightPage.material.map = rightTex(to); else leftPage.material.map = leftTex(to);
-    leafFront.visible = leafBack.visible = true;
-    flip = { from, to, dir, k: 0, goal: 1, speed: 1 / .95, held: false };
-    bendLeaf(dir > 0 ? 0 : Math.PI, dir);
-  }
-  function endFlip() {                                     // finish whatever is in the air, at once
-    if (!flip) return;
-    const end = flip.goal === 1 ? flip.to : flip.from; flip = null; leafFront.visible = leafBack.visible = false; rest(end);
-  }
-  function landStamp() { if (seq && !seq.hit) { seq.hit = true; seq.done(); refresh(seq.i); } }
-  function dropStamp() { if (seq) { landStamp(); seq = null; stamp.position.copy(REST); stamp.rotation.set(0, 0, 0); } wanted = null; }
-
-  /* the stamping move: lift, ink on the pad, carry, slam, lift, return */
-  const PATH = [
-    [0, REST, 0], [.18, V3(.6, .42, -.99), -.12], [.34, V3(.2, .34, -.99), 0], [.43, OVER_PAD, 0], [.52, V3(.22, .36, -.97), 0],
-    [.76, V3(TARGET.x, HALF + .56, TARGET.z), .16], [.86, TARGET, 0], [.98, TARGET, 0], [1.16, V3(TARGET.x + .08, HALF + .4, TARGET.z - .1), -.14], [1.5, REST, 0]
+/* ═══════════════════════════ DESTINATION FLIP ═══════════════════════════ */
+(() => {
+  // [left half, right half, background, cover colour, landmark drawing] in the order of DEST
+  const F = [
+    ["U","K","#BFD4FF","#2F5BE0","M38 92V34h24v58 M34 34h32 M40 34 50 8l10 26 M45 46a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M44 62v22 M56 62v22 M24 92h52"],          // clock tower
+    ["Can","ada","#FFC9C4","#B93445","M50 8 58 26 69 20 65 44 80 36 76 50 90 54 68 68 72 78 53 74 54 94H46L47 74 28 78 32 68 10 54 24 50 20 36 35 44 31 20 42 26Z"], // maple leaf
+    ["Aus","tralia","#BDEFE4","#0F7C86","M8 78h84 M16 78C18 54 30 40 44 34 42 50 46 66 52 78 M40 78C42 46 56 28 74 20 68 40 70 62 78 78 M70 78c1-14 7-24 18-30-2 12 0 22 4 30 M14 88h72"], // sail roofs
+    ["U","SA","#D9CCFF","#4F33B0","M34 92h32 M40 92 43 66h14l3 26 M44 66 46 42h8l2 24 M45 34a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M54 44 66 26V18 M62 18h8 M66 14c-5-5 0-8 0-12 5 5 5 8 0 12 M43 27 38 20 M50 26v-9 M57 27l5-7"], // torch statue
+    ["Ger","many","#FFE2A8","#8A520A","M10 90h80 M16 90V44 M30 90V44 M44 90V44 M56 90V44 M70 90V44 M84 90V44 M10 44h80V32H10Z M30 32l6-8h28l6 8 M42 24l3-12 5 8 5-8 3 12"] // gate
   ];
-  function moveStamp(t) {
-    let k = 0; while (k < PATH.length - 2 && t > PATH[k + 1][0]) k++;
-    const [t0, p0, a0] = PATH[k], [t1, p1, a1] = PATH[k + 1];
-    let u = clamp01((t - t0) / (t1 - t0));
-    u = (k === 5 || k === 2) ? u * u * u : u * u * (3 - 2 * u);        // the two strikes accelerate
-    stamp.position.lerpVectors(p0, p1, u); stamp.rotation.set(mix(a0, a1, u) * .8, 0, mix(a0, a1, u));
+  const sec = $("#flip"), stage = $("#flipStage"), book = $("#book"), left = $(".word.l"), right = $(".word.r"), segs = $("#segs");
+  // the passport on show is a way in to its country's page, like the "Explore" button
+  stage.style.cursor = "pointer";
+  stage.addEventListener("click", e => { if (!e.target.closest("a, button")) $("#flipGo").click(); });
+  segs.innerHTML = F.map((_, i) => `<button type="button" aria-label="${DEST[i][0]}"></button>`).join("");
+  const btns = $$("button", segs);
+  let cur = -1, t = 0, target = 0, raf = 0;
+  const narrow = () => innerWidth < 768;
+  /* The country name fills the space beside the book. Instead of a new font size for every country (which moved the
+     whole stage and showed as layout shift), the type keeps one size per screen and each country scales it with a
+     transform, which glides on the GPU. The size is the one that fits the longest name; shorter names scale up. */
+  const half = (i, side) => side ? F[i][1] : narrow() ? DEST[i][0] : F[i][0];
+  let fits = [];
+  function measure() {
+    const probe = document.createElement("span");
+    probe.className = "word"; probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;--fs:100px;transform:none;transition:none";
+    stage.append(probe);
+    const room = narrow() ? stage.clientWidth : left.parentElement.clientWidth / 2 - book.offsetWidth / 2 - 16;
+    const cap = narrow() ? 64 : innerHeight * .3;
+    fits = F.map((_, i) => {
+      probe.textContent = half(i, 0); let need = probe.scrollWidth;
+      if (!narrow()) { probe.textContent = half(i, 1); need = Math.max(need, probe.scrollWidth); }
+      return Math.min(cap, 100 * room / Math.max(1, need));
+    });
+    probe.remove();
+    stage.style.setProperty("--fs", Math.min(...fits) + "px");
   }
-
-  /* ── framing: always fit the booklet and its desk things, whatever the stage's shape ── */
-  const PTS = [V3(-1.08, 0, .76), V3(1.08, 0, .76), V3(-1.08, HALF, -.74), V3(1.08, .6, -.99), V3(-.1, .1, -1.24)];
-  const CLOSED = [V3(-.62, .2, .84), V3(.62, .2, .84), V3(-.62, .4, -.84), V3(.62, .4, -.84)];
-  const look = V3(0, 0, -.18), tmp = V3(0, 0, 0);
-  let W = 0, H = 0;
-  function resize() {
-    if (sized) return; sized = true;                       // measured only after the ResizeObserver reports a change
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h || (w === W && h === H)) return;
-    W = w; H = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
+  function fit() {
+    if (!fits.length) measure();
+    left.textContent = half(cur, 0); right.textContent = half(cur, 1);
+    stage.style.setProperty("--wk", (fits[cur] / Math.min(...fits)).toFixed(4));
   }
-  function frame(elev, azim, points, margin) {
-    const dir = V3(Math.sin(azim) * Math.cos(elev), Math.sin(elev), Math.cos(azim) * Math.cos(elev));
-    let d = 6;
-    look.set(0, 0, -.18);
-    for (let pass = 0; pass < 4; pass++) {
-      camera.position.copy(look).addScaledVector(dir, d); camera.lookAt(look); camera.updateMatrixWorld();
-      let x = 0, lo = 9, hi = -9;
-      for (const p of points) { tmp.copy(p).project(camera); x = Math.max(x, Math.abs(tmp.x)); lo = Math.min(lo, tmp.y); hi = Math.max(hi, tmp.y); }
-      look.z -= (lo + hi) / 2 * d * Math.tan(camera.fov * D2R / 2) / Math.sin(elev);
-      d *= Math.max(x, (hi - lo) / 2) / margin;
-    }
-    camera.position.copy(look).addScaledVector(dir, d); camera.lookAt(look);
-    return d;
+  function show(i) {
+    if (i === cur) return; cur = i;
+    const [name, , city] = DEST[i];
+    sec.style.setProperty("--bg", F[i][2]); sec.style.setProperty("--cover", F[i][3]);
+    $("#mark").innerHTML = `<path d="${F[i][4]}"/>`;
+    $(".cover .code").textContent = PASS[i][1]; $("#coverCity").textContent = "Ahmedabad to " + city;
+    $("#flipText").textContent = `${name} visas: ${VISAS[cur].join(", ")}. From Ahmedabad to ${city}.`;
+    const go = $("#flipGo"); go.href = "/countries/" + SLUG[i]; go.textContent = "Explore " + name;
+    $("#flipCount").textContent = `0${i + 1} / 0${F.length}`;
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i));
+    fit();
   }
-
-  function mood() {
-    const day = isLight(); dirty = true;
-    renderer.toneMappingExposure = day ? 1.14 : .94;
-    key.color.set(day ? 0xFFF6EA : 0xFFE4C0); key.intensity = day ? 1.7 : 2.0;
-    fill.intensity = day ? .8 : .4;
-    shadowMat.opacity = day ? .22 : .46; contact.material.opacity = day ? .42 : .9;
+  const view = $(".flip-view", sec);
+  const geo = { gen: -1 };
+  const room = () => { if (geo.gen !== layoutGen) { geo.gen = layoutGen; geo.room = sec.offsetHeight - view.offsetHeight; } return geo.room; };
+  function draw() {
+    // one full turn per country; the cover changes while the front faces away
+    setStyle(book, "transform", `rotateZ(${(Math.sin(t * Math.PI * 2) * 5 - 4).toFixed(3)}deg) rotateX(6deg) rotateY(${((REDUCED ? 0 : t * 360) - 16).toFixed(2)}deg)`);
+    show(Math.round(t));
+    btns.forEach((b, k) => setStyle(b, "--f", Math.max(0, Math.min(1, t - k + 1)).toFixed(3)));
   }
-  mood(); document.addEventListener("ga:theme", () => { mood(); view.draw(0); });
-
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  let camK = 0;
-  view = {
-    flat: false,
-    show: i => { endFlip(); dropStamp(); rest(i); dirty = true; },
-    turn(from, to, dir) { dirty = true; dropStamp(); if (REDUCED || open < 1) { endFlip(); rest(to); return; } beginFlip(from, to, dir); },
-    // dragging a page by hand: k is how far it has travelled, 0 to 1
-    grab(from, to, dir) { dropStamp(); beginFlip(from, to, dir); flip.held = true; },
-    pull(k) { if (flip?.held) { flip.k = clamp01(k); dirty = true; } },
-    release(commit) { if (!flip?.held) return; flip.held = false; flip.goal = commit ? 1 : 0; flip.speed = 1 / .6; },
-    stamp(i, done) {
-      dirty = true;
-      if (REDUCED) { done(); refresh(i); return; }
-      if (seq) { if (seq.i === i) return; dropStamp(); }
-      wanted = { i, done };
-    },
-    busy: () => !!(flip || seq || wanted),
-    refresh: i => { refresh(i); dirty = true; },
-    openNow() { if (!opening) { opening = true; } },
-    isOpen: () => open >= 1,
-    // which page is under the pointer
-    pick(x, y) {
-      const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1);
-      ray.setFromCamera(ndc, camera);
-      const hit = ray.intersectObjects([rightPage, leftPage, stamp], true)[0];
-      return !hit ? null : hit.object === rightPage ? "right" : hit.object === leftPage ? "left" : "stamp";
-    },
-    draw(dt) {
-      resize(); if (!W) return;
-      const now = performance.now(), t = now / 1000;
-      if (!opening && now - born > 1700) opening = true;
-      if (opening && open < 1) open = Math.min(1, open + dt / 1.5);
-      const o = easeInOut(open);
-      flap.rotation.z = Math.PI * o;
-      spine.visible = open < .12; stitches.visible = open > .9; rightEdge.visible = true;
-      // closed it floats and turns; open it settles on the desk
-      const float = 1 - o;
-      book.position.set(-PG_W / 2 * float, float * .26 + (REDUCED ? 0 : Math.sin(t * 1.6) * .025 * float), 0);
-      book.rotation.set(0, float * (-.2 + (REDUCED ? 0 : Math.sin(t * .8) * .1)), 0);
-      pad.visible = stamp.visible = open > .75;
-      const arrive = easeInOut(clamp01((open - .75) / .25)); pad.scale.setScalar(.6 + .4 * arrive);
-      if (!seq) stamp.scale.setScalar(.6 + .4 * arrive);
-
-      if (flip) {
-        if (!flip.held) {
-          flip.k += (flip.goal ? 1 : -1) * dt * flip.speed;
-          if (flip.k >= 1 && flip.goal === 1) { flip.k = 1; } if (flip.k <= 0 && flip.goal === 0) flip.k = 0;
-        }
-        const k = flip.held ? flip.k : easeInOut(clamp01(flip.k));
-        bendLeaf(flip.dir > 0 ? k * Math.PI : (1 - k) * Math.PI, flip.dir);
-        if (!flip.held && ((flip.goal === 1 && flip.k >= 1) || (flip.goal === 0 && flip.k <= 0))) endFlip();
-      }
-      if (wanted && !flip && !seq && open >= 1) { seq = { ...wanted, t: 0, hit: false, dabbed: false }; wanted = null; felt.color.set(INK[seq.i]); faceMat.map = faceTex(seq.i); }
-      press = Math.max(0, press - dt * 5);
-      if (seq) {
-        seq.t += dt * 1.05; moveStamp(Math.min(1.5, seq.t));
-        if (!seq.dabbed && seq.t >= .43) { seq.dabbed = true; press = .6; }
-        if (!seq.hit && seq.t >= .87) { landStamp(); shake = 1; press = 1; puff = 0; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(18); }
-        if (seq.t >= 1.5) { seq = null; stamp.position.copy(REST); stamp.rotation.set(0, 0, 0); }
-      }
-      pad.position.y = seq && seq.t < .6 ? -.012 * press : 0;
-      shake = Math.max(0, shake - dt * 4.2);
-      puff = Math.min(1, puff + dt * 1.8);
-      motes.forEach((m, k) => {
-        m.visible = puff < 1; const a = k / motes.length * TAU + k, r = .24 + puff * (.22 + (k % 4) * .04);
-        m.position.set(TARGET.x + Math.cos(a) * r, HALF + .02 + Math.sin(puff * Math.PI) * (.04 + (k % 3) * .02), TARGET.z + Math.sin(a) * r);
-        m.scale.setScalar(.05 + puff * .07);
-      });
-      moteMat.opacity = .55 * (1 - puff);
-
-      // camera: a gentle lean toward the pointer, and a flatter reading view as you scroll in
-      camK += ((P.close || 0) - camK) * (REDUCED ? 1 : 1 - Math.exp(-dt * 5));
-      if (Math.abs((P.close || 0) - camK) < 1e-4) camK = P.close || 0;
-      const mx = REDUCED ? 0 : S.mx || 0, my = REDUCED ? 0 : S.my || 0;
-      // anything in motion? If not, and nothing changed, the last picture is still right: skip the frame
-      const moving = open < 1 || float > 0 || !!flip || !!seq || !!wanted || press > 0 || shake > 0 || puff < 1 || camK !== (P.close || 0);
-      if (!moving && !wasMoving && !dirty && mx === lastMx && my === lastMy) return;
-      dirty = false; wasMoving = moving; lastMx = mx; lastMy = my;
-      const elev = mix(mix(50, 54, camK) * D2R, 50 * D2R, float) - my * 3.5 * D2R + camK * 8 * D2R;
-      const azim = mx * 7 * D2R;
-      const pts = float > .001 ? PTS.map((p, i) => CLOSED[i % 4].clone().lerp(p, o)) : PTS;
-      frame(elev, azim, pts, mix(.78, mix(.93, .97, camK), o));
-      if (shake > 0) camera.position.y += Math.sin(shake * 38) * .028 * shake;
-      desk.position.y = shake > .6 ? -(shake - .6) * .012 : 0;
-      renderer.render(scene, camera);
-    }
-  };
-  // page artwork is drawn and sent to the GPU ahead of time, in quiet moments, so turning to a new spread never waits
-  // for it. Wide screens can scroll through every spread, so all are prepared; phones keep the next two ready.
-  const warm = async i => { i = mod(i); for (const t of [leftTex(i), rightTex(i), faceTex(i)]) { renderer.initTexture?.(t); await idle(); } };
-  const ahead = () => { for (let k = 1; k <= (innerWidth >= 1024 ? N - 1 : 2); k++) warmQueue.add(mod(P.sel + k)); pump(); };
-  const warmQueue = new Set(); let pumping = false;
-  async function pump() { if (pumping) return; pumping = true; for (const i of warmQueue) { await idle(); await warm(i); warmQueue.delete(i); } pumping = false; }
-  const turn0 = view.turn; view.turn = (from, to, dir) => { turn0(from, to, dir); setTimeout(ahead, 1400); };
-  setTimeout(ahead, 2500);
-  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); view = null; flatPassport(); });
-}
-
-/* ═══════════════════════════ WITHOUT 3D: the same pages, side by side ═══════════════════════════ */
-function flatPassport() {
-  $("#gl").remove();
-  const box = document.createElement("div"); box.className = "pp-flat"; box.setAttribute("aria-hidden", "true");
-  const l = makeCanvas(PW_PX, PH_PX), r = makeCanvas(PW_PX, PH_PX); box.append(l, r); $("#stage").prepend(box);
-  let cur = 0, pending = 0;
-  const paint = i => { cur = i; drawLeftPage(l, i); drawRightPage(r, i, P.stamped.has(i), who()); };
-  paint(P.sel);
-  view = {
-    flat: true,
-    show: paint, turn: (from, to) => paint(to), grab: (from, to) => { pending = to; }, pull() {}, release: commit => { if (commit) paint(pending); },
-    stamp(i, done) { done(); if (i === cur) { paint(i); r.classList.remove("thump"); void r.offsetWidth; r.classList.add("thump"); } },
-    busy: () => false, refresh: i => { if (i === cur) paint(i); }, openNow() {}, isOpen: () => true,
-    pick: x => x > r.getBoundingClientRect().left ? "right" : "left", draw() {}
-  };
-}
-/* ═══════════════════════════ INTRO + BOOT ═══════════════════════════ */
-function hasWebGL() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2")); } catch { return false; } }
-async function bootHero() {
-  new IntersectionObserver(([e]) => { P.seen = e.isIntersecting; run(); }, { rootMargin: "60px" }).observe(stage);
-  document.addEventListener("visibilitychange", run);
-  try {
-    if (!hasWebGL()) throw new Error("WebGL 2 not available");
-    const THREE = await Promise.race([import(CFG.three), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 8000))]);
-    await buildPassport(THREE);
-  } catch (err) { console.warn("Hero: using the flat pages.", err.message || err); view = null; flatPassport(); }
-  stage.classList.add("ready");
-  paint(false); run(); layoutTour();
-  // the first stamp lands by itself once the booklet has opened
-  const first = setInterval(() => {
-    if (P.interacted || P.stamped.size) return clearInterval(first);
-    if (view?.isOpen()) { clearInterval(first); setTimeout(() => { if (!P.interacted && !P.stamped.size) stampIt(false); }, REDUCED ? 0 : 700); }
-  }, 300);
-}
+  // the scroll position, read once per frame inside the frame
+  function aim(now) { target = clamp01((scrollPos(now) - pageBox(sec).top) / room()) * (F.length - 1); }
+  function tick(now) {
+    aim(now);
+    t += (target - t) * .14;
+    if (Math.abs(target - t) < .001) t = target;
+    draw();
+    raf = t === target ? 0 : requestAnimationFrame(tick);
+  }
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  function onScroll() {
+    if (REDUCED) return;
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  btns.forEach((b, i) => b.addEventListener("click", () => {
+    if (REDUCED) { t = target = i; draw(); return; }
+    scrollTo({ top: pageBox(sec).top + room() * i / (F.length - 1), behavior: "smooth" });
+  }));
+  // only while the section is near the screen
+  let near = false;
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) onScroll(); }, { rootMargin: "50% 0px" }).observe(sec);
+  addEventListener("scroll", () => { if (near) onScroll(); }, { passive: true });
+  addEventListener("resize", () => { fits = []; fit(); onScroll(); });
+  aim(performance.now()); t = target; draw(); document.fonts?.ready.then(() => { fits = []; fit(); });
+})();
 
 /* ═══════════════════════════ WORLD JOURNEY ═══════════════════════════ */
 (() => {
@@ -3816,8 +3316,6 @@ async function bootHero() {
     up.classList.add("go"); setTimeout(() => jump($("#home")), 450); setTimeout(() => up.classList.remove("go"), 1600);
   });
 }
-// the passport starts when the destinations section comes near (the doors hero has the first screen to itself)
-new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); bootHero(); } }, { rootMargin: "600px 0px" }).observe($("#flip"));
 // the passport's parts and artwork helpers, for the hero's student visa file (the script after this one)
 window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText, paper, gutterShade, normalFrom,
   HEAD_FONT, BODY_FONT, TAU, PG_W, PG_H, HALF, COVER_T, STACK_T, CORNER, dip, PW_PX, PH_PX };
@@ -3827,7 +3325,7 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
 /* ═══════════════════════════ HERO: THE STUDENT VISA FILE ═══════════════════════════
    A navy leather passport, open at a student visa page; the four admission documents fanned behind it; a round
    "STUDENT VISA · GOABROADLY" ink mark; a graduation cap on its top corner and a boarding pass (AMD to LHR) slipped
-   between the pages. Built from the destinations passport's own parts (window.gaKit: leather, gold foil, paper,
+   between the pages. Built from the passport kit (window.gaKit: leather, gold foil, paper,
    studio light, the wooden stamp), so the two look like the same object. The visa is our own fictional design:
    no country's visa, emblem or seal. All lettering is drawn on canvas textures at twice the booklet's resolution.
    World units: one passport page is PG_W × PG_H (1 × 1.42), pages face up (+y), the far edge is −z.            */
@@ -4989,7 +4487,7 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     ["home", "#home", "Start", { side: "R", home: true }],   // the hero: beside the boarding pass it came out of
     ["services", "#h-svc", "Services", { side: "R" }],
     ["why", "#h-why", "Why GoAbroadly", { side: "L", loop: true }],
-    ["flip", "#h-flip", "Destinations", { side: "L" }],    // left: the passport fills the right side
+    ["flip", "#h-flip", "Destinations", { side: "R" }],
     ["eligibility", "#h-elig", "Eligibility check", { side: "L" }],
     ["support", "#h-sup", "End-to-end support", { side: "R" }],
     ["ticket", "#h-ticket", "Your free flight ticket", { side: "L", roll: true }],

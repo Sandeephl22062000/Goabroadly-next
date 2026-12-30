@@ -19,7 +19,7 @@
   `lib/data/*.ts` (cached under tags, refreshed by the admin via `/api/revalidate`); components never import Prisma.
   Visa types and legal pages are still JSON in `data/` (read by `lib/content-json.js`). Each legal page has its own
   static route (`app/<slug>/page.jsx` + `components/LegalPage.jsx`); don't bring back a `[legal]` catch-all (see DECISIONS.md).
-- Client components: Header, Checklist, FilterBar, DestCard, Forms, Live (OpenNow, ReadBar), LandmarkCanvas, SiteEffects, HeroScene (ServiceGlobe, VisaDesk),
+- Client components: Header, Checklist, FilterBar, DestCard, Forms, Live (OpenNow, ReadBar), LandmarkCanvas, SiteEffects, HeroScene (ServiceGlobe), JourneyPassport,
   WorldHero, CountryDioramas.
   `SiteEffects` adds scroll reveals (`.rv`), hero tilt (`.p3-in`), card tilt (`[data-tilt]`), step progress (`.steps`, `.jr`),
   "on this page" chips (`.toc`) and counters (`[data-count]`) after each navigation.
@@ -42,17 +42,22 @@
   `public/hero/visa-file-{dark,light}[-m].webp`, renders of the final pose: re-render them after changing the scene). It reuses the
   passport's parts through `passportKit()` (leather, gold foil, paper, studio light, booklet, wooden stamp; exposed to that
   script as `window.gaKit`): an open passport at a fictional student visa page, four documents behind it, an ink mark, a
-  graduation cap and a boarding pass (AMD to LHR). The journey passport (page turning, stamping, country links) is the
-  destinations section `#flip`, booted when it comes near. The frame posts `{ga:"scrolled", on}` and HomeFrame passes it
-  on as `ga:frame-scroll`, so the site's Header turns solid; the guide plane is hidden over the hero and fades out where
-  it has no spot clear of a heading.
+  graduation cap and a boarding pass (AMD to LHR). The destinations section `#flip` is the pinned spinning cover in CSS 3D
+  (UK, Canada, Australia, USA, Germany, scroll-driven); the journey passport that turns its pages is the /visa-types hero.
+  The frame posts `{ga:"scrolled", on}` and HomeFrame passes it on as `ga:frame-scroll`, so the site's Header turns
+  solid; the guide plane fades out where it has no spot clear of a heading.
 - The home page is still the hand-built `templates/landing.html`, served at /landing.html by `app/landing.html/route.ts`
   (which fills in the FAQ list from the database) and shown full screen by `components/HomeFrame.jsx`. Porting it to React is the main open task:
-  it uses Three.js and GSAP from CDNs. Three.js is already an npm dependency (the /services globe and /visa-types desk heroes in
+  it uses Three.js and GSAP from CDNs. Three.js is already an npm dependency (the /services globe and /visa-types passport heroes in
   `components/three/`, loaded on demand); install GSAP from npm when porting. `scripts/land-mask.mjs` rebuilds the globe's land dots.
 - /services and /visa-types are each one long page: service panels (`components/Journey.jsx`) and visa passports
   (`components/VisaJourney.jsx`), styles in `app/journey.css`;
   links go to `/services#slug` and `/visa-types#slug`, and the old per-item URLs redirect there (next.config.mjs).
+- /visa-types hero: the journey passport (`components/JourneyPassport.jsx` + `three/journeyPassportScene.js`, moved there
+  from the home page): one spread per published country (`lib/passport.js` adds the landmark, ink and visa options; a
+  country missing there gets a globe and its main visa), opened, stamped and turned by itself, by dragging, tapping, the
+  arrow keys and Enter, or the country buttons under it, whose visa chips link down the page. The page artwork is
+  `three/passportArt.js` (no three.js), which also draws the flat pages shown where no scene runs.
 - /countries is one page too: the landing page's spinning-world hero (`components/WorldHero.jsx` + `three/worldScene.js`), then
   compact cards (`components/CountryAtlas.jsx`) whose landmark windows are live 3D dioramas (`CountryDioramas.jsx` +
   `three/dioramaScene.js`), styles in `app/countries/countries.css`. Both 3D parts share the low-poly landmarks in

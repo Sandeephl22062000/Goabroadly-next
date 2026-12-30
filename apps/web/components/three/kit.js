@@ -1,4 +1,4 @@
-// Shared pieces for the hero scenes (serviceGlobeScene.js, visaDeskScene.js): easing, shapes, icon textures,
+// Shared pieces for the hero scenes (serviceGlobeScene.js and the other HeroScene stages): easing, shapes, icon textures,
 // camera fitting and a render loop that only runs while the stage is on screen.
 import * as THREE from "three";
 import { ICON } from "@/lib/site";

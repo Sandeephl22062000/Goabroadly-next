@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import SceneShell from "./three/SceneShell";
 import { prefersReducedMotion } from "@/hooks/useSceneMode";
 
-// A WebGL hero stage (ServiceGlobe, VisaDesk, BlogBook, ContactPost, CheckInDesk) inside the shared SceneShell: the
+// A WebGL hero stage (ServiceGlobe, BlogBook, ContactPost, CheckInDesk) inside the shared SceneShell: the
 // scene module loads only once the stage is near the screen, in full or lite mode; `fallback` is the poster until then,
 // in static mode, and whenever the GPU drops the context. The canvas is decoration: every item it shows is also a link
 // further down the page, which is where a click on it scrolls to.

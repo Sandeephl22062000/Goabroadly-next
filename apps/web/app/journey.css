@@ -81,7 +81,7 @@
 :root[data-ga-theme="light"] .orb-track::before{background:#1F4FD8;box-shadow:0 0 14px 3px rgba(31,79,216,.6)}
 :root[data-ga-theme="light"] .orb-core span{box-shadow:0 0 50px 8px rgba(47,107,255,.4)}
 
-/* ═══ the WebGL hero stages (globe on /services, visa desk on /visa-types); their CSS fallbacks are the orbit above and DocStage ═══ */
+/* ═══ the WebGL hero stages (globe on /services and the other HeroScene stages); the /services fallback is the orbit above ═══ */
 .sx3::before{content:"";position:absolute;left:50%;top:50%;width:min(320px,58%);aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 36% 30%,rgba(110,231,249,.28),rgba(47,107,255,.22) 42%,transparent 70%);filter:blur(4px);transition:opacity .9s var(--ease)}
 .sx3.ready::before{opacity:0}
@@ -463,3 +463,46 @@
 @media(prefers-reduced-motion:reduce){.srail-plane{transition:none}}
 /* the service panels are tilt cards too: big, so they lean a third as far */
 .sv.tilt[data-tilt]{transform:perspective(900px) rotateX(calc(var(--trx,0deg) * .35)) rotateY(calc(var(--try,0deg) * .35))}
+
+/* ═══ /visa-types hero: the journey passport (components/JourneyPassport.jsx + three/journeyPassportScene.js) ═══ */
+.jp{min-width:0}
+.jp-stage{height:clamp(400px,40vw,580px)}
+.jp-gl{position:absolute;inset:0;border-radius:24px;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.jp-gl.drag{cursor:grabbing}
+.jp-gl:focus-visible{outline:2px solid var(--glow);outline-offset:-4px}
+.jp-gl canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity 1s var(--ease)}
+.jp-stage.ready .jp-gl canvas{opacity:1}
+.jp-hint{position:absolute;z-index:2;left:50%;bottom:4px;translate:-50% 0;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:99px;pointer-events:none;white-space:nowrap;
+  background:rgba(6,12,32,.78);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12.5px;font-weight:600;opacity:0;transition:opacity .5s,visibility .5s}
+.jp-stage.ready .jp-hint{opacity:1;transition-delay:2.4s}
+.jp-gl .jp-hint.off{opacity:0;visibility:hidden;transition-delay:0s}
+.jp-hint svg{width:28px;height:16px;fill:none;stroke:var(--glow);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:jp-swipe 1.8s var(--ease) infinite}
+@keyframes jp-swipe{0%,100%{translate:-5px 0}50%{translate:5px 0}}
+.jp-flat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px}
+.jp-flat canvas{width:auto;height:auto;max-width:50%;max-height:100%;min-width:0;cursor:pointer;box-shadow:0 26px 50px -20px rgba(0,0,0,.75)}
+.jp-flat canvas:first-child{border-radius:14px 2px 2px 14px}
+.jp-flat canvas:last-child{border-radius:2px 14px 14px 2px}
+.jp-bar{display:grid;gap:12px;margin-top:10px}
+.jp-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:15px}
+.jp-now b{font:600 clamp(19px,1.7vw,24px)/1.2 var(--head);letter-spacing:-.03em}
+.jp-count{color:var(--glow);font:600 13px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.jp-visas{display:flex;flex-wrap:wrap;gap:6px}
+.jp-visas>*{padding:3px 11px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:500}
+.jp-visas a{color:var(--text);text-decoration:none;transition:border-color .3s,background .3s}
+.jp-visas a:hover{border-color:var(--glow);background:rgba(110,231,249,.08)}
+.jp-segs{position:relative;display:flex;flex-wrap:wrap;gap:6px}
+.jp-segs button{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-size:13px;font-weight:500;transition:border-color .3s,color .3s,background .3s}
+.jp-segs button:hover{color:var(--text);border-color:var(--glow)}
+.jp-segs button[aria-pressed="true"]{color:var(--text);border-color:var(--glow);background:rgba(110,231,249,.1)}
+.jp-segs button.stamped::after{content:" ✓";color:var(--accent)}
+:root[data-ga-theme="light"] .jp-hint{background:#fff;color:#0B1736;border-color:var(--edge);box-shadow:var(--lift)}
+:root[data-ga-theme="light"] .jp-hint svg{stroke:#05596C}
+:root[data-ga-theme="light"] .jp-count{color:#05596C}
+:root[data-ga-theme="light"] .jp-flat canvas{box-shadow:0 22px 44px -22px rgba(20,45,115,.5)}
+:root[data-ga-theme="light"] .jp-visas>*,:root[data-ga-theme="light"] .jp-segs button{background:var(--card);border-color:var(--edge)}
+:root[data-ga-theme="light"] .jp-visas a:hover,:root[data-ga-theme="light"] .jp-segs button[aria-pressed="true"]{border-color:#05596C;background:#E3F4F7}
+:root[data-ga-theme="light"] .jp-segs button.stamped::after{color:#B44A08}
+@media(max-width:1023px){.jp-stage{height:min(84vw,560px)}}
+@media(max-width:767px){.jp-stage{height:92vw;margin:0 -16px}.jp-segs button{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.jp-hint svg{animation:none}.jp-stage.ready .jp-hint{transition-delay:0s}}
+@media(max-width:767px){.jp-segs{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}.jp-segs::-webkit-scrollbar{display:none}.jp-segs button{flex:none}}
