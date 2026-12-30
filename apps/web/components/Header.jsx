@@ -28,6 +28,7 @@ export default function Header({ services, visas, countries, regions }) {
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(null);
   const [stuck, setStuck] = useState(false);
+  const [frameStuck, setFrameStuck] = useState(false);   // the home page scrolls inside its frame (HomeFrame tells us)
   const timer = useRef();
   const navRef = useRef();
 
@@ -35,7 +36,9 @@ export default function Header({ services, visas, countries, regions }) {
   useEffect(() => {
     const f = () => setStuck(scrollY > 24);
     f(); addEventListener("scroll", f, { passive: true });
-    return () => removeEventListener("scroll", f);
+    const g = e => setFrameStuck(!!e.detail);
+    addEventListener("ga:frame-scroll", g);
+    return () => { removeEventListener("scroll", f); removeEventListener("ga:frame-scroll", g); };
   }, []);
   useEffect(() => { document.body.style.overflow = menu ? "hidden" : ""; }, [menu]);
   useEffect(() => {
@@ -68,7 +71,7 @@ export default function Header({ services, visas, countries, regions }) {
   );
 
   return (
-    <header className={`${stuck || path === "/" ? "stuck" : ""} ${menu ? "solid" : ""}`}>
+    <header className={`${stuck || (path === "/" && frameStuck) ? "stuck" : ""} ${menu ? "solid" : ""}`}>
       <div className="bar">
         <Link className="logo" href="/" aria-label="GoAbroadly home">
           {/* the logo without its cap, and the cap on top of the "o", floating up and down (app/globals.css .lg-cap) */}
