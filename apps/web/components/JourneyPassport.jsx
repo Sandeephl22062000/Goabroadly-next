@@ -2,60 +2,60 @@
 import { useEffect, useRef, useState } from "react";
 import SceneShell from "./three/SceneShell";
 import { prefersReducedMotion } from "@/hooks/useSceneMode";
-import { VISA_ANCHOR } from "@/lib/passport";
 
-// The /visa-types hero: the journey passport (components/three/journeyPassportScene.js), one spread per country with
-// the visa options we help with there. It opens, stamps a page, turns to the next; drag a page, tap to stamp, or use
-// the arrow keys and Enter. Under it, the country on show with links to its visa options further down this page, and a
-// button per country. Where no 3D scene runs, the same two pages lie flat (drawn by three/passportArt.js).
+// The /visa-types hero: the visa passport (components/three/journeyPassportScene.js), one spread per visa on this page:
+// its category, name, summary and emblem, who qualifies, and the documents we prepare. It opens, stamps the visa's
+// page, turns to the next; drag a page, tap to stamp, or use the arrow keys and Enter. Under it, the visa on show with
+// a link to it further down the page, previous / next, and a button per category. Where no 3D scene runs, the same two
+// pages lie flat (drawn by three/passportArt.js).
 //   pages: lib/passport.js passportPages()
 
-/** @param {{ pages: { slug: string, name: string, city: string, code: string, landmark: string, ink: string, visas: string[] }[] }} props */
+/** @param {{ pages: { slug: string, name: string, group: string, tag: string, icon: string, ink: string, who: string[], docs: string[] }[] }} props */
 export default function JourneyPassport({ pages }) {
   const [sel, setSel] = useState(0);
   const [stamped, setStamped] = useState(/** @type {number[]} */ ([]));
   const [say, setSay] = useState("");
   const scene = useRef(/** @type {{ go: (i: number) => void } | null} */ (null));
-  const segs = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const p = pages[sel];
-  const sayPage = i => `${pages[i].city}, ${pages[i].name}. Visa options: ${pages[i].visas.join(", ")}.`;
+  const n = pages.length, p = pages[sel];
+  const groups = [...new Set(pages.map(q => q.group))];
+  const sayPage = i => `${pages[i].name}, ${pages[i].group.toLowerCase()} visa ${i + 1} of ${n}. ${pages[i].tag}`;
 
   const onChange = ({ sel: i, stamped: s, say: words }) => { setSel(i); setStamped(s); if (words) setSay(words); };
   const turnTo = i => {
+    i = (i + n) % n;
     if (scene.current) { scene.current.go(i); return; }
     setSel(i); setSay(sayPage(i));                 // the flat pages
   };
-  // on phones the country buttons are one scrolling row: keep the one on show in it
-  useEffect(() => {
-    const row = segs.current, b = /** @type {HTMLElement | undefined} */ (row?.children[sel]);
-    if (!row || !b || row.scrollWidth <= row.clientWidth) return;
-    const left = b.offsetLeft, right = left + b.offsetWidth;
-    if (left < row.scrollLeft || right > row.scrollLeft + row.clientWidth) row.scrollTo({ left: left - (row.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
-  }, [sel]);
-  const stampFlat = () => { if (!stamped.includes(sel)) { setStamped([...stamped, sel]); setSay(`${p.city} stamped.`); } };
+  const stampFlat = () => { if (!stamped.includes(sel)) { setStamped([...stamped, sel]); setSay(`${p.name} stamped.`); } };
 
   return (
     <div className="jp">
       <SceneShell className="jp-stage" decorative={false}
-        poster={<FlatPages pages={pages} sel={sel} stamped={stamped.includes(sel)} onTurn={d => turnTo((sel + d + pages.length) % pages.length)} onStamp={stampFlat} />}
+        poster={<FlatPages pages={pages} sel={sel} stamped={stamped.includes(sel)} onTurn={d => turnTo(sel + d)} onStamp={stampFlat} />}
         scene={({ mode, onReady, onFail }) => (
           <PassportCanvas pages={pages} lite={mode === "lite"} onReady={onReady} onFail={onFail} onChange={onChange} handle={scene} />
         )} />
       <div className="jp-bar">
-        <p className="jp-now">
-          <span className="jp-count">{String(sel + 1).padStart(2, "0")} / {String(pages.length).padStart(2, "0")}</span>
-          <b>{p.city}, {p.name}</b>
-          <span className="jp-visas">
-            {p.visas.map(v => VISA_ANCHOR[v]
-              ? <a key={v} href={`#${VISA_ANCHOR[v]}`}>{v}<span className="sr"> visa, explained below</span></a>
-              : <span key={v}>{v}</span>)}
-          </span>
-        </p>
-        <div className="jp-segs" ref={segs} role="group" aria-label="Turn the passport to a country">
-          {pages.map((q, k) => (
-            <button key={q.slug} type="button" aria-pressed={k === sel} className={stamped.includes(k) ? "stamped" : undefined}
-              onClick={() => turnTo(k)}>{q.name}</button>
-          ))}
+        <div className="jp-now">
+          <span className="jp-count">{String(sel + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
+          <b>{p.name}{stamped.includes(sel) && <span className="jp-ok"><span aria-hidden="true"> ✓</span><span className="sr"> (stamped)</span></span>}</b>
+          <a className="jp-read" href={`#${p.slug}`}>Read about it<span className="sr">: {p.name}</span> <span aria-hidden="true">↓</span></a>
+        </div>
+        <p className="jp-tag">{p.tag}</p>
+        <div className="jp-nav">
+          <button type="button" className="jp-step" onClick={() => turnTo(sel - 1)} aria-label="Previous visa">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+          </button>
+          <div className="jp-segs" role="group" aria-label="Turn the passport to a category">
+            {groups.map(gr => (
+              <button key={gr} type="button" aria-pressed={p.group === gr} onClick={() => turnTo(pages.findIndex(q => q.group === gr))}>
+                {gr} <span className="jp-n">{pages.filter(q => q.group === gr).length}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" className="jp-step" onClick={() => turnTo(sel + 1)} aria-label="Next visa">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
         </div>
       </div>
       <p className="sr" aria-live="polite">{say}</p>
@@ -87,7 +87,7 @@ function PassportCanvas({ pages, lite, onReady, onFail, onChange, handle }) {
 
   return (
     <div ref={stage} className="jp-gl" tabIndex={0} role="group"
-      aria-label="Your journey passport. Left and right arrow keys turn the pages, Enter stamps the page.">
+      aria-label="Your visa passport. Left and right arrow keys turn the pages, Enter stamps the page.">
       <canvas ref={canvas} aria-hidden="true" />
       <p className="jp-hint" aria-hidden="true">
         <svg viewBox="0 0 30 16"><path d="M2 8h26M7 3 2 8l5 5M23 3l5 5-5 5" /></svg>Drag a page to turn it
@@ -101,12 +101,13 @@ function FlatPages({ pages, sel, stamped, onTurn, onStamp }) {
   const left = useRef(null), right = useRef(null);
   useEffect(() => {
     let alive = true;
-    import("./three/passportArt").then(art => {
+    import("./three/passportArt").then(async art => {
+      await art.loadIcons(pages);
       if (!alive || !left.current || !right.current) return;
       art.siteFonts();
       left.current.width = right.current.width = art.PW_PX; left.current.height = right.current.height = art.PH_PX;
       art.drawLeftPage(left.current, pages[sel], sel, pages.length);
-      art.drawRightPage(right.current, pages[sel], sel, stamped, "");
+      art.drawRightPage(right.current, pages[sel], sel, stamped);
     });
     return () => { alive = false; };
   }, [pages, sel, stamped]);

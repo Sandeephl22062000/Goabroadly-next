@@ -482,27 +482,30 @@
 .jp-flat canvas{width:auto;height:auto;max-width:50%;max-height:100%;min-width:0;cursor:pointer;box-shadow:0 26px 50px -20px rgba(0,0,0,.75)}
 .jp-flat canvas:first-child{border-radius:14px 2px 2px 14px}
 .jp-flat canvas:last-child{border-radius:2px 14px 14px 2px}
-.jp-bar{display:grid;gap:12px;margin-top:10px}
-.jp-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:15px}
+.jp-bar{display:grid;gap:8px;margin-top:10px}
+.jp-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.jp-ok{color:var(--accent)}
+.jp-read{margin-left:auto;color:var(--glow);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.jp-read:hover{text-decoration:underline}
+.jp-tag{color:var(--muted);font-size:14.5px;line-height:1.5;min-height:3em}
+.jp-nav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.jp-step{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);transition:border-color .3s,background .3s}
+.jp-step:hover{border-color:var(--glow)}
+.jp-step svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.jp-n{margin-left:2px;color:var(--muted);font-size:12px}
 .jp-now b{font:600 clamp(19px,1.7vw,24px)/1.2 var(--head);letter-spacing:-.03em}
 .jp-count{color:var(--glow);font:600 13px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.jp-visas{display:flex;flex-wrap:wrap;gap:6px}
-.jp-visas>*{padding:3px 11px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:500}
-.jp-visas a{color:var(--text);text-decoration:none;transition:border-color .3s,background .3s}
-.jp-visas a:hover{border-color:var(--glow);background:rgba(110,231,249,.08)}
-.jp-segs{position:relative;display:flex;flex-wrap:wrap;gap:6px}
-.jp-segs button{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-size:13px;font-weight:500;transition:border-color .3s,color .3s,background .3s}
+.jp-segs{display:flex;flex-wrap:wrap;gap:6px;flex:1;justify-content:center}
+.jp-segs button{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-size:13px;font-weight:500;transition:border-color .3s,color .3s,background .3s}
 .jp-segs button:hover{color:var(--text);border-color:var(--glow)}
 .jp-segs button[aria-pressed="true"]{color:var(--text);border-color:var(--glow);background:rgba(110,231,249,.1)}
-.jp-segs button.stamped::after{content:" ✓";color:var(--accent)}
 :root[data-ga-theme="light"] .jp-hint{background:#fff;color:#0B1736;border-color:var(--edge);box-shadow:var(--lift)}
 :root[data-ga-theme="light"] .jp-hint svg{stroke:#05596C}
-:root[data-ga-theme="light"] .jp-count{color:#05596C}
+:root[data-ga-theme="light"] .jp-count,:root[data-ga-theme="light"] .jp-read{color:#05596C}
+:root[data-ga-theme="light"] .jp-ok{color:#B44A08}
+:root[data-ga-theme="light"] .jp-segs button,:root[data-ga-theme="light"] .jp-step{background:var(--card);border-color:var(--edge)}
+:root[data-ga-theme="light"] .jp-segs button[aria-pressed="true"]{border-color:#05596C;background:#E3F4F7}
 :root[data-ga-theme="light"] .jp-flat canvas{box-shadow:0 22px 44px -22px rgba(20,45,115,.5)}
-:root[data-ga-theme="light"] .jp-visas>*,:root[data-ga-theme="light"] .jp-segs button{background:var(--card);border-color:var(--edge)}
-:root[data-ga-theme="light"] .jp-visas a:hover,:root[data-ga-theme="light"] .jp-segs button[aria-pressed="true"]{border-color:#05596C;background:#E3F4F7}
-:root[data-ga-theme="light"] .jp-segs button.stamped::after{color:#B44A08}
 @media(max-width:1023px){.jp-stage{height:min(84vw,560px)}}
-@media(max-width:767px){.jp-stage{height:92vw;margin:0 -16px}.jp-segs button{min-height:40px}}
+@media(max-width:767px){.jp-stage{height:92vw;margin:0 -16px}.jp-segs{flex-wrap:nowrap;gap:5px}.jp-segs button{min-height:40px;padding:0 11px}.jp-n{display:none}.jp-step{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.jp-hint svg{animation:none}.jp-stage.ready .jp-hint{transition-delay:0s}}
-@media(max-width:767px){.jp-segs{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}.jp-segs::-webkit-scrollbar{display:none}.jp-segs button{flex:none}}

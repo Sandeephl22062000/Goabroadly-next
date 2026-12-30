@@ -53,11 +53,12 @@
 - /services and /visa-types are each one long page: service panels (`components/Journey.jsx`) and visa passports
   (`components/VisaJourney.jsx`), styles in `app/journey.css`;
   links go to `/services#slug` and `/visa-types#slug`, and the old per-item URLs redirect there (next.config.mjs).
-- /visa-types hero: the journey passport (`components/JourneyPassport.jsx` + `three/journeyPassportScene.js`, moved there
-  from the home page): one spread per published country (`lib/passport.js` adds the landmark, ink and visa options; a
-  country missing there gets a globe and its main visa), opened, stamped and turned by itself, by dragging, tapping, the
-  arrow keys and Enter, or the country buttons under it, whose visa chips link down the page. The page artwork is
-  `three/passportArt.js` (no three.js), which also draws the flat pages shown where no scene runs.
+- /visa-types hero: the visa passport (`components/JourneyPassport.jsx` + `three/journeyPassportScene.js`; the passport
+  concept moved there from the home page): one spread per visa on the page, printed from its own content
+  (`lib/passport.js` from data/visas: category, name, summary, icon emblem, who qualifies, documents we prepare; ink from
+  the visa's tint). It opens, stamps each visa's page with its mark (never "approved") and turns on by itself; drag, tap,
+  arrow keys and Enter, previous / next and a button per category also turn it, and "Read about it" links down to the
+  visa. The artwork is `three/passportArt.js` (no three.js), which also draws the flat pages shown where no scene runs.
 - /countries is one page too: the landing page's spinning-world hero (`components/WorldHero.jsx` + `three/worldScene.js`), then
   compact cards (`components/CountryAtlas.jsx`) whose landmark windows are live 3D dioramas (`CountryDioramas.jsx` +
   `three/dioramaScene.js`), styles in `app/countries/countries.css`. Both 3D parts share the low-poly landmarks in

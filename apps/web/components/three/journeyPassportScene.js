@@ -1,13 +1,13 @@
-// The /visa-types hero in WebGL: the journey passport. A navy leather booklet with a gold-foil cover lies on a desk; it
-// opens, and each spread is a country: its city, landmark and the visa options we help with on the left, a stamp box on
-// the right. A wooden rubber stamp inks itself on the pad and stamps the page ("dream destination", never "approved"),
-// then the next page turns over by itself. Drag a page to turn it, tap the right page to stamp it, or use the arrow
-// keys and Enter; the country buttons under the stage turn straight to a country (components/JourneyPassport.jsx).
-// Moved here from the home page, where it was the destinations section. Built on demand by JourneyPassport.jsx.
+// The /visa-types hero in WebGL: the visa passport. A navy leather booklet with a gold-foil cover lies on a desk; it
+// opens, and each spread is one of the page's visas: its category, name, summary, emblem and who qualifies on the left;
+// a stamp box and the documents we prepare on the right. A wooden rubber stamp inks itself on the pad and stamps the
+// page with that visa's mark (never "approved"), then the next page turns over by itself. Drag a page to turn it, tap
+// the right page to stamp it, or use the arrow keys and Enter; the buttons under the stage turn straight to a visa or a
+// category (components/JourneyPassport.jsx). Built on demand by JourneyPassport.jsx.
 import * as THREE from "three";
 import { maxPixelRatio } from "@/hooks/useSceneMode";
 import { gateStage } from "./stageGate";
-import { TAU, makeCanvas, seeded, clamp01, mix, normalFrom, leatherHeight, coverArt, siteFonts, HEAD_FONT, BODY_FONT, drawLeftPage, drawRightPage, stampMark, PW_PX, PH_PX } from "./passportArt";
+import { TAU, makeCanvas, seeded, clamp01, mix, normalFrom, leatherHeight, coverArt, siteFonts, HEAD_FONT, BODY_FONT, drawLeftPage, drawRightPage, stampMark, loadIcons, PW_PX, PH_PX } from "./passportArt";
 
 const D2R = Math.PI / 180;
 const PG_W = 1, PG_H = 1.42, COVER_T = .022, STACK_T = .05, HALF = COVER_T + STACK_T, CORNER = .06;
@@ -184,7 +184,7 @@ export async function createJourneyPassport(canvas, { stage, pages, reduced = fa
   const REDUCED = reduced, FINE = matchMedia("(pointer: fine)").matches;
   const P = { sel: 0, stamped: new Set(), auto: !REDUCED, interacted: false, over: false, running: false };
   const report = say => onChange({ sel: P.sel, stamped: [...P.stamped], say: say || "" });
-  const sayPage = i => `${pages[i].city}, ${pages[i].name}. Visa options: ${pages[i].visas.join(", ")}.${P.stamped.has(i) ? " Stamped." : ""}`;
+  const sayPage = i => `${pages[i].name}, ${pages[i].group.toLowerCase()} visa ${i + 1} of ${N}. ${pages[i].tag}${P.stamped.has(i) ? " Stamped." : ""}`;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(maxPixelRatio(lite ? "lite" : "full"));
@@ -194,7 +194,7 @@ export async function createJourneyPassport(canvas, { stage, pages, reduced = fa
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(27, 1.2, .1, 60);
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  const K = await passportKit(THREE, renderer, { phone });
+  const [K] = await Promise.all([passportKit(THREE, renderer, { phone }), loadIcons(pages)]);
   const { tex, mesh, sheetGeo, lay, pageMat, fibre } = K;
   scene.environment = K.environment;
   const { key, fill } = K; scene.add(key, fill);
@@ -202,8 +202,8 @@ export async function createJourneyPassport(canvas, { stage, pages, reduced = fa
   /* ── page textures, made as each page is first seen ── */
   const lefts = [], rights = [];
   const leftTex = i => lefts[i] || (lefts[i] = (() => { const c = makeCanvas(PW_PX, PH_PX); drawLeftPage(c, pages[i], i, N); return tex(c); })());
-  const rightTex = i => rights[i] || (rights[i] = (() => { const c = makeCanvas(PW_PX, PH_PX); drawRightPage(c, pages[i], i, P.stamped.has(i), ""); return tex(c); })());
-  const refresh = i => { const t = rights[i]; if (t) { drawRightPage(t.image, pages[i], i, P.stamped.has(i), ""); t.needsUpdate = true; } };
+  const rightTex = i => rights[i] || (rights[i] = (() => { const c = makeCanvas(PW_PX, PH_PX); drawRightPage(c, pages[i], i, P.stamped.has(i)); return tex(c); })());
+  const refresh = i => { const t = rights[i]; if (t) { drawRightPage(t.image, pages[i], i, P.stamped.has(i)); t.needsUpdate = true; } };
   const desk = new THREE.Group(); scene.add(desk);
   const { book, flap, rightPage, leftPage, spine, stitches, rightEdge } = K.buildBook(); desk.add(book);
   const { stamp, faceMat } = K.buildStamp(); desk.add(stamp);
@@ -430,7 +430,7 @@ export async function createJourneyPassport(canvas, { stage, pages, reduced = fa
   }
   function stampIt(mine) {
     const i = P.sel;
-    view.stamp(i, () => { P.stamped.add(i); report(mine ? `${pages[i].city} stamped.` : ""); });
+    view.stamp(i, () => { P.stamped.add(i); report(mine ? `${pages[i].name} stamped.` : ""); });
   }
   const hint = stage.querySelector(".jp-hint");
   function touched() { P.auto = false; P.interacted = true; hint?.classList.add("off"); view.openNow(); }
