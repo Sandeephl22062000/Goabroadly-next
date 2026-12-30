@@ -29,7 +29,10 @@ export default function HomeFrame() {
     setSrc("/landing.html?embed=1" + location.hash);   // read on the client so a #service-... deep link reaches the frame
     document.body.classList.add("home-frame-on");
     const onMsg = e => {
-      if (e.origin !== location.origin || e.source !== ref.current?.contentWindow || e.data?.ga !== "nav") return;
+      if (e.origin !== location.origin || e.source !== ref.current?.contentWindow) return;
+      // the frame scrolled past its first lines: the site's header turns solid over the content
+      if (e.data?.ga === "scrolled") { dispatchEvent(new CustomEvent("ga:frame-scroll", { detail: !!e.data.on })); return; }
+      if (e.data?.ga !== "nav") return;
       if (new URL(e.data.href, location.href).pathname !== location.pathname) dispatchEvent(new Event("ga:navigating"));
       router.push(e.data.href);
     };

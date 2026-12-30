@@ -59,7 +59,7 @@ header{position:fixed;inset:0 0 auto;z-index:50}
 .util select{background:transparent;border:0;color:var(--muted);font-size:13px}
 .util option{background:var(--bg-2)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:24px;height:72px;padding:0 var(--pad);border-bottom:1px solid transparent;transition:background .35s,border-color .35s}
-header.stuck .bar{background:rgba(5,11,31,.68);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:var(--line)}
+header.stuck .bar{background:rgba(5,11,31,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:var(--line)}
 header.stuck .util{height:0;opacity:0;visibility:hidden}
 .logo{display:flex;align-items:center;gap:8px;font:600 22px/1 var(--head);letter-spacing:-.04em}
 .logo svg{width:36px;height:36px}
@@ -250,95 +250,24 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
   .steps{font-size:9.5px} .stamp{right:68px} .meta{font-size:11px}
 }
 </style><style>
-/* ═══ HERO: your journey passport ═══ */
-.hero.pp{display:block;min-height:0;padding:0;overflow:hidden;overflow:clip;
-  background:radial-gradient(46% 42% at 67% 36%,rgba(255,190,120,.17),transparent 72%),radial-gradient(60% 50% at 70% 60%,rgba(80,130,255,.18),transparent 75%),linear-gradient(180deg,#101A3E 0%,#0B132F 52%,#050B1F 100%)}
-.pp-screen{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"copy stage";column-gap:clamp(16px,2.5vw,40px);
-  max-width:calc(1320px + var(--pad)*2);margin:0 auto;height:100vh;height:100svh;min-height:640px;padding:82px var(--pad) 14px}
-.pp .copy{grid-area:copy;align-self:center;width:100%;min-width:0;margin:0;text-align:left;z-index:3}
-.pp .usp{width:max-content;max-width:100%;margin:0 0 18px;padding:6px 16px;justify-content:flex-start}
-.pp h1{font-size:clamp(34px,min(4.5vw,7.8vh),66px);line-height:1.1}
-.pp h1 .ln,.pp h1 .ln.grad{display:block;width:max-content;margin:0}
-.pp-actions{display:flex;margin-top:22px}
-.pp-actions .btn{height:52px}
-.pp-lede{max-width:480px;margin-top:18px;color:#C3CBE6;font-size:clamp(15px,1.25vw,17px);line-height:1.65}
-.pp-actions{flex-wrap:wrap;gap:12px}
-.pp-points{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);list-style:none;max-width:520px}
-.pp-points li{display:flex;align-items:center;gap:9px;color:#DCE3F7;font-size:14px;font-weight:500}
-.pp-points svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-.pp-stage{grid-area:stage;position:relative;z-index:3;min-height:0;min-width:0;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+/* ═══ the journey passport (now in the destinations section, #flip) ═══ */
+.pp-stage{position:relative;z-index:3;min-height:0;min-width:0;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
 .pp-stage.drag{cursor:grabbing}
 .pp-stage:focus-visible{outline-offset:-4px;border-radius:24px}
 .pp-stage #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pp-hint{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:2px;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;
-  background:rgba(6,12,32,.72);color:#fff;border:1px solid rgba(255,255,255,.2);transition:opacity .5s,visibility .5s}
 .pp-stage.ready .pp-hint{opacity:1;transition-delay:2.4s}
 .pp-hint svg{width:28px;height:16px;animation:swipe 1.8s var(--ease) infinite}
 @keyframes swipe{0%,100%{translate:-5px 0}50%{translate:5px 0}}
 .pp-stage .pp-hint.off{opacity:0;visibility:hidden;transition-delay:0s}
-
-/* pause / play for the page turning, in the passport's top corner */
-.pp-scrollcue{display:none}
-.pp-scrollcue span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{50%{translate:0 4px}}
-
-.pp .stats{position:relative;z-index:3;margin:4px auto 0;grid-template-columns:repeat(4,1fr)}.pp .stats:has(.st-rate){grid-template-columns:repeat(5,1fr)}
-.pp .stats em{font-style:normal;color:#FFC45C;font-size:.7em;margin-left:4px;vertical-align:.18em}
-.pp>.cue{margin:12px auto}
-
-/* scrolling: the booklet moves to the middle and the city is named beside it */
-.pp-tour{display:none;position:absolute;top:44%;z-index:5;width:max(0px,calc(50% - var(--half,360px) - var(--pad) + 8px));translate:0 -50%;opacity:var(--k2,0)}
-.pp-tour[inert]{pointer-events:none}
-.pp-tour-l{left:var(--pad);text-align:right;translate:calc((var(--k2,0) - 1)*40px) -50%}
-.pp-tour-r{right:var(--pad);translate:calc((1 - var(--k2,0))*40px) -50%}
-.tour-city{font:600 clamp(28px,3.6vw,58px)/1.1 var(--head);letter-spacing:-.045em;overflow-wrap:anywhere}
-.tour-mon{margin-top:10px;color:var(--muted);font-size:16px}
-.pp-tour-r p{max-width:260px;margin-bottom:16px;font-size:15px;line-height:1.6}
-.pp-tour-r .btn{height:48px;padding:0 20px;font-size:14px}
-.pp-tour-r .tour-count{margin:14px 0 0;color:var(--muted);font-size:13px}
-.hero.pp.tour .pp-pin{height:340vh;height:340svh}
-.hero.pp.tour .pp-screen{position:sticky;top:0}
-.hero.pp.tour .pp-tour{display:block}
-.hero.pp.tour .pp-scrollcue{display:inline}
-.hero.pp.tour .copy{opacity:calc(1 - var(--k,0));translate:calc(var(--k,0)*-80px) 0!important}
-.hero.pp.tour .pp-stage{translate:calc(var(--k,0)*var(--dx,0px)) 0!important}
-
-/* shown only when 3D is unavailable: the same two pages, flat */
 .pp-flat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px}
 .pp-flat canvas{width:auto;height:auto;max-width:50%;max-height:100%;min-width:0;box-shadow:0 26px 50px -20px rgba(0,0,0,.75)}
 .pp-flat canvas:first-child{border-radius:14px 2px 2px 14px}
 .pp-flat canvas:last-child{border-radius:2px 14px 14px 2px}
 .pp-flat canvas.thump{animation:thump .35s var(--ease)}
 @keyframes thump{40%{scale:.975}}
-
-@media(min-width:1024px) and (max-width:1199px){.tour-mon{font-size:14px}}
-@media(min-width:1024px) and (max-width:1439px){.pp-screen{padding-right:92px}}
-@media(max-width:1023px){
-  .pp-screen{display:flex;flex-direction:column;align-items:center;height:auto;min-height:0;padding-top:88px}
-  .pp .copy{display:contents}
-  .pp .usp{order:1;margin:0 auto 18px;justify-content:center;text-align:center}
-  .pp h1{order:2;font-size:clamp(30px,5.8vw,54px);text-align:center;width:100%}.pp h1 .ln,.pp h1 .ln.grad{margin:0 auto}
-  .pp-actions{justify-content:center}
-  .pp-stage{order:6;width:100%;max-width:760px;height:min(84vw,600px);flex:none;margin-top:10px}
-  .pp-lede{order:3;margin:14px auto 0;text-align:center}
-  .pp-actions{order:4}
-  .pp-points{order:5;justify-content:center;margin:20px auto 0;padding-top:16px}
-  .pp .stats{grid-template-columns:repeat(3,1fr)}.pp .stats li:nth-child(4){border-left:0}.pp .stats li:nth-child(n+4){border-top:1px solid var(--line)}
-}
-@media(min-width:1024px) and (max-height:780px){.pp-screen{padding-top:74px}.pp .usp{margin-bottom:10px;padding:3px 14px;font-size:12px}.pp h1{font-size:clamp(32px,min(4.5vw,7.4vh),54px)}
-  .pp-lede{margin-top:12px;font-size:15px}.pp-actions{margin-top:14px}.pp-actions .btn{height:46px}.pp-points{margin-top:16px;padding-top:14px}}
-@media(max-width:767px){
-  .pp .usp{font-size:12.5px;gap:2px 12px}
-  .pp h1{font-size:clamp(30px,9vw,46px)}
-  .pp-actions{margin-top:18px;width:100%}.pp-actions .btn{height:50px;width:100%}
-  .pp-stage{width:calc(100% + var(--pad)*2);height:92vw}
-  .pp-actions .btn-s{height:48px}
-  .pp-points{gap:8px 16px}.pp-points li{font-size:13px}
-  .pp .stats{grid-template-columns:1fr 1fr}.pp .stats li:nth-child(odd){border-left:0}.pp .stats li:nth-child(even){border-left:1px solid var(--line)}
-  .pp .stats li:nth-child(n+3){border-top:1px solid var(--line)}.pp .stats li:nth-child(5){grid-column:1/-1}
-}
-@media(prefers-reduced-motion:reduce){.pp-hint svg,.pp-scrollcue span,.pp-flat canvas.thump{animation:none}.pp-stage.ready .pp-hint{transition-delay:0s}}
+@media(prefers-reduced-motion:reduce){.pp-hint svg,.pp-flat canvas.thump{animation:none}.pp-stage.ready .pp-hint{transition-delay:0s}}
 </style>
 <div class="track" id="track">
 <style>
@@ -527,23 +456,6 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
   <a class="cue" href="#services" aria-label="Scroll to services"></a>
   <div class="grain" aria-hidden="true"></div>
 </section>
-<div id="ppPark" hidden>
-<div class="pp-screen">
-    <div class="pp-stage" id="stage" tabindex="0" role="group" aria-label="Your journey passport. Left and right arrow keys turn the pages, Enter stamps the page.">
-      <canvas id="gl" aria-hidden="true"></canvas>
-      <p class="pp-hint" id="ppHint"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M2 8h26M7 3 2 8l5 5M23 3l5 5-5 5" fill="none" stroke="#6EE7F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="drag">Drag a page to turn it</span></p>
-      <p class="sr" id="ppSay" aria-live="polite"></p>
-    </div>
-
-    <div class="pp-tour pp-tour-l" id="tourL" inert>
-      <p class="tour-city" id="tourCity">London</p>
-      <p class="tour-mon" id="tourMon">Big Ben</p>
-    </div>
-    <div class="pp-tour pp-tour-r" id="tourR" inert>
-      <p id="tourVisa">UK visas: Study, Work, Visit, Settle</p>
-      <button type="button" class="btn btn-p" id="tourBook">Book Free Consultation</button>
-  </div>
-</div>
 </div>
 <div class="ticker" aria-hidden="true" id="ticker"><div></div><div></div></div>
 <!-- ═══════════ SHARED SECTION STYLE ═══════════ -->
@@ -646,70 +558,58 @@ h1{font:600 clamp(34px,4.2vw,64px)/1.08 var(--head);letter-spacing:-.045em}
   </div>
 </section>
 
-<!-- ═══════════ DESTINATION FLIP (pinned, one colour per country, 3D travel file) ═══════════ -->
+<!-- ═══════════ DESTINATIONS · the journey passport (3D booklet: turn the pages, stamp the countries you like) ═══════════ -->
 <style>
-.flip{position:relative;height:500vh;height:500svh;--bg:#BFD4FF;--ink:#0B1736;--cover:#2F5BE0}
-.flip-view{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--bg);color:var(--ink);transition:background .6s var(--ease);display:grid;grid-template-rows:auto 1fr auto;padding:92px var(--pad) 32px;gap:16px}
-.flip-top,.flip-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
-.flip h2{font:600 18px/1.4 var(--head);letter-spacing:-.02em}
-.flip-count{flex:none;white-space:nowrap;font:600 24px/1 var(--head);font-variant-numeric:tabular-nums}
-.flip-stage{--w:min(300px,24vw,36svh);position:relative;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--w) + 24px) minmax(0,1fr);align-items:center;perspective:1400px}
-.word{font:600 var(--fs,10vw)/1 var(--head);letter-spacing:-.06em;white-space:nowrap;text-transform:uppercase;transform:scale(var(--wk,1));transition:transform .55s var(--ease)}
-.word.l{justify-self:stretch;text-align:right;transform-origin:100% 50%}.word.r{justify-self:stretch;text-align:left;transform-origin:0 50%}
-.book{grid-column:2;grid-row:1;justify-self:center;position:relative;width:var(--w);height:calc(var(--w)*1.4);transform-style:preserve-3d;--d:36px}
-.book>div{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.cover{inset:0;border-radius:8px 20px 20px 8px;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 42%,rgba(0,0,0,.28)),var(--cover);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:9% 8%;font-size:calc(var(--w)*.048);line-height:1.5;transition:background-color .1s}
-.cover.front{transform:translateZ(calc(var(--d)/2))}
-.cover.back{transform:rotateY(180deg) translateZ(calc(var(--d)/2));border-radius:20px 8px 8px 20px}
-.cover b{font:600 calc(var(--w)*.09)/1.2 var(--head);letter-spacing:-.03em}
-.cover .code{font-size:calc(var(--w)*.17)}
-.cover svg{width:62%;fill:none;stroke:#FFE1B8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.edge{top:6px;bottom:6px;width:var(--d);left:calc(50% - var(--d)/2)}
-.edge.pages{transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 5px));background:repeating-linear-gradient(90deg,#fff 0 2px,#C9CFE0 2px 3px)}
-.edge.spine{transform:rotateY(-90deg) translateZ(calc(var(--w)/2));top:0;bottom:0;background:var(--cover);filter:brightness(.7)}
-.shadow{position:absolute;left:50%;bottom:0;width:var(--w);height:24px;translate:-50% 0;border-radius:50%;background:rgba(11,23,54,.28);filter:blur(16px)}
-.flip-text{max-width:340px;font-size:16px;line-height:1.55}
-.flip-side{display:flex;flex-direction:column;align-items:flex-end;gap:16px}
-.segs{display:flex;gap:8px}
-.segs button{width:44px;height:24px;border:0;background:transparent;position:relative}
-.segs button::before,.segs button::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:4px}
-.segs button::before{width:100%;background:rgba(11,23,54,.18)}
-.segs button::after{width:calc(var(--f,0)*100%);background:var(--ink)}
-.flip .btn{background:var(--ink);color:#fff;height:48px}
-.flip-ctas{display:flex;flex-direction:column;align-items:flex-end;gap:16px}
-.fl-short{display:none}
-.flip :focus-visible{outline-color:var(--ink)}
-@media(max-width:767px){
-  .flip-view{padding:76px 16px 18px;gap:10px}
-  .flip-stage{--w:min(210px,52vw,25svh);grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;align-content:center;row-gap:24px}
-  .word{grid-column:1;grid-row:1;justify-self:stretch!important;text-align:center!important;transform-origin:50% 50%!important}
-  .word.r{display:none}
-  .book{grid-column:1;grid-row:2}
-  .flip-bottom{flex-direction:column;align-items:stretch;gap:12px}.flip-side{align-items:center;gap:8px}.flip-text{max-width:none;text-align:center;font-size:14px}
-}
-@media(prefers-reduced-motion:reduce){.flip{height:auto}.flip-view{position:relative}}
+.pass{background:radial-gradient(46% 50% at 70% 50%,rgba(255,190,120,.14),transparent 72%),radial-gradient(60% 60% at 72% 60%,rgba(80,130,255,.16),transparent 75%),linear-gradient(180deg,var(--bg-deep),#0B132F 50%,var(--bg-deep))}
+.pass-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pass-copy h2{margin-bottom:14px}
+.pass-lede{max-width:460px;color:var(--muted);font-size:16.5px}
+.pass-now{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.pass-now .flip-count{flex-basis:100%;margin-bottom:4px;color:var(--glow);font:600 14px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.pass .tour-city{font:600 clamp(28px,3.2vw,44px)/1.1 var(--head);letter-spacing:-.045em}
+.pass .tour-mon{color:var(--muted);font-size:15px}
+.pass #tourVisa{margin-top:10px;font-size:15px}
+.pass-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.pass-ctas .btn{height:50px;padding:0 22px;font-size:14.5px}
+.pass-all{margin-top:8px}
+.segs{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.segs button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;font-weight:500;color:var(--muted);transition:border-color .3s,color .3s,background .3s}
+.segs button:hover{color:var(--text);border-color:var(--glow)}
+.segs button[aria-pressed="true"]{color:var(--text);border-color:var(--glow);background:rgba(110,231,249,.1)}
+.segs button.stamped::after{content:" ✓";color:var(--accent)}
+.pass .pp-stage{grid-area:auto;height:clamp(420px,46vw,620px)}
+:root[data-ga-theme="light"] .pass{background:radial-gradient(46% 50% at 70% 50%,rgba(255,255,255,.9),transparent 72%),radial-gradient(40% 40% at 90% 20%,rgba(255,190,130,.3),transparent 75%),linear-gradient(180deg,#E9EFFB,#D9E4FA)}
+:root[data-ga-theme="light"] .segs button{background:var(--card);border-color:var(--edge)}
+:root[data-ga-theme="light"] .segs button[aria-pressed="true"]{border-color:#05596C;background:#E3F4F7}
+:root[data-ga-theme="light"] .segs button.stamped::after{color:#B44A08}
+@media(max-width:1023px){.pass-grid{grid-template-columns:1fr}.pass .pp-stage{height:min(84vw,560px);order:2}.pass-copy{order:1}}
+@media(max-width:767px){.pass .pp-stage{width:calc(100% + 32px);margin:0 -16px;height:92vw}.pass-ctas .btn{flex:1 1 100%}}
 </style>
-<section class="flip" id="flip" aria-labelledby="h-flip">
-  <div class="flip-view">
-    <div class="flip-top"><div><span class="kicker">Top study destinations</span><h2 id="h-flip">Where will your degree take you?</h2></div><p class="flip-count" id="flipCount">01 / 05</p></div>
-    <div class="flip-stage" id="flipStage">
-      <span class="word l" aria-hidden="true">U</span>
-      <div class="book" id="book" aria-hidden="true">
-        <div class="cover front"><b>GoAbroadly</b><svg viewBox="0 0 100 100" id="mark"></svg><div><b class="code">LHR</b><br><span id="coverCity">Ahmedabad to London</span></div></div>
-        <div class="cover back"><b>Zero consultancy fees</b><svg viewBox="0 0 100 100"><path d="M10 52 90 14 66 86 48 62Z M48 62 90 14 M48 62 46 84 57 73"/></svg><span>Every student we place gets a FREE flight ticket</span></div>
-        <div class="edge pages"></div><div class="edge spine"></div>
+<section class="sec pass" id="flip" aria-labelledby="h-flip">
+  <div class="wrap pass-grid">
+    <div class="pass-copy" id="passCopy">
+      <span class="kicker">Top study destinations</span>
+      <h2 id="h-flip">Where will your degree take you?</h2>
+      <p class="pass-lede">Turn the pages of your journey passport: one page for each country, with its visa options. Stamp the ones you like, and they come with you to your free consultation.</p>
+      <div class="pass-now" id="tourL">
+        <p class="flip-count" id="flipCount">01 / 10</p>
+        <p class="tour-city" id="tourCity">London</p>
+        <p class="tour-mon" id="tourMon">Big Ben</p>
       </div>
-      <span class="word r" aria-hidden="true">K</span>
-      <div class="shadow" aria-hidden="true"></div>
-    </div>
-    <div class="flip-bottom">
-      <p class="flip-text" id="flipText" aria-live="polite"></p>
-      <div class="flip-side">
-        <div class="segs" id="segs" role="group" aria-label="Featured destinations"></div>
-        <div class="flip-ctas"><a class="btn" id="flipGo" href="/countries/uk">Explore UK</a>
-        <a class="btn" href="#jfinal"><span class="fl-long">See all 10 countries</span><span class="fl-short">All countries</span></a></div>
+      <div id="tourR">
+        <p id="tourVisa">UK visas: Study, Work, Visit, Settle</p>
+        <div class="pass-ctas"><a class="btn btn-p" id="flipGo" href="/countries/uk">Explore UK</a>
+          <button type="button" class="btn btn-s" id="tourBook">Book Free Consultation</button></div>
+        <a class="more pass-all" href="#jfinal">See all 10 countries <span aria-hidden="true">→</span></a>
       </div>
+      <div class="segs" id="segs" role="group" aria-label="Turn to a country"></div>
     </div>
+    <div class="pp-stage" id="stage" tabindex="0" role="group" aria-label="Your journey passport. Left and right arrow keys turn the pages, Enter stamps the page.">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <p class="pp-hint" id="ppHint"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M2 8h26M7 3 2 8l5 5M23 3l5 5-5 5" fill="none" stroke="#6EE7F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="drag">Drag a page to turn it</span></p>
+      <p class="sr" id="ppSay" aria-live="polite"></p>
+    </div>
+
   </div>
 </section>
 <!-- ═══════════ ELIGIBILITY · 3D layered visa file ═══════════ -->
@@ -1417,7 +1317,16 @@ const header = $("#header"), nav = $("#nav"), menu = $("#menu");
 // a 1px marker 40px down the page: once it scrolls away the header turns solid (no scroll handler needed)
 const stuckMark = document.body.appendChild(Object.assign(document.createElement("div"), { ariaHidden: "true" }));
 stuckMark.style.cssText = "position:absolute;top:40px;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden";
-new IntersectionObserver(([e]) => header.classList.toggle("stuck", !e.isIntersecting && e.boundingClientRect.top < 0)).observe(stuckMark);
+// the header turns solid once the page has scrolled, and while a door's world fills the hero (fd:world, from the doors)
+const hdrState = { scrolled: false, world: false };
+function paintHeader() {
+  const on = hdrState.scrolled || hdrState.world;
+  header.classList.toggle("stuck", on);
+  // inside the site's frame its own header is the one shown: tell it, so it turns solid too
+  if (document.documentElement.classList.contains("embed") && parent !== window) parent.postMessage({ ga: "scrolled", on }, location.origin);
+}
+new IntersectionObserver(([e]) => { hdrState.scrolled = !e.isIntersecting && e.boundingClientRect.top < 0; paintHeader(); }).observe(stuckMark);
+document.addEventListener("fd:world", e => { hdrState.world = !!e.detail; paintHeader(); });
 const setMenu = open => { nav.classList.toggle("open", open); menu.setAttribute("aria-expanded", open); menu.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
 menu.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
 nav.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
@@ -1781,7 +1690,7 @@ function stampMark(i) {
   markCache.set(i, c); return c;
 }
 /* ═══════════════════════════ THE PASSPORT: state + controls ═══════════════════════════ */
-const stage = $("#stage"), hero = $("#home"), hint = $("#ppHint");
+const stage = $("#stage"), hero = $("#flip"), hint = $("#ppHint");   // the passport lives in the destinations section
 const P = { sel: 0, stamped: new Set(), mine: new Set(), auto: !REDUCED, interacted: false, close: 0, seen: true, over: false, scrollIdx: -1 };
 let view = null;                                       // set once the 3D booklet (or the flat pages) is ready
 const who = () => "";                                // the passport is made out to "You"
@@ -1791,8 +1700,18 @@ function paint(say) {
   const i = P.sel, [country, , city] = DEST[i], visas = VISAS[i].join(", ");
   $("#tourCity").textContent = city; $("#tourMon").textContent = LANDMARK[i];
   $("#tourVisa").textContent = `${country} visas: ${visas}`;
+  $("#flipCount").textContent = `${String(i + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
+  const goLink = $("#flipGo"); goLink.href = `/countries/${SLUG[i]}`; goLink.textContent = `Explore ${country}`;
+  segBtns.forEach((b, k) => { b.setAttribute("aria-pressed", k === i); b.classList.toggle("stamped", P.mine.has(k) && P.stamped.has(k)); });
   if (say) $("#ppSay").textContent = `${city}, ${country}. Visa options: ${visas}.${P.stamped.has(i) ? " Stamped." : ""}`;
 }
+// one button per country: turns straight to its page
+const segBtns = DEST.map((d, k) => {
+  const b = $("#segs").appendChild(Object.assign(document.createElement("button"), { type: "button", textContent: d[0] }));
+  b.setAttribute("aria-pressed", k === 0);
+  b.addEventListener("click", () => { touched(); go(k, k > P.sel ? 1 : -1, true); });
+  return b;
+});
 function go(to, dir, say) {
   to = mod(to); if (to === P.sel || !view) return;
   const from = P.sel; P.sel = to; view.turn(from, to, dir || (to > from ? 1 : -1)); paint(say);
@@ -1845,7 +1764,7 @@ stage.addEventListener("pointerenter", () => P.over = true); stage.addEventListe
 
 // left alone, it turns a page and stamps it
 setInterval(() => {
-  if (!P.auto || !view || P.over || drag || !P.seen || document.hidden || scrollY > 80 || !view.isOpen() || view.busy()) return;
+  if (!P.auto || !view || P.over || drag || !P.seen || document.hidden || !view.isOpen() || view.busy()) return;
   if (hero.contains(document.activeElement)) return;
   if (P.stamped.has(P.sel)) go(P.sel + 1, 1);
   stampIt(false);
@@ -1866,46 +1785,15 @@ function carry(withCurrent) {
 $("#magnet").addEventListener("click", () => carry(false));
 $("#tourBook").addEventListener("click", () => { carry(true); goTo($("#consult")); });
 
-/* ═══════════════════════════ SCROLL: the booklet takes the stage and the pages turn ═══════════════════════════ */
-const pin = $("#ppPin"), pane = $(".pp-screen", hero), tourL = $("#tourL"), tourR = $("#tourR");
-const smooth = k => { k = clamp01(k); return k * k * (3 - 2 * k); };
-function layoutTour() {
-  hero.classList.toggle("tour", !!view && !view.flat && !REDUCED && innerWidth >= 1024);
-  relayout(); onTour();                                // the tour changes the hero's height: measure afresh
-}
-// sizes that only change with the layout (the stage moves with `translate`, which leaves them alone)
-const tourGeo = { gen: -1 };
-const tourSizes = () => {
-  if (tourGeo.gen !== layoutGen) Object.assign(tourGeo, { gen: layoutGen, pinH: pin.offsetHeight, paneH: pane.offsetHeight,
-    dx: pane.clientWidth / 2 - (stage.offsetLeft + stage.offsetWidth / 2), half: stage.offsetWidth * .5 });
-  return tourGeo;
-};
-const copyEl = $("#copy");
-const setInert = (el, v) => { if (el.inert !== v) el.inert = v; };
+/* ═══════════════════════════ SCROLL: a flatter reading view as the booklet comes up the screen ════════════════
+   (no pinning: the page scrolls on; the pages turn by drag, arrow keys, the country buttons or on their own)      */
+function layoutTour() { relayout(); onTour(); }
 let tourRaf = 0;
 function onTour(now) {
   tourRaf = 0;
   if (!view || REDUCED) return;
   const y = scrollPos(typeof now === "number" ? now : performance.now());
-  if (!hero.classList.contains("tour")) {
-    setInert(copyEl, false); setInert(tourL, false); setInert(tourR, false); P.scrollIdx = -1;
-    P.close = clamp01((innerHeight * .55 - (pageBox(stage).top - y)) / (innerHeight * .4));
-    return;
-  }
-  const g = tourSizes();
-  const p = clamp01((y - pageBox(pin).top) / Math.max(1, g.pinH - g.paneH));
-  const k = smooth(p / .13), k2 = smooth((p - .08) / .09);
-  P.close = k;
-  setStyle(pane, "--k", k.toFixed(3)); setStyle(pane, "--k2", k2.toFixed(3));
-  setStyle(pane, "--dx", g.dx + "px"); setStyle(pane, "--half", g.half + "px");
-  setInert(copyEl, k > .6); setInert(tourL, k2 < .5); setInert(tourR, k2 < .5);
-  if (p > .14) {
-    const idx = Math.min(N - 1, Math.floor((p - .14) / .82 * N));
-    if (idx !== P.scrollIdx) {
-      P.scrollIdx = idx; P.auto = false; hint.classList.add("off"); view.openNow();
-      go(idx); stampIt(false);
-    }
-  } else P.scrollIdx = -1;
+  P.close = clamp01((innerHeight * .55 - (pageBox(stage).top - y)) / (innerHeight * .4));
 }
 // at most once a frame, inside the frame, never in the scroll event itself
 addEventListener("scroll", () => { if (!tourRaf) tourRaf = requestAnimationFrame(onTour); }, { passive: true });
@@ -2398,22 +2286,8 @@ function flatPassport() {
   };
 }
 /* ═══════════════════════════ INTRO + BOOT ═══════════════════════════ */
-function choreograph() {
-  if (!window.gsap || REDUCED) return;                 // content is already in its final state
-  const counters = $$("#stats b[data-n]"), n = { v: 0 };
-  const paintStats = () => counters.forEach(b => b.textContent = Math.round(+b.dataset.n * n.v).toLocaleString("en-US") + b.dataset.s);
-  const tl = gsap.timeline();
-  tl.from("#header", { autoAlpha: 0, duration: .8 }, .1)
-    .from("#h1 .w>span", { yPercent: 115, duration: .9, ease: "expo.out", stagger: .06 }, .3)
-    .from(".intro", { y: 24, autoAlpha: 0, duration: .7, ease: "power3.out", stagger: .07 }, .6)
-    .from(".pp-stage", { autoAlpha: 0, duration: 1.1, ease: "power2.out" }, .3)
-    .from(".pp .stats,.pp>.cue", { y: 24, autoAlpha: 0, duration: .6, ease: "power3.out" }, 1.4)
-    .fromTo(n, { v: 0 }, { v: 1, duration: 1.4, ease: "power2.out", onUpdate: paintStats }, 1.6);
-  paintStats();
-}
 function hasWebGL() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2")); } catch { return false; } }
 async function bootHero() {
-  choreograph();
   new IntersectionObserver(([e]) => { P.seen = e.isIntersecting; run(); }, { rootMargin: "60px" }).observe(stage);
   document.addEventListener("visibilitychange", run);
   try {
@@ -2425,99 +2299,10 @@ async function bootHero() {
   paint(false); run(); layoutTour();
   // the first stamp lands by itself once the booklet has opened
   const first = setInterval(() => {
-    if (P.interacted || P.stamped.size || scrollY > 80) return clearInterval(first);
+    if (P.interacted || P.stamped.size) return clearInterval(first);
     if (view?.isOpen()) { clearInterval(first); setTimeout(() => { if (!P.interacted && !P.stamped.size) stampIt(false); }, REDUCED ? 0 : 700); }
   }, 300);
 }
-/* ═══════════════════════════ DESTINATION FLIP ═══════════════════════════ */
-(() => {
-  // [left half, right half, background, cover colour, landmark drawing] in the order of DEST
-  const F = [
-    ["U","K","#BFD4FF","#2F5BE0","M38 92V34h24v58 M34 34h32 M40 34 50 8l10 26 M45 46a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M44 62v22 M56 62v22 M24 92h52"],          // clock tower
-    ["Can","ada","#FFC9C4","#B93445","M50 8 58 26 69 20 65 44 80 36 76 50 90 54 68 68 72 78 53 74 54 94H46L47 74 28 78 32 68 10 54 24 50 20 36 35 44 31 20 42 26Z"], // maple leaf
-    ["Aus","tralia","#BDEFE4","#0F7C86","M8 78h84 M16 78C18 54 30 40 44 34 42 50 46 66 52 78 M40 78C42 46 56 28 74 20 68 40 70 62 78 78 M70 78c1-14 7-24 18-30-2 12 0 22 4 30 M14 88h72"], // sail roofs
-    ["U","SA","#D9CCFF","#4F33B0","M34 92h32 M40 92 43 66h14l3 26 M44 66 46 42h8l2 24 M45 34a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M54 44 66 26V18 M62 18h8 M66 14c-5-5 0-8 0-12 5 5 5 8 0 12 M43 27 38 20 M50 26v-9 M57 27l5-7"], // torch statue
-    ["Ger","many","#FFE2A8","#8A520A","M10 90h80 M16 90V44 M30 90V44 M44 90V44 M56 90V44 M70 90V44 M84 90V44 M10 44h80V32H10Z M30 32l6-8h28l6 8 M42 24l3-12 5 8 5-8 3 12"] // gate
-  ];
-  const sec = $("#flip"), stage = $("#flipStage"), book = $("#book"), left = $(".word.l"), right = $(".word.r"), segs = $("#segs");
-  // the passport on show is a way in to its country's page, like the "Explore" button
-  stage.style.cursor = "pointer";
-  stage.addEventListener("click", e => { if (!e.target.closest("a, button")) $("#flipGo").click(); });
-  segs.innerHTML = F.map((_, i) => `<button type="button" aria-label="${DEST[i][0]}"></button>`).join("");
-  const btns = $$("button", segs);
-  let cur = -1, t = 0, target = 0, raf = 0;
-  const narrow = () => innerWidth < 768;
-  /* The country name fills the space beside the book. Instead of a new font size for every country (which moved the
-     whole stage and showed as layout shift), the type keeps one size per screen and each country scales it with a
-     transform, which glides on the GPU. The size is the one that fits the longest name; shorter names scale up. */
-  const half = (i, side) => side ? F[i][1] : narrow() ? DEST[i][0] : F[i][0];
-  let fits = [];
-  function measure() {
-    const probe = document.createElement("span");
-    probe.className = "word"; probe.setAttribute("aria-hidden", "true");
-    probe.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;--fs:100px;transform:none;transition:none";
-    stage.append(probe);
-    const room = narrow() ? stage.clientWidth : left.parentElement.clientWidth / 2 - book.offsetWidth / 2 - 16;
-    const cap = narrow() ? 64 : innerHeight * .3;
-    fits = F.map((_, i) => {
-      probe.textContent = half(i, 0); let need = probe.scrollWidth;
-      if (!narrow()) { probe.textContent = half(i, 1); need = Math.max(need, probe.scrollWidth); }
-      return Math.min(cap, 100 * room / Math.max(1, need));
-    });
-    probe.remove();
-    stage.style.setProperty("--fs", Math.min(...fits) + "px");
-  }
-  function fit() {
-    if (!fits.length) measure();
-    left.textContent = half(cur, 0); right.textContent = half(cur, 1);
-    stage.style.setProperty("--wk", (fits[cur] / Math.min(...fits)).toFixed(4));
-  }
-  function show(i) {
-    if (i === cur) return; cur = i;
-    const [name, , city] = DEST[i];
-    sec.style.setProperty("--bg", F[i][2]); sec.style.setProperty("--cover", F[i][3]);
-    $("#mark").innerHTML = `<path d="${F[i][4]}"/>`;
-    $(".cover .code").textContent = PASS[i][1]; $("#coverCity").textContent = "Ahmedabad to " + city;
-    $("#flipText").textContent = `${name} visas: ${VISAS[cur].join(", ")}. From Ahmedabad to ${city}.`;
-    const go = $("#flipGo"); go.href = "/countries/" + SLUG[i]; go.textContent = "Explore " + name;
-    $("#flipCount").textContent = `0${i + 1} / 0${F.length}`;
-    btns.forEach((b, k) => b.setAttribute("aria-current", k === i));
-    fit();
-  }
-  const view = $(".flip-view", sec);
-  const geo = { gen: -1 };
-  const room = () => { if (geo.gen !== layoutGen) { geo.gen = layoutGen; geo.room = sec.offsetHeight - view.offsetHeight; } return geo.room; };
-  function draw() {
-    // one full turn per country; the cover changes while the front faces away
-    setStyle(book, "transform", `rotateZ(${(Math.sin(t * Math.PI * 2) * 5 - 4).toFixed(3)}deg) rotateX(6deg) rotateY(${((REDUCED ? 0 : t * 360) - 16).toFixed(2)}deg)`);
-    show(Math.round(t));
-    btns.forEach((b, k) => setStyle(b, "--f", Math.max(0, Math.min(1, t - k + 1)).toFixed(3)));
-  }
-  // the scroll position, read once per frame inside the frame
-  function aim(now) { target = clamp01((scrollPos(now) - pageBox(sec).top) / room()) * (F.length - 1); }
-  function tick(now) {
-    aim(now);
-    t += (target - t) * .14;
-    if (Math.abs(target - t) < .001) t = target;
-    draw();
-    raf = t === target ? 0 : requestAnimationFrame(tick);
-  }
-  const clamp01 = v => Math.max(0, Math.min(1, v));
-  function onScroll() {
-    if (REDUCED) return;
-    if (!raf) raf = requestAnimationFrame(tick);
-  }
-  btns.forEach((b, i) => b.addEventListener("click", () => {
-    if (REDUCED) { t = target = i; draw(); return; }
-    scrollTo({ top: pageBox(sec).top + room() * i / (F.length - 1), behavior: "smooth" });
-  }));
-  // only while the section is near the screen
-  let near = false;
-  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) onScroll(); }, { rootMargin: "50% 0px" }).observe(sec);
-  addEventListener("scroll", () => { if (near) onScroll(); }, { passive: true });
-  addEventListener("resize", () => { fits = []; fit(); onScroll(); });
-  aim(performance.now()); t = target; draw(); document.fonts?.ready.then(() => { fits = []; fit(); });
-})();
 
 /* ═══════════════════════════ WORLD JOURNEY ═══════════════════════════ */
 (() => {
@@ -4070,7 +3855,8 @@ async function bootHero() {
     up.classList.add("go"); setTimeout(() => jump($("#home")), 450); setTimeout(() => up.classList.remove("go"), 1600);
   });
 }
-// bootHero();   // the passport is parked until it moves to the destinations section (#flip)
+// the passport starts when the destinations section comes near (the doors hero has the first screen to itself)
+new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); bootHero(); } }, { rootMargin: "600px 0px" }).observe($("#flip"));
 })();
 </script>
 <script>
@@ -4953,6 +4739,7 @@ function build(THREE) {
   function setCopy(i) {
     const c = i >= 0 ? COPY[DOORS[i].id] : null;
     hero.classList.toggle("chosen", !!c);
+    document.dispatchEvent(new CustomEvent("fd:world", { detail: !!c }));   // the header turns solid over a world
     hero.style.setProperty("--door", c ? btns[i].style.getPropertyValue("--c") : "");
     ask.textContent = c ? c.say : ASK;
     go.hidden = !c; elig.hidden = !!c; inBar.hidden = !c;
@@ -5237,15 +5024,8 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
 :root[data-ga-theme="light"] nav .lang select{background:var(--card);border-color:var(--field);color:#0B1736}
 @media(max-width:1023px){:root[data-ga-theme="light"] nav{background:#fff;box-shadow:0 24px 40px -24px rgba(30,60,140,.45)}}
 @media(max-width:600px){:root[data-ga-theme="light"] header{background-image:linear-gradient(rgba(217,228,250,.97) 0,rgba(217,228,250,.93) 72%,transparent)}}
-:root[data-ga-theme="light"] .hero.pp{background:radial-gradient(46% 44% at 67% 36%,rgba(255,255,255,.95),transparent 72%),radial-gradient(40% 40% at 90% 20%,rgba(255,190,130,.35),transparent 75%),linear-gradient(180deg,#EDF2FC 0%,#D9E4FA 58%,#D9E4FA 100%)}
 :root[data-ga-theme="light"] .grad .w>span{background-image:linear-gradient(100deg,#1D4ED8 0%,#07788C 30%,#C2500A 55%,#07788C 78%,#1D4ED8 100%)}
-:root[data-ga-theme="light"] .pp-lede{color:var(--muted)}
-:root[data-ga-theme="light"] .pp-points{border-top-color:var(--edge)}
-:root[data-ga-theme="light"] .pp-points li{color:var(--text)}
-:root[data-ga-theme="light"] .pp-points svg{stroke:#D9631A}
 :root[data-ga-theme="light"] .pp-arrow{background:#E6EDFD;border-color:var(--field);color:#0B1736}
-:root[data-ga-theme="light"] .pp .stats{background:var(--card);border-color:var(--edge);box-shadow:var(--lift)}
-:root[data-ga-theme="light"] .pp .stats em{color:#9A5B00}
 :root[data-ga-theme="light"] .usp{background:var(--card);border-color:var(--edge);box-shadow:var(--lift)}
 :root[data-ga-theme="light"] .svc{background:radial-gradient(65% 48% at 50% 55%,rgba(47,107,255,.14),transparent 72%)}
 :root[data-ga-theme="light"] .ring-spin article{background:var(--card);border-color:var(--edge);box-shadow:0 0 0 1px rgba(143,168,224,.5)}
@@ -5382,7 +5162,8 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
      a plain 2D canvas (not WebGL, so it never competes with the page's own 3D scenes), behind a transparent overlay
      that lets every click through except on the plane itself. Hidden with reduced motion and in the hero-only frame. -->
 <style>
-.gp{position:fixed;inset:0;z-index:50;pointer-events:none}
+.gp{position:fixed;inset:0;z-index:50;pointer-events:none;transition:opacity .6s}
+.gp.away{opacity:0}.gp.away .gp-hit{pointer-events:none;visibility:hidden}
 .gp canvas{position:absolute;inset:0;width:100%;height:100%}
 .gp-hit{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border:0;border-radius:50%;background:none;pointer-events:auto;cursor:pointer;will-change:transform}
 .gp-hit:focus-visible{outline:2px solid var(--glow,#6EE7F9);outline-offset:2px}
@@ -5404,10 +5185,9 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
      right, left, right…, so every leg is a sweep right across the screen. L: in the margin left of a centred heading,
      or just above the start of a left-aligned one (dx/dy adjust that spot); R: in the open space right of the heading. */
   const STOPS = [
-    ["home", "#copy h1", "the start", { side: "L", dy: -96, phone: "#h1 .ln" }],
     ["services", "#h-svc", "Services", { side: "R" }],
     ["why", "#h-why", "Why GoAbroadly", { side: "L", loop: true }],
-    ["flip", "#h-flip", "Destinations", { side: "R" }],
+    ["flip", "#h-flip", "Destinations", { side: "L" }],    // left: the passport fills the right side
     ["eligibility", "#h-elig", "Eligibility check", { side: "L" }],
     ["support", "#h-sup", "End-to-end support", { side: "R" }],
     ["ticket", "#h-ticket", "Your free flight ticket", { side: "L", roll: true }],
@@ -5541,7 +5321,16 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
   // the top of a heading's block: the small label above it (.kicker) when it has one, so the plane never sits on it
   const blockTop = (h, r) => { const k = h.previousElementSibling; return k?.classList.contains("kicker") ? Math.min(r.top, k.getBoundingClientRect().top) : r.top; };
   // where the plane waits for a stop: x, y on screen, which way it faces, and which side its arrival stamp goes (sx)
+  // never on a heading: if the spot would touch the heading (or its label), the plane waits just above the block instead
   function restAt(s) {
+    const p = restSpot(s), r = s.head.getBoundingClientRect(), top = blockTop(s.head, r), pad = narrow ? 26 : 42;
+    if (p.x > r.left - pad && p.x < r.right + pad && p.y > top - pad && p.y < r.bottom + pad) p.y = top - pad - 6;
+    p.y = Math.max(p.y, narrow ? 100 : 110);              // and never under the fixed header
+    // no free spot (a heading right under the header): the plane steps aside, faded out, until the heading moves on
+    p.hide = p.x > r.left - pad && p.x < r.right + pad && p.y > top - pad && p.y < r.bottom + pad;
+    return p;
+  }
+  function restSpot(s) {
     const r = s.head.getBoundingClientRect(), a = s.at, L = a.side === "L", mid = r.top + Math.min(r.height, 60) / 2;
     if (narrow) {
       // phones: the home stop waits beside the headline's short first line; the others in the corners above the heading
@@ -5571,7 +5360,8 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
   }
 
   /* ── motion ── */
-  const st = { x: -60, y: H * .3, vx: 0, vy: 0, yaw: 0, pitch: 0, bank: 0, seen: false };
+  const st = { x: -60, y: H * .3, vx: 0, vy: 0, yaw: 0, pitch: 0, bank: 0, seen: false, shown: true };
+  const heroEl = document.getElementById("home");
   let last = performance.now(), time = 0, raf = 0, nextStop = 1, hover = false, arrived = -1, sparkAcc = 0;
   /* the take-off: inside the site (?embed=1) the site's loader covers this page while it loads, with its own paper
      plane circling a globe. When the page is ready, the site sends where that plane is and which way it flies
@@ -5674,6 +5464,10 @@ header .logo .lg-l,.foot .foot-logo .lg-l{display:none}
     while (sparkAcc > 1) { sparkAcc--; sparks.push({ x: tailX + (Math.random() - .5) * 6, y: tailY + scrollY + (Math.random() - .5) * 6,
       vx: (Math.random() - .5) * 30 - st.vx * .05, vy: (Math.random() - .5) * 30, r: .8 + Math.random() * 1.6, life: .6 + Math.random() * .6, max: 1.2, seed: Math.random() * 9, cool: Math.random() < .35 }); }
     if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
+    // hidden while the doors hero is on screen (after the take-off from the loader, which flies it down and away)
+    const crowded = rest > .6 && (k < .5 ? a : b).hide;
+    const shown = !!takeoff || (heroEl.getBoundingClientRect().bottom < H * .45 && !crowded);
+    if (shown !== st.shown) { st.shown = shown; wrap.classList.toggle("away", !shown); hit.tabIndex = shown ? 0 : -1; if (!shown) showTip(false); }
     drawTrail(light, time); drawSparks(light, dt); drawStamps(light, time);
     // the base roll shows the wings from above at three quarters (it follows the yaw, so the top of the paper faces the
     // viewer whichever way the plane points); bank, the barrel roll and a little flutter go on top
