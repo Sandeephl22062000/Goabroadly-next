@@ -32,7 +32,8 @@
   countries answer 200 instead of 404.
 - Light theme: `data-ga-theme="light"` on <html>, saved in localStorage key `ga-theme` (shared with the home page).
 - Home hero: "The Student Visa File" in `templates/landing.html` (the script after the main one, built in stages: the final
-  pose is done; the 7 s GSAP timeline, mouse/scroll effects and the phone/still-image versions are next). It reuses the
+  pose and its 7 s GSAP timeline (5 s on phones, skipped with reduced motion) are done; mouse/scroll effects and the
+  phone/still-image versions are next). It reuses the
   passport's parts through `passportKit()` (leather, gold foil, paper, studio light, booklet, wooden stamp; exposed to that
   script as `window.gaKit`): an open passport at a fictional student visa page, four documents behind it, an ink mark, a
   graduation cap and a boarding pass (AMD to LHR). The journey passport (page turning, stamping, country links) is the

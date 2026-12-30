@@ -3931,7 +3931,6 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       const x = rnd() * W, y = rnd() * H, a = rnd() * TAU; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 7, y + Math.sin(a) * 7); g.stroke();
     }
     g.fillStyle = [BLUE, NAVY, BLUE, NAVY][k]; g.fillRect(0, 0, W, 14);                    // a coloured head band
-    tick(g, 74, 92, 30);
     text(g, DOC_TITLES[k][0], 122, 88, 50, NAVY, { weight: 600, font: HEAD_FONT, max: W - 160 });
     text(g, DOC_TITLES[k][1], 122, 146, 50, NAVY, { weight: 600, font: HEAD_FONT, max: W - 160 });
     text(g, DOC_SUB[k], 124, 190, 22, MUTED);
@@ -4030,6 +4029,17 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     P.leftPage.material.map = leftT; P.rightPage.material.map = visaT;
     P.leftPage.material.needsUpdate = P.rightPage.material.needsUpdate = true;
 
+    // a uniform inside one of three's own materials (for the reveals); `at` is where the GLSL goes
+    function hook(mat, name, value, frag, vert) {
+      const u = { value }; mat.userData[name] = u;
+      mat.onBeforeCompile = sh => {
+        sh.uniforms[name] = u;
+        if (frag) { sh.fragmentShader = `uniform float ${name};\n` + sh.fragmentShader.replace(frag[0], frag[0] + "\n" + frag[1]); }
+        if (vert) { sh.vertexShader = `uniform float ${name};\n` + sh.vertexShader.replace(vert[0], vert[0] + "\n" + vert[1]); }
+      };
+      mat.customProgramCacheKey = () => name;
+      return u;
+    }
     // a flat layer on the right page, following the page down into the gutter
     function layer(u0, v0, u1, v1, map, lift, opts = {}) {
       const geo = new THREE.PlaneGeometry(wx(u1 - u0), (v1 - v0) / PH_PX * PG_H, 24, 1); geo.rotateX(-Math.PI / 2);
@@ -4042,6 +4052,19 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     }
     const linesL = layer(VX, VY, VX + VW, VY + VH, tex(drawLines()), .0006);
     const textL = layer(VX, VY, VX + VW, VY + VH, tex(drawText()), .0008);
+    // the security lines draw themselves in, left to right along a wavy front
+    const uLines = hook(linesL.material, "uReveal", 1, ["#include <map_fragment>",
+      "diffuseColor.a *= 1.0 - smoothstep(uReveal * 1.25 - .18, uReveal * 1.25, vMapUv.x + .045 * sin(vMapUv.y * 70.0));"]);
+    // one holographic shine across the panel: a narrow band of colour that sweeps over it once
+    const sweep = new THREE.Mesh(linesL.geometry, new THREE.ShaderMaterial({
+      uniforms: { uT: { value: 2 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8,
+      vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform float uT; varying vec2 vUv;
+        void main() { float d = vUv.x * .8 + (1.0 - vUv.y) * .5 - uT; float a = exp(-d * d * 90.0) * .42;
+          vec3 c = .55 + .45 * cos(6.2832 * (vUv.x * 1.4 + vUv.y * .6 + vec3(0., .33, .67)));
+          gl_FragColor = vec4(c * a, 1.0); }` }));
+    sweep.renderOrder = 4; P.book.add(sweep);
     const inkC = inkMark(), [mx, my, ms] = MARK;
     const inkL = layer(mx - ms / 2, my - ms / 2, mx + ms / 2, my + ms / 2, tex(inkC), .001, { opacity: .9 });
     inkL.rotation.y = 0;                                   // (the mark is drawn upright; its tilt is in the layer below)
@@ -4056,6 +4079,8 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     const holoMat = new THREE.MeshPhysicalMaterial({ map: tex(holoC), color: 0xE6E8F2, metalness: .85, roughness: .2,
       iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [180, 820], clearcoat: .6, clearcoatRoughness: .1,
       transparent: true, opacity: .92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -6 });
+    const uShine = hook(holoMat, "uShine", -1, ["#include <opaque_fragment>",
+      "gl_FragColor.rgb += (.55 + .45 * cos(6.2832 * (vMapUv.y * 3.0 + vec3(0., .33, .67)))) * exp(-pow((vMapUv.y - uShine) * 7.0, 2.0)) * .9;"]);
     const [sx, sy, sw, sh] = STRIP;
     const holo = new THREE.Mesh(new THREE.PlaneGeometry(wx(sw), sh / PH_PX * PG_H), holoMat);
     holo.rotation.x = -Math.PI / 2; holo.position.set(wx(sx + sw / 2), HALF + .0012, wz(sy + sh / 2)); holo.receiveShadow = true; holo.renderOrder = 3; P.book.add(holo);
@@ -4079,9 +4104,17 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       for (let i = 0; i < p.count; i++) { const z = p.getZ(i) / (DH / 2), x = p.getX(i) / (DW / 2); p.setY(i, .02 * (1 - z * z) + .006 * x * x); }
       g.computeVertexNormals(); return g;
     };
+    const tickC = makeCanvas(128, 128); tick(tickC.getContext("2d"), 64, 64, 56);
+    const tickMat = new THREE.MeshStandardMaterial({ map: tex(tickC), transparent: true, roughness: .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     const docs = DOCS.map((k, n) => {
-      const m = new THREE.Mesh(docGeo(), new THREE.MeshStandardMaterial({ map: tex(drawDoc(k)), roughness: .9, normalMap: paperN, normalScale: new THREE.Vector2(.35, .35), side: THREE.DoubleSide, envMapIntensity: .45 }));
-      m.castShadow = m.receiveShadow = true; file.add(m); return m;
+      const mat = new THREE.MeshStandardMaterial({ map: tex(drawDoc(k)), roughness: .9, normalMap: paperN, normalScale: new THREE.Vector2(.35, .35), side: THREE.DoubleSide, envMapIntensity: .45 });
+      // paper bends as it moves through the air: the ends curl up with its speed
+      mat.userData.bend = hook(mat, "uBend", 0, null, ["#include <begin_vertex>", `transformed.y += uBend * pow(position.z / ${(DH / 2).toFixed(4)}, 2.0) * .16;`]);
+      const m = new THREE.Mesh(docGeo(), mat);
+      m.castShadow = m.receiveShadow = true; file.add(m);
+      const t = new THREE.Mesh(new THREE.PlaneGeometry(.085, .085), tickMat); t.rotation.x = -Math.PI / 2;
+      t.position.set(-DW / 2 + 74 / 700 * DW, .016, -DH / 2 + 92 / 990 * DH); t.renderOrder = 2; m.add(t); m.userData.tick = t;
+      return m;
     });
     // a staggered row behind the passport, each sheet on top of the one to its left, so every title shows (the cap
     // sits on the passport's top-left corner, so the row starts to the right of it)
@@ -4089,6 +4122,11 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
       ? [[-.5, -.66, .07], [.14, -.72, -.03], [.78, -.67, .05], [1.42, -.62, -.06]]
       : [[-.2, -.66, .05], [.62, -.64, -.05]];
     docs.forEach((m, n) => { const [x, z, a] = ROW[n]; m.position.set(x, -.2 + n * .045, z); m.rotation.y = a; });
+
+    /* ── the wooden stamp (it comes down once, then lifts away) ── */
+    const { stamp, faceMat } = K.buildStamp(); P.book.add(stamp);
+    faceMat.color.set(0xB9501A); stamp.scale.setScalar(.74); stamp.visible = false;
+    const MARK_AT = V3(wx(MARK[0]), HALF + .001, wz(MARK[1]));
 
     /* ── the boarding pass, half out of the pages ── */
     const PW = 1.2, PH = .5;
@@ -4136,29 +4174,37 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     const catcher = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.4), new THREE.MeshBasicMaterial({ map: tex(pool), transparent: true, depthWrite: false, opacity: .6 }));
     catcher.rotation.x = -Math.PI / 2; catcher.position.set(.25, -.8, .15); scene.add(catcher);
 
-    /* ── framing: fit everything in the stage, whatever its shape ── */
-    const tmp = V3(0, 0, 0), look = V3(0, 0, 0);
-    const box = new THREE.Box3();
-    function frameAll(elev, azim, margin) {
-      file.updateMatrixWorld(true); box.setFromObject(file);
-      const pts = []; for (let i = 0; i < 8; i++) pts.push(V3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+    /* ── the final pose (as built above), remembered: the timeline runs toward it ── */
+    file.rotation.set(.24, -.12, 0);
+    const POSE = { elev: 47 * D2R, azim: -6 * D2R };
+    const corners = b3 => { const out = []; for (let i = 0; i < 8; i++) out.push(V3(i & 1 ? b3.max.x : b3.min.x, i & 2 ? b3.max.y : b3.min.y, i & 4 ? b3.max.z : b3.min.z)); return out; };
+    file.updateMatrixWorld(true);
+    stamp.visible = false;
+    const FINAL_PTS = corners(new THREE.Box3().setFromObject(file));
+    // the closed passport, floating in the middle (book space: x −0.5…0.5 once it is shifted to the centre)
+    const CLOSED_PTS = corners(new THREE.Box3(V3(-.62, .1, -.8), V3(.62, .5, .8))).map(p => p.applyMatrix4(file.matrixWorld));
+    const FINAL = {
+      docs: docs.map(m => ({ p: m.position.clone(), r: m.rotation.clone() })),
+      cap: { p: cap.position.clone(), r: cap.rotation.clone() }, pass: pass.position.clone()
+    };
+
+    /* ── framing: fit a set of points in the stage, whatever its shape ── */
+    const tmp = V3(0, 0, 0);
+    function fit(points, elev, azim, margin) {
       const dir = V3(Math.sin(azim) * Math.cos(elev), Math.sin(elev), Math.cos(azim) * Math.cos(elev));
-      let d = 7; look.copy(box.getCenter(tmp));
-      for (let pass = 0; pass < 5; pass++) {
+      const look = V3(0, 0, 0); points.forEach(p => look.add(p)); look.multiplyScalar(1 / points.length);
+      let d = 7;
+      for (let k = 0; k < 6; k++) {
         camera.position.copy(look).addScaledVector(dir, d); camera.lookAt(look); camera.updateMatrixWorld();
         let lx = 9, hx = -9, ly = 9, hy = -9;
-        for (const p of pts) { tmp.copy(p).project(camera); lx = Math.min(lx, tmp.x); hx = Math.max(hx, tmp.x); ly = Math.min(ly, tmp.y); hy = Math.max(hy, tmp.y); }
-        // re-centre on screen, then scale the distance so the wider side just fits
+        for (const p of points) { tmp.copy(p).project(camera); lx = Math.min(lx, tmp.x); hx = Math.max(hx, tmp.x); ly = Math.min(ly, tmp.y); hy = Math.max(hy, tmp.y); }
         const right = V3(1, 0, 0).applyQuaternion(camera.quaternion), up = V3(0, 1, 0).applyQuaternion(camera.quaternion), t = Math.tan(camera.fov * D2R / 2) * d;
         look.addScaledVector(right, (lx + hx) / 2 * t * camera.aspect).addScaledVector(up, (ly + hy) / 2 * t);
         d *= Math.max((hx - lx) / 2, (hy - ly) / 2) / margin;
       }
-      camera.position.copy(look).addScaledVector(dir, d); camera.lookAt(look);
+      return { pos: look.clone().addScaledVector(dir, d), look };
     }
-
-    /* ── the final pose: the file floats, turned a little toward the light ── */
-    file.rotation.set(.24, -.12, 0);
-    const POSE = { elev: 47 * D2R, azim: -6 * D2R };
+    let CAM_A, CAM_B;                                      // the opening close-up and the final framing
 
     function mood() {
       const day = isLight();
@@ -4170,19 +4216,130 @@ window.gaKit = { passportKit, makeCanvas, seeded, text, waves, rosette, arcText,
     let W = 0, H = 0;
     function resize() {
       const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
-      if (w !== W || h !== H) { W = w; H = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+      if (w !== W || h !== H) {
+        W = w; H = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+        CAM_B = fit(FINAL_PTS, POSE.elev, POSE.azim, .97);
+        CAM_A = fit(CLOSED_PTS, POSE.elev + 6 * D2R, POSE.azim, .62);
+      }
       return true;
     }
-    function draw() {
+
+    /* ── the timeline: one GSAP timeline, about 7 s (5 on phones), played once ── */
+    const S = { open: 1, cam: 1, text: 1, ink: 1, idle: 0 };
+    let shake = 0, t0 = performance.now();
+    const swing = { x: 0, z: 0, vx: 0, vz: 0 };            // the tassel: a damped pendulum, integrated per frame
+    const gsap = window.gsap;
+    const DOC_FROM = [[-3.1, 1.1, .7, -.4, .9, .2], [-1.3, 2.3, -2.8, .3, -.6, -.2], [1.7, 2.2, -2.9, .4, .7, .1], [3.7, 1, .5, -.3, -.9, -.2]];
+    const docFrom = n => DOC_FROM[DOCS.length === 4 ? n : [0, 3][n]];
+    let tl = null;
+    function play() {
+      if (!gsap || REDUCED) return;                         // reduced motion: the final pose, still
+      tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
+      // 0.0: the closed passport floats in the middle, turning slowly in the light
+      Object.assign(S, { open: 0, cam: 0, text: 0, ink: 0, idle: 0 });
+      uLines.value = 0; uShine.value = -1; sweep.material.uniforms.uT.value = -1;
+      tl.set(cap, { visible: false }, 0).set(pass, { visible: false }, 0);
+      // 1.0: the documents glide in from all sides, each one ticked as it arrives
+      docs.forEach((m, n) => {
+        const [x, y, z, rx, ry, rz] = docFrom(n), F = FINAL.docs[n], at = 1 + n * (DOCS.length === 4 ? .28 : .45);
+        tl.fromTo(m.position, { x, y, z }, { x: F.p.x * 1.08, y: F.p.y + .22, z: F.p.z - .3, duration: .95, ease: "power3.out" }, at)
+          .fromTo(m.rotation, { x: rx, y: ry, z: rz }, { x: -.2, y: F.r.y * 1.6, z: 0, duration: .95, ease: "power3.out" }, at)
+          .fromTo(m.userData.tick.scale, { x: .001, y: .001, z: .001 }, { x: 1, y: 1, z: 1, duration: .3, ease: "power2.out" }, at + .78);
+      });
+      // 2.8: they square up into one neat stack and slide in behind the passport
+      docs.forEach((m, n) => {
+        tl.to(m.position, { x: .3, y: -.16 + n * .012, z: -.5, duration: .55 }, 2.8 + n * .03)
+          .to(m.rotation, { x: 0, y: 0, z: 0, duration: .55 }, 2.8 + n * .03);
+      });
+      tl.to(S, { cam: .55, duration: 1.4, ease: "sine.inOut" }, 1)
+      // 3.4: the passport opens at the visa page; the stack fans out behind it
+        .to(S, { open: 1, duration: 1.15, ease: "power2.inOut" }, 3.4)
+        .to(S, { cam: 1, duration: 1.4, ease: "power2.inOut" }, 3.3);
+      docs.forEach((m, n) => {
+        const F = FINAL.docs[n];
+        tl.to(m.position, { x: F.p.x, y: F.p.y, z: F.p.z, duration: .9, ease: "power3.inOut" }, 3.55 + n * .05)
+          .to(m.rotation, { x: F.r.x, y: F.r.y, z: F.r.z, duration: .9, ease: "power3.inOut" }, 3.55 + n * .05);
+      });
+      //      the security lines draw themselves, the lettering comes up, a holographic shine sweeps across once
+      tl.to(uLines, { value: 1, duration: .85, ease: "sine.inOut" }, 3.95)
+        .to(S, { text: 1, duration: .45, ease: "power1.out" }, 4.3)
+        .to(sweep.material.uniforms.uT, { value: 1.6, duration: .75, ease: "sine.inOut" }, 4.3)
+        .to(uShine, { value: 1.3, duration: .75, ease: "sine.inOut" }, 4.35);
+      // 4.8: the stamp comes down firmly (a small shake), leaves its mark, and lifts away
+      const ABOVE = MARK_AT.clone().add(V3(0, .34, 0)), OFF = MARK_AT.clone().add(V3(.9, 1.5, -1.1)), GONE = MARK_AT.clone().add(V3(-.3, 1.6, -1.4));
+      tl.set(stamp, { visible: true }, 4.8)
+        .fromTo(stamp.position, { x: OFF.x, y: OFF.y, z: OFF.z }, { x: ABOVE.x, y: ABOVE.y, z: ABOVE.z, duration: .32, ease: "power2.out" }, 4.8)
+        .fromTo(stamp.rotation, { x: -.25, y: .3, z: .35 }, { x: 0, y: .16, z: 0, duration: .32, ease: "power2.out" }, 4.8)
+        .to(stamp.position, { y: MARK_AT.y, duration: .13, ease: "power3.in" }, 5.12)
+        .set(S, { ink: 1 }, 5.25).call(() => { shake = 1; }, null, 5.25)
+        .to(stamp.position, { x: GONE.x, y: GONE.y, z: GONE.z, duration: .55, ease: "power2.in" }, 5.36)
+        .to(stamp.rotation, { x: .3, z: -.2, duration: .55, ease: "power2.in" }, 5.36)
+        .set(stamp, { visible: false }, 5.92);
+      // 5.8: the cap comes down gently on the passport's top corner; the tassel swings and settles
+      const C = FINAL.cap;
+      tl.set(cap, { visible: true }, 5.8)
+        .call(() => { swing.x = -.55; swing.vx = 0; swing.z = .2; swing.vz = 0; }, null, 5.8)
+        .fromTo(cap.position, { x: C.p.x - .1, y: C.p.y + 1.25, z: C.p.z + .15 }, { x: C.p.x, y: C.p.y, z: C.p.z, duration: .62, ease: "power2.out" }, 5.8)
+        .fromTo(cap.rotation, { x: C.r.x + .35, y: C.r.y - .45, z: C.r.z - .15 }, { x: C.r.x, y: C.r.y, z: C.r.z, duration: .62, ease: "power2.out" }, 5.8)
+        .call(() => { swing.vx += 2.6; swing.vz -= .8; }, null, 6.36);
+      // 6.4: the boarding pass slides halfway out from the pages
+      tl.set(pass, { visible: true }, 6.4)
+        .fromTo(pass.position, { x: .46 }, { x: FINAL.pass.x, duration: .6, ease: "power2.out" }, 6.4)
+      // 7.0: the final pose, floating gently
+        .to(S, { idle: 1, duration: 1.2, ease: "sine.inOut" }, 7);
+      if (PHONE) tl.timeScale(7 / 5);
+    }
+
+    /* ── per frame: what the timeline does not drive ── */
+    const mix = (a, b, k) => a + (b - a) * k;
+    const prev = docs.map(m => m.position.clone());
+    function apply(t, dt) {
+      const o = S.open, float = 1 - o;
+      P.flap.rotation.z = Math.PI * o;
+      P.spine.visible = o < .12; P.stitches.visible = o > .9;
+      // closed, it floats and turns so the gold foil catches the light; open, it settles into the final pose
+      P.book.position.set(-PG_W / 2 * float, float * (.3 + Math.sin(t * 1.5) * .03), 0);
+      P.book.rotation.set(float * (.16 + Math.sin(t * .9) * .07), float * (-.28 + Math.sin(t * .7) * .14), float * Math.sin(t * .6) * .06);
+      textL.material.opacity = S.text; textL.visible = S.text > 0;
+      inkL.visible = S.ink > 0; chip.visible = holo.visible = o > .6;
+      sweep.visible = sweep.material.uniforms.uT.value > -.9 && sweep.material.uniforms.uT.value < 1.5;
+      // paper curls a little with its speed through the air
+      docs.forEach((m, n) => {
+        const v = m.position.distanceTo(prev[n]) / Math.max(dt, 1e-3); prev[n].copy(m.position);
+        const u = m.material.userData.bend; u.value += (Math.min(.9, v * .18) - u.value) * Math.min(1, dt * 8);
+      });
+      // the tassel: a damped pendulum
+      const k = 70, c = 3.2;
+      swing.vx += (-k * swing.x - c * swing.vx) * dt; swing.x += swing.vx * dt;
+      swing.vz += (-k * swing.z - c * swing.vz) * dt; swing.z += swing.vz * dt;
+      tassel.rotation.set(swing.x, 0, swing.z);
+      // the camera: a close-up on the closed passport, easing back to the whole file
+      const a = CAM_A, b = CAM_B, kc = S.cam;
+      camera.position.lerpVectors(a.pos, b.pos, kc); tmp.lerpVectors(a.look, b.look, kc); camera.lookAt(tmp);
+      if (shake > 0) { camera.position.y += Math.sin(shake * 40) * .022 * shake; camera.position.x += Math.cos(shake * 33) * .012 * shake; shake = Math.max(0, shake - dt * 4.5); }
+      // after the timeline: the whole file floats, gently
+      file.position.y = S.idle * Math.sin(t * .9) * .03;
+      file.rotation.z = S.idle * Math.sin(t * .63) * .012;
+    }
+
+    /* ── the loop: only while the hero is on screen and the tab is visible ── */
+    let raf = 0, last = 0, seen = true;
+    function loop(now) {
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
       if (!resize()) return;
-      frameAll(POSE.elev, POSE.azim, .97);
+      apply((now - t0) / 1000, dt);
       renderer.render(scene, camera);
     }
-    new ResizeObserver(draw).observe(canvas);
-    document.addEventListener("ga:theme", () => { mood(); draw(); });
-    draw();
+    const run = () => { const on = seen && !document.hidden; if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(hero);
+    document.addEventListener("visibilitychange", run);
+    document.addEventListener("ga:theme", mood);
+    resize(); play(); apply(0, .016); renderer.render(scene, camera); run();
     hero.classList.add("gl");
-    window.gaVisa = { renderer, scene, camera, file, P, docs, cap, pass, tassel, draw, POSE, frameAll };
+    window.gaVisa = { renderer, scene, camera, file, P, docs, cap, pass, tassel, stamp, S, get tl() { return tl; }, FINAL,
+      // for frame-by-frame captures: stop the loop, then step a fixed time at a time
+      stop() { seen = false; run(); }, step(t, dt) { resize(); apply(t, dt); renderer.render(scene, camera); } };
   }
   boot().catch(e => { console.warn("visa file:", e); hero.classList.add("still"); });
 })();
