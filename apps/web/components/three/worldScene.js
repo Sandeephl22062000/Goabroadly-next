@@ -26,7 +26,7 @@ export function createWorld({ canvas, hero, stage, screen, items, W, reduced, on
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, .5, 200);
   const R = 11;                                           // planet radius; its top sits at y = 0
-  const BETA = 22 * D2R;                                  // how far apart neighbouring countries stand on the horizon
+  const BETA = 15 * D2R;                                  // how far apart neighbouring countries stand on the horizon (five fit across a wide screen)
 
   const sky = new THREE.HemisphereLight(0xcfe0ff, 0x243066, 1.5); scene.add(sky);
   const sun = new THREE.DirectionalLight(0xfff0dc, 2.1); sun.position.set(-6, 7, 9); scene.add(sun);
@@ -184,8 +184,9 @@ export function createWorld({ canvas, hero, stage, screen, items, W, reduced, on
     renderer.setSize(vw, vh, false);
     const narrow = small();
     const under = narrow ? 98 : 76;                       // room for the country tag above the controls
-    ppu = Math.max(34, Math.min((sr.height - under + (narrow ? -4 : 14)) / (narrow ? 4.6 : 3.9), vw / (narrow ? 6.2 : 12.5), 132));
-    horizon = sr.bottom - hr.top - Math.max(under, ppu * .74);
+    ppu = Math.max(34, Math.min((sr.height - under + (narrow ? -4 : 14)) / (narrow ? 4.6 : 3.9), vw / (narrow ? 6.2 : 15.5), 132));
+    // wide screens show five countries: the outer two sit lower on the curve, so the horizon rises to keep their tags in view
+    horizon = sr.bottom - hr.top - Math.max(under, ppu * .74) - (narrow ? 0 : ppu * 1.45);
     // wide screens: the open sky to the right; phones: just above the landmark
     planeX = narrow ? 1.8 : Math.min(6.4, vw / 2 / ppu - 1.05); planeY = narrow ? 4.0 : 2.55;
     bannerScale = narrow ? .9 : 1;
@@ -262,7 +263,7 @@ export function createWorld({ canvas, hero, stage, screen, items, W, reduced, on
         // each country stands BETA apart, nearest copy first, so they loop for ever
         const off = ((((i - W.phi / STEP) % N) + N + N / 2) % N) - N / 2, a = off * BETA;
         l.holder.position.set(Math.sin(a) * R, Math.cos(a) * R, 0); l.holder.rotation.z = -a;
-        l.holder.visible = Math.abs(off) < 2.6;             // further round is off screen
+        l.holder.visible = Math.abs(off) < 3.6;             // further round is off screen
         const sel = i === W.sel;
         const goal = sel ? 1.18 : i === hoverI ? .98 : .84;
         const born = reduced || t > .25 + i * .07;
